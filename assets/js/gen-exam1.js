@@ -10,6 +10,7 @@
   const QZ = root.QZ || require("./quiz.js");
   const { C, add, sub, mul, div, conj, abs, arg, polar, scale, tex, ctex, angTex, num } = CX;
   const PI = Math.PI;
+  const nearR = (x, y, tol = 1e-7) => Math.abs(x - y) <= tol * Math.max(1, Math.abs(y));
   const H = root.GH = {}; // shared helpers for the other generator files
 
   // ---------- LaTeX helpers ----------
@@ -529,6 +530,21 @@
     return { q: `<p>A real signal on \\([0, 2\\pi]\\) gives <code>a = ifft(g)</code> \\(= [${arr.map(c => ctex(c)).join(",\\;")}]\\) (\\(\\nu = ${nu}\\)). Writing \\(g = a_0 + \\sum(\\alpha_k\\cos kt + \\beta_k\\sin kt)\\), find \\(a_0\\), \\(\\alpha_{${k}}\\), \\(\\beta_{${k}}\\).</p>`,
       fields: [fld("a0", coefOf(m, 0).re), fld(`α_${k}`, al), fld(`β_${k}`, be)],
       sol: `<p>Slot \\(k+1\\) holds \\(a_k\\): \\(a_{${k}} = ${ctex(coefOf(m, k))}\\). For real signals \\(\\alpha_k = 2\\Re a_k = ${tex(al)}\\), \\(\\beta_k = 2\\Im a_k = ${tex(be)}\\). The constant is <code>a(1)</code> \\(= ${tex(coefOf(m, 0).re)}\\), not doubled. Don't add the negative-frequency slots again: each pair is already one sinusoid. So \\(g = ${trigTex(terms, T)}\\).</p>` };
+  });
+
+
+  // ---------- exam-style: DFT of a data set, a0 and the sinusoid in a1, a-1 ----------
+  reg("dft-data", "DFT of a data set: a₀ and the sinusoid", "dft", () => {
+    const nu = R.pick([4, 6, 8]), y = Array(nu).fill(0);
+    const nnz = R.int(1, 2);
+    R.distinct(nnz, 0, nu - 1).forEach(j => { y[j] = R.nz(-3, 6); });
+    const a = CX.ifft(y), a1 = a[1];
+    if (abs(a1) < 1e-9) return null;
+    const A = 2 * abs(a1), w = 2 * PI / nu, ph = -arg(a1);
+    return { q: `<p>Data \\(p = [${y.join(",\\ ")}]^T\\) are sampled at 1 Hz (\\(\\nu = ${nu}\\)). With \\(p = F_{${nu}}a\\), \\(a = [a_0, a_1, \\dots, a_{-1}]^T\\) and the course convention \\(p(t) = \\sum a_ke^{-ik\\omega_0t}\\), find \\(a_0\\), and write the sinusoid represented by \\(a_1, a_{-1}\\) as \\(A\\cos(\\omega t + \\phi)\\).</p>`,
+      fields: [fld("a₀", a[0].re), fld("A", A), fld("ω (rad/s)", w), fld("φ (rad)", ph, "ang")],
+      sol: `<p>\\(a = F^{-1}p = \\frac1{${nu}}\\overline{F}p\\), so \\(a_k = \\frac1{${nu}}\\sum_jp_je^{+2\\pi ijk/${nu}}\\). \\(a_0\\) is the <b>mean</b> of the data (the DC level): \\(a_0 = ${tex(a[0].re)}\\). Next, \\(a_1 = ${CX.str(a1, 4)}\\) \\(= ${num(abs(a1))}e^{i(${num(arg(a1))})}\\) and \\(a_{-1} = \\overline{a_1}\\). The record lasts \\(\\tau = ${nu}\\) s, so \\(\\omega_0 = 2\\pi/${nu} = ${tex(2 / nu)}\\pi\\) rad/s. Then</p>$$a_1e^{-i\\omega_0t} + a_{-1}e^{i\\omega_0t} = 2\\Re\\{a_1e^{-i\\omega_0t}\\} = 2|a_1|\\cos(\\omega_0t - \\angle a_1) = ${num(A)}\\cos\\big(${tex(2 / nu)}\\pi t ${ph < 0 ? "-" : "+"} ${num(Math.abs(ph))}\\big).$$`,
+      verify: () => { const d = CX.dftRaw(y, 1).map(z => CX.scale(z, 1 / nu)); return CX.near(d[1], a1, 1e-9) && nearR(A * Math.cos(-ph), 2 * a1.re, 1e-9); } };
   });
 
   reg("dft-freq", "Reading FFT spectra (Hz, bins, Nyquist)", "dft", () => {

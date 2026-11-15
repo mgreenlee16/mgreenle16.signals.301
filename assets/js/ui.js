@@ -61,6 +61,7 @@
   const EXAMS = [
     { slug: "exam1", n: 1, title: "Exam 1 Review", blurb: "Learning objectives checklist, formula sheet, exam-style worked problems and a timed practice exam generator for Chapters 1–3." },
     { slug: "exam2", n: 2, title: "Exam 2 Review", blurb: "The Laplace transform chapter, matching the official learning objectives: checklist, Laplace table and formula sheet, exam-style problems and a practice exam generator. Covers Laplace transforms, partial fractions, ODEs, LTI systems and transfer functions, circuits, mass–spring–damper systems and the final value theorem." },
+    { slug: "exam2-practice", n: 2, title: "Exam 2 Practice Exams, Worked", blurb: "Every problem from the two posted Exam 2 practice exams (Fall 2025 and Practice), with full solutions, crib-sheet advice, the exam\u2019s Laplace table, and a mock-exam generator built from the same problem types." },
     { slug: "final", n: 3, title: "Final Exam Review", blurb: "Objectives, formula sheet, exam-style problems and a cumulative practice exam generator. New material: state space, frequency response, Bode plots, filters and the Fourier transform, plus everything from Exams 1 and 2." },
   ];
   const GLYPH = {

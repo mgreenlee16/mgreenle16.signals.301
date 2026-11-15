@@ -319,6 +319,124 @@
       verify: () => nearR(A + B + Cc, 0, 1e-9) && nearR(A, K * u0 / (p1 * p2)) };
   });
 
+
+  // ---------- exam-style: piecewise signals via step functions ----------
+  reg("lp-piecewise", "Piecewise signals and step functions", "laplace", () => {
+    const v = R.int(0, 2), s0 = R.pick([1, 2]);
+    const E = (t0) => (t0 === 0 ? "" : `e^{-${t0 === 1 ? "" : t0}s}`);
+    if (v === 0) { // staircase
+      const t1 = R.int(1, 2), t2 = t1 + R.int(1, 2), h1 = R.nz(-3, 4), h2 = R.nz(-3, 4);
+      if (h1 === h2) return null;
+      const val = (h1 + (h2 - h1) * Math.exp(-t1 * s0) - h2 * Math.exp(-t2 * s0)) / s0;
+      return { q: `<p>Find \\(G(s)\\) for \\(g(t) = ${h1}\\) on \\(0 \\le t &lt; ${t1}\\), \\(g(t) = ${h2}\\) on \\(${t1} \\le t &lt; ${t2}\\), and \\(g(t) = 0\\) otherwise. Enter \\(G(${s0})\\).</p>`,
+        fields: [fld(`G(${s0})`, val)],
+        sol: `<p>Write \\(g\\) with unit steps: each jump of size \\(J\\) at time \\(t_0\\) is \\(J\\,1(t - t_0)\\). Here \\(g = ${h1}\\cdot1(t) ${h2 - h1 < 0 ? "-" : "+"} ${Math.abs(h2 - h1)}\\cdot1(t - ${t1}) ${-h2 < 0 ? "-" : "+"} ${Math.abs(h2)}\\cdot1(t - ${t2})\\). Each delayed step transforms to \\(e^{-st_0}/s\\):</p>$$G(s) = \\frac{${h1} ${h2 - h1 < 0 ? "-" : "+"} ${Math.abs(h2 - h1)}${E(t1)} ${-h2 < 0 ? "-" : "+"} ${Math.abs(h2)}${E(t2)}}{s},\\qquad G(${s0}) \\approx ${num(val)}.$$`,
+        verify: () => nearR(CX.integrate(t => Math.exp(-s0 * t) * (t < t1 ? h1 : h2), 0, t1, 400).re + CX.integrate(t => Math.exp(-s0 * t) * h2, t1, t2, 400).re, val, 1e-8) };
+    }
+    if (v === 1) { // ramp segment, like F25 Exam 2 problem 2.1
+      const t1 = R.int(0, 2), t2 = t1 + R.int(1, 3), c = R.nz(-3, 3), L = t2 - t1;
+      const val = c * (Math.exp(-t1 * s0) / s0 ** 2 - Math.exp(-t2 * s0) / s0 ** 2 - L * Math.exp(-t2 * s0) / s0);
+      const seg = t1 === 0 ? "t" : `t - ${t1}`;
+      return { q: `<p>Find \\(F(s)\\) for \\(f(t) = ${c === 1 ? "" : c === -1 ? "-" : c}(${seg})\\) on \\(${t1} \\le t &lt; ${t2}\\) and \\(f(t) = 0\\) otherwise. Enter \\(F(${s0})\\).</p>`,
+        fields: [fld(`F(${s0})`, val)],
+        sol: `<p>Switch the ramp on at \\(${t1}\\) and off at \\(${t2}\\). To switch it off, write the ramp in terms of \\(t - ${t2}\\): \\(${seg} = (t - ${t2}) + ${L}\\). So</p>$$f = ${c}\\big[(${seg})1(t - ${t1}) - (t - ${t2})1(t - ${t2}) - ${L}\\cdot1(t - ${t2})\\big],$$<p>and with \\(\\mathcal L\\{t\\} = 1/s^2\\) and the delay rule,</p>$$F(s) = ${c}\\left[\\frac{${E(t1) || "1"} - ${E(t2)}}{s^2} - \\frac{${L}${E(t2)}}{s}\\right],\\qquad F(${s0}) \\approx ${num(val)}.$$<p>The common mistake is to use \\(e^{-${t2}s}/s^2\\) alone: that removes the slope but leaves a step of height \\(${c * L}\\).</p>`,
+        verify: () => nearR(CX.integrate(t => Math.exp(-s0 * t) * c * (t - t1), t1, t2, 400).re, val, 1e-8) };
+    }
+    const T = R.int(1, 3), a = R.int(1, 3), val = (1 - Math.exp(-T * s0)) / (s0 + a) * 1;
+    return { q: `<p>Find \\(G(s)\\) for the switched exponential \\(g(t) = e^{-${a}t}\\) on \\(0 \\le t &lt; ${T}\\), and \\(g = 0\\) afterwards. Enter \\(G(${s0})\\).</p>`,
+      fields: [fld(`G(${s0})`, (1 - Math.exp(-(s0 + a) * T)) / (s0 + a))],
+      sol: `<p>\\(g = e^{-${a}t}1(t) - e^{-${a}t}1(t - ${T})\\). For the second term, write \\(e^{-${a}t} = e^{-${a * T}}e^{-${a}(t - ${T})}\\) so the delay rule applies: \\(\\mathcal L\\{e^{-${a}t}1(t - ${T})\\} = e^{-${a * T}}\\frac{e^{-${T}s}}{s + ${a}}\\). So</p>$$G(s) = \\frac{1 - e^{-${T}(s + ${a})}}{s + ${a}},\\qquad G(${s0}) \\approx ${num((1 - Math.exp(-(s0 + a) * T)) / (s0 + a))}.$$`,
+      verify: () => nearR(CX.integrate(t => Math.exp(-(s0 + a) * t), 0, T, 400).re, (1 - Math.exp(-(s0 + a) * T)) / (s0 + a), 1e-9) };
+  });
+
+  // ---------- exam-style: trig products, convolution integrals, sifting ----------
+  reg("lp-trigconv", "Trig products, convolution integrals, sifting", "laplace", () => {
+    const v = R.int(0, 2), s0 = R.pick([1, 2]);
+    if (v === 0) {
+      const [a, b] = R.distinct(2, 1, 5).sort((x, y) => y - x), kind = R.pick(["sc", "cc", "ss"]);
+      const w1 = a + b, w2 = a - b;
+      const F = { sc: x => 0.5 * (w1 / (x * x + w1 * w1) + w2 / (x * x + w2 * w2)), cc: x => 0.5 * (x / (x * x + w1 * w1) + x / (x * x + w2 * w2)), ss: x => 0.5 * (x / (x * x + w2 * w2) - x / (x * x + w1 * w1)) }[kind];
+      const f = { sc: t => Math.sin(a * t) * Math.cos(b * t), cc: t => Math.cos(a * t) * Math.cos(b * t), ss: t => Math.sin(a * t) * Math.sin(b * t) }[kind];
+      const gt = { sc: `\\sin ${a}t\\cos ${b === 1 ? "" : b}t`, cc: `\\cos ${a}t\\cos ${b === 1 ? "" : b}t`, ss: `\\sin ${a}t\\sin ${b === 1 ? "" : b}t` }[kind];
+      const id = { sc: `\\tfrac12[\\sin ${w1}t + \\sin ${w2}t]`, cc: `\\tfrac12[\\cos ${w2}t + \\cos ${w1}t]`, ss: `\\tfrac12[\\cos ${w2}t - \\cos ${w1}t]` }[kind];
+      const Gt = { sc: `\\frac12\\left[\\frac{${w1}}{s^2 + ${w1 * w1}} + \\frac{${w2}}{s^2 + ${w2 * w2}}\\right]`, cc: `\\frac12\\left[\\frac{s}{s^2 + ${w2 * w2}} + \\frac{s}{s^2 + ${w1 * w1}}\\right]`, ss: `\\frac12\\left[\\frac{s}{s^2 + ${w2 * w2}} - \\frac{s}{s^2 + ${w1 * w1}}\\right]` }[kind];
+      return { q: `<p>Find \\(G(s)\\) for \\(g(t) = ${gt}\\), \\(t \\ge 0\\). (The table has no product rule.) Enter \\(G(${s0})\\).</p>`, fields: [fld(`G(${s0})`, F(s0))],
+        sol: `<p>Turn the product into a sum first: \\(${gt} = ${id}\\). (From \\(\\sin A\\cos B = \\tfrac12[\\sin(A+B) + \\sin(A-B)]\\), \\(\\cos A\\cos B = \\tfrac12[\\cos(A-B) + \\cos(A+B)]\\), \\(\\sin A\\sin B = \\tfrac12[\\cos(A-B) - \\cos(A+B)]\\).) Then</p>$$G(s) = ${Gt},\\qquad G(${s0}) \\approx ${num(F(s0))}.$$`,
+        verify: () => nearR(CX.integrate(t => Math.exp(-s0 * t) * f(t), 0, 60, 8000).re, F(s0), 1e-6) };
+    }
+    if (v === 1) { // like F25 2.2
+      const a = R.int(1, 4), b = R.int(1, 3), cosIn = Math.random() < 0.4;
+      const Y = x => (cosIn ? x : b) / ((x + a) * (x * x + b * b));
+      return { q: `<p>Find \\(Y(s)\\) for \\(y(t) = \\displaystyle\\int_0^t e^{-${a === 1 ? "" : a}(t-\\tau)}\\,${cosIn ? "\\cos" : "\\sin"}(${b === 1 ? "" : b}\\tau)\\,d\\tau\\). Enter \\(Y(${s0})\\).</p>`, fields: [fld(`Y(${s0})`, Y(s0))],
+        sol: `<p>Recognize the convolution \\((g\\otimes u)(t) = \\int_0^tg(t-\\tau)u(\\tau)d\\tau\\) with \\(g = e^{-${a}t}\\) and \\(u = ${cosIn ? "\\cos" : "\\sin"} ${b === 1 ? "" : b}t\\). Its transform is the product, so no integral needs to be done:</p>$$Y(s) = \\frac{1}{s + ${a}}\\cdot\\frac{${cosIn ? "s" : b}}{s^2 + ${b * b}} = \\frac{${cosIn ? "s" : b}}{(s + ${a})(s^2 + ${b * b})},\\qquad Y(${s0}) \\approx ${num(Y(s0))}.$$`,
+        verify: () => nearR(CX.integrate(t => Math.exp(-s0 * t) * CX.integrate(x => Math.exp(-a * (t - x)) * (cosIn ? Math.cos(b * x) : Math.sin(b * x)), 0, t, 40).re, 0, 40, 1500).re, Y(s0), 1e-5) };
+    }
+    const b = R.int(1, 4), a = R.int(0, 2), t1 = R.pick([0.5, 1, 2]), fun = R.pick(["sin", "cos"]);
+    const val = Math.exp(-a * t1) * (fun === "sin" ? Math.sin(b * t1) : Math.cos(b * t1));
+    return { q: `<p>Evaluate \\(y(t) = \\displaystyle\\int_0^t\\delta(t - \\tau)\\,${a ? `e^{-${a === 1 ? "" : a}\\tau}` : ""}\\${fun}(${b === 1 ? "" : b}\\tau)\\,d\\tau\\) for \\(t &gt; 0\\), and enter \\(y(${t1})\\).</p>`, fields: [fld(`y(${t1})`, val)],
+      sol: `<p>The delta \\(\\delta(t - \\tau)\\) fires at \\(\\tau = t\\), which lies inside \\([0, t]\\). By sifting, \\(y(t) = ${a ? `e^{-${a === 1 ? "" : a}t}` : ""}\\${fun}(${b === 1 ? "" : b}t)\\), and \\(y(${t1}) \\approx ${num(val)}\\). (Equivalently \\(y = \\delta\\otimes f = f\\).)</p>` };
+  });
+
+  // ---------- exam-style inverses: delays and sums of quadratics ----------
+  reg("pf-delay", "Inverses with delays and quadratic factors", "inverse-laplace", () => {
+    if (Math.random() < 0.55) { // like F25 3.1
+      const t0 = R.int(1, 3), [p, q] = R.distinct(2, 1, 4).sort((x, y) => x - y), nm = [R.int(0, 3), R.nz(1, 8)];
+      if (!nm[0]) nm.shift();
+      const den = convR([1, 0], polyR([-p, -q])), pf = CX.residues(nm, den);
+      if (pf.terms.some(T => abs(T.c) < 1e-9)) return null;
+      const A = term(pf, 0).re, B = term(pf, -p).re, Cc = term(pf, -q).re;
+      const sh = `(t - ${t0})`;
+      return { q: `<p>Find \\(f(t)\\) for \\(F(s) = \\dfrac{e^{-${t0 === 1 ? "" : t0}s}(${ptex(nm)})}{s(s + ${p})(s + ${q})}\\). Write \\(f(t) = \\big[A + Be^{-${p === 1 ? "" : p}${sh}} + Ce^{-${q}${sh}}\\big]1(t - ${t0})\\).</p>`,
+        fields: [fld("A", A), fld("B", B), fld("C", Cc)],
+        sol: `<p>Set the delay aside: \\(F = e^{-${t0}s}H(s)\\) with \\(H = \\frac{${ptex(nm)}}{s(s+${p})(s+${q})}\\). Cover-up gives \\(A = [sH]_{0} = ${tex(A)}\\), \\(B = [(s+${p})H]_{-${p}} = ${tex(B)}\\), \\(C = [(s+${q})H]_{-${q}} = ${tex(Cc)}\\), so \\(h(t) = ${lin([[A, ""], [B, `e^{-${p === 1 ? "" : p}t}`], [Cc, `e^{-${q}t}`]])}\\). The factor \\(e^{-${t0}s}\\) delays it: \\(f(t) = h(t - ${t0})1(t - ${t0})\\). Replace every \\(t\\) by \\(t - ${t0}\\), including inside the exponentials, and multiply by the step.</p>`,
+        verify: () => [0.4, 1.7].every(t => nearR(A + B * Math.exp(-p * t) + Cc * Math.exp(-q * t), CX.invLaplaceAt(pf, t), 1e-8)) };
+    }
+    // like F25 3.2: sum of quadratic terms, completing the square
+    const a = R.int(-2, 2), w1 = R.int(1, 3), w2 = R.int(1, 4), K1 = R.nz(1, 4) * w1, K2 = R.nz(1, 3) * w2;
+    const M1 = K1 / w1, M2 = K2 / w2;
+    return { q: `<p>Find \\(f(t)\\) for \\(F(s) = \\dfrac{${K1}}{${ptex([1, -2 * a, a * a + w1 * w1])}} + \\dfrac{${K2}}{s^2 + ${w2 * w2}}\\). Write \\(f(t) = M_1${ex(a)}\\sin(${w1 === 1 ? "" : w1}t) + M_2\\sin(${w2 === 1 ? "" : w2}t)\\).</p>`,
+      fields: [fld("M₁", M1), fld("M₂", M2)],
+      sol: `<p>Complete the square: \\(${ptex([1, -2 * a, a * a + w1 * w1])} = ${a === 0 ? "s^2" : `${sp(a)}^2`} + ${w1 * w1}\\). Match the table entry \\(\\frac{\\omega}{(s-a)^2 + \\omega^2} \\to e^{at}\\sin\\omega t\\), adjusting the numerator to \\(\\omega\\): \\(\\frac{${K1}}{${a === 0 ? "s^2" : `${sp(a)}^2`} + ${w1 * w1}} = ${tex(M1)}\\cdot\\frac{${w1}}{${a === 0 ? "s^2" : `${sp(a)}^2`} + ${w1}^2}\\). Likewise \\(\\frac{${K2}}{s^2 + ${w2 * w2}} = ${tex(M2)}\\cdot\\frac{${w2}}{s^2 + ${w2}^2}\\). So \\(f(t) = ${lin([[M1, `${ex(a)}\\sin ${w1 === 1 ? "" : w1}t`], [M2, `\\sin ${w2 === 1 ? "" : w2}t`]])}\\).${a > 0 ? " (The first term grows, because the pole has a positive real part.)" : ""}</p>`,
+      verify: () => { const d1 = [1, -2 * a, a * a + w1 * w1], d2 = [1, 0, w2 * w2]; const n = convR([K1], d2).map((x, i, arr) => x), num2 = CX.conv([K1], d2).map(c => c.re); const numTot = num2.map((x, i) => x + (CX.conv([K2], d1).map(c => c.re)[i] || 0)); const pf = CX.residues(numTot, convR(d1, d2)); return [0.3, 1.1].every(t => nearR(M1 * Math.exp(a * t) * Math.sin(w1 * t) + M2 * Math.sin(w2 * t), CX.invLaplaceAt(pf, t), 1e-7)); } };
+  });
+
+  // ---------- exam-style: final value, or why it does not exist ----------
+  reg("tf-fvt", "Final value: compute it or explain why not", "transfer-functions", () => {
+    const U0 = R.nz(1, 6), v = R.int(0, 3);
+    const OK = val => `\\(\\lim y = ${tex(val)}\\)`;
+    const P0 = "Cannot: \\(G\\) has a pole at \\(s = 0\\), so \\(y\\) grows without bound (a ramp).";
+    const RHP = "Cannot: \\(G\\) has a pole in the right half-plane, so \\(y \\to \\infty\\).";
+    const IMG = "Cannot: \\(G\\) has poles on the imaginary axis, so \\(y\\) oscillates forever.";
+    let Gt, right, g0, why;
+    if (v === 0) { const [p, q] = R.distinct(2, 1, 6), b = R.int(0, 6), c = R.int(1, 9); g0 = c / (p * q);
+      Gt = fr(ptex([1, b, c]), `(s + ${p})(s + ${q})`); right = OK(g0 * U0);
+      why = `All poles (\\(-${p}, -${q}\\)) are in the left half-plane, so \\(G\\) is stable and \\(y(\\infty) = G(0)\\cdot${U0} = \\frac{${c}}{${p * q}}\\cdot${U0} = ${tex(g0 * U0)}\\). Zeros do not matter for stability.`; }
+    else if (v === 1) { const p = R.int(1, 9), n1 = R.int(1, 4), n0 = R.nz(1, 6);
+      Gt = fr(ptex([n1, n0]), `s(s + ${p})`); right = P0; g0 = n0 / p;
+      why = `The pole at \\(s = 0\\) combines with the step's \\(1/s\\) to give \\(1/s^2\\) in \\(Y\\), which is a ramp: \\(y \\approx ${tex(U0 * n0 / p)}\\,t\\) for large \\(t\\). The final value theorem needs every pole of \\(G\\) in the open left half-plane.`; }
+    else if (v === 2) { const p = R.int(1, 5), q = R.int(1, 5);
+      Gt = fr(1, `(s + ${p})(s - ${q})`); right = RHP; g0 = -1 / (p * q);
+      why = `The pole \\(s = ${q}\\) contributes a term \\(Ce^{${q}t}\\) that grows without bound. Plugging in \\(G(0)\\cdot${U0} = ${tex(-U0 / (p * q))}\\) gives a meaningless number.`; }
+    else { const w = R.int(1, 4), K = R.nz(1, 6);
+      Gt = fr(K, `s^2 + ${w * w}`); right = IMG; g0 = K / (w * w);
+      why = `The poles \\(\\pm${w}i\\) give \\(\\cos${w}t\\) terms that never decay: \\(y = ${tex(K * U0 / (w * w))}(1 - \\cos ${w}t)\\) oscillates, so it has no limit.`; }
+    const wrong = [P0, RHP, IMG, OK(g0 * U0), OK(U0)].filter(x => x !== right);
+    return mc(`<p>\\(G(s) = \\dfrac{Y(s)}{U(s)} = ${Gt}\\). Find \\(\\lim_{t\\to\\infty}y(t)\\) for \\(u(t) = ${U0}\\cdot1(t)\\), if possible, or state why you cannot.</p>`, right,
+      Array.from(new Set(wrong)).slice(0, 3), `<p>${why}</p>`);
+  });
+
+  // ---------- exam-style: coupled equations and a design limit (the rocket problem) ----------
+  reg("tf-coupled", "Coupled equations, design and overshoot", "transfer-functions", () => {
+    const [r1, r2] = R.pick([[1, 2], [1, 3], [2, 3], [1, 4], [2, 5]]), P = r1 + r2, Q = r1 * r2, L = R.pick([0.5, 1, 2]);
+    // h(t) = L^{-1}{(P s + Q) / (s (s + r1)(s + r2))} = 1 + A e^{-r1 t} + B e^{-r2 t}
+    const A = (Q - P * r1) / (-r1 * (r2 - r1)), B = (Q - P * r2) / (-r2 * (r1 - r2));
+    const tm = Math.log((B * r2) / (-A * r1)) / (r2 - r1), hmax = 1 + A * Math.exp(-r1 * tm) + B * Math.exp(-r2 * tm);
+    return { q: `<p>A hovering thrust-vectoring rocket has lateral offset \\(x\\) and tilt \\(\\theta\\), with small-angle dynamics \\(\\ddot x = g\\theta + d(t)\\) and the controller \\(g\\theta = -(${P}\\dot x + ${Q}x)\\). The wind is \\(d(t) = d_0\\,1(t)\\) with \\(d_0 = cV^2\\), \\(c = 1\\ \\frac{\\text{m/s}^2}{(\\text{m/s})^2}\\). Everything starts at rest; keep \\(g\\) symbolic.</p><p>(a) Find \\(G_x = X/D\\) and enter \\(G_x(0)\\). (b) Find the wind speed \\(V\\) giving \\(x(\\infty) = ${L}\\) m. (c) \\(\\theta(t) = -\\frac{d_0}{g}h(t)\\); find \\(\\max_t h(t)\\). (d) The largest \\(V\\) with \\(|\\theta| &lt; 1\\) rad for all \\(t\\) is \\(V = k\\sqrt g\\); enter \\(k\\).</p>`,
+      fields: [fld("Gx(0)", 1 / Q), fld("V (m/s)", Math.sqrt(Q * L)), fld("max h", hmax), fld("k", 1 / Math.sqrt(hmax))],
+      sol: `<p>(a) Substitute the controller: \\(\\ddot x + ${P}\\dot x + ${Q}x = d\\), so \\(G_x = \\frac{1}{s^2 + ${P}s + ${Q}} = \\frac{1}{(s + ${r1})(s + ${r2})}\\) and \\(G_x(0) = \\frac1{${Q}}\\).</p><p>(b) \\(G_x\\) is stable, so by the final value theorem \\(x(\\infty) = G_x(0)d_0 = d_0/${Q} = ${L}\\). That gives \\(d_0 = ${Q * L}\\), so \\(V = \\sqrt{${Q * L}} \\approx ${num(Math.sqrt(Q * L))}\\) m/s.</p><p>(c) \\(\\Theta = -\\frac{${P}s + ${Q}}{g}X\\), so \\(G_\\theta = -\\frac{${P}s + ${Q}}{g(s + ${r1})(s + ${r2})}\\) and \\(\\Theta = -\\frac{d_0}{g}\\cdot\\frac{${P}s + ${Q}}{s(s + ${r1})(s + ${r2})}\\). Partial fractions: \\(h(t) = 1 ${A < 0 ? "-" : "+"} ${tex(Math.abs(A))}e^{-${r1 === 1 ? "" : r1}t} ${B < 0 ? "-" : "+"} ${tex(Math.abs(B))}e^{-${r2}t}\\). Setting \\(h'(t) = 0\\) gives \\(e^{${r2 - r1 === 1 ? "" : r2 - r1}t} = ${tex((B * r2) / (-A * r1))}\\), so \\(t = ${num(tm)}\\) and \\(h_{\\max} = ${num(hmax)}\\). <b>The tilt overshoots its final value 1</b>, so the final value theorem alone is not enough.</p><p>(d) \\(|\\theta|_{\\max} = \\frac{d_0}{g}h_{\\max} &lt; 1 \\Rightarrow V^2 &lt; \\frac{g}{h_{\\max}}\\), so \\(V &lt; ${num(1 / Math.sqrt(hmax))}\\sqrt g\\) m/s.</p>`,
+      verify: () => { const pf = CX.residues([P, Q], convR([1, 0], polyR([-r1, -r2]))); let m = 0; for (let t = 0; t < 15; t += 0.001) m = Math.max(m, CX.invLaplaceAt(pf, t)); return nearR(m, hmax, 1e-5); } };
+  });
+
   // ---------- pole locations → time functions ----------
   reg("pf-poletype", "Pole locations and time functions", "inverse-laplace", () => {
     const C1 = "a decaying exponential \\(Ce^{-at}\\)", C2 = "a growing exponential \\(Ce^{at}\\)", C3 = "a constant (a step)",
@@ -356,6 +474,7 @@
       [`y(t) = u(t)^2`, NTI, "Squaring breaks superposition (\\((u_1 + u_2)^2 \\ne u_1^2 + u_2^2\\)) but involves no explicit time."],
       [`y(t) = ${k}u(t) + ${d}`, NTI, "The added constant breaks linearity: a zero input does not give a zero output."],
       [`y(t) = \\sin(u(t))`, NTI, "Nonlinear in \\(u\\), with no explicit time dependence."],
+      [`\\dot x = x + 1,\\ \\ y = x + u`, NTI, "The constant 1 drives the state even when \\(u = 0\\), so zero input does not give zero output and superposition fails. Also \\(Y = \\frac{1}{s(s-1)} + U\\) is not a fixed multiple of \\(U\\), so there is no transfer function \\(Y/U\\) (the practice exam's \"state why you cannot\")."],
       [`y(t) = t\\,u(t)^2`, NTV, "Squared input (nonlinear) and a time-dependent gain (time varying)."],
     ];
     const [eq, right, why] = R.pick(sys);
@@ -434,6 +553,23 @@
     return mc(`<p>Write \\(\\ddot y + ${a1}\\dot y + ${lin([[a0, "y"]])} = ${b}u\\) in state-space form with state \\(x = [\\,y,\\ \\dot y\\,]^T\\).</p>`, right,
       [`\\(A = ${mat([[0, 1], [a0, a1]])},\\ B = ${mat([[0], [b]])},\\ C = ${mat([[1, 0]])}\\)`, `\\(A = ${mat([[0, -a0], [1, -a1]])},\\ B = ${mat([[b], [0]])},\\ C = ${mat([[0, 1]])}\\)`, `\\(A = ${mat([[-a1, -a0], [1, 0]])},\\ B = ${mat([[0], [b]])},\\ C = ${mat([[1, 0]])}\\)`],
       `<p>With \\(x_1 = y\\), \\(x_2 = \\dot y\\): \\(\\dot x_1 = x_2\\) and \\(\\dot x_2 = \\ddot y = -${a0}x_1 - ${a1}x_2 + ${b}u\\). The output is \\(y = x_1\\). Check: \\(\\det(sI - A) = s^2 + ${a1}s + ${a0}\\), the characteristic polynomial of the ODE, and \\(G(s) = ${fr(b, ptex([1, a1, a0]))}\\).</p>`);
+  });
+
+
+  // ---------- exam-style: e^{At} by diagonalization and by Laplace ----------
+  reg("ss-expm", "e^{At} by diagonalization or Laplace", "state-space", () => {
+    if (Math.random() < 0.5) { // upper triangular, diagonalization method
+      const [l1, l2] = R.distinct(2, -3, 2), b = R.nz(-3, 3), c = b / (l1 - l2);
+      return { q: `<p>\\(A = ${mat([[l1, b], [0, l2]])}\\). Use diagonalization \\(A = T\\Lambda T^{-1}\\), \\(e^{At} = Te^{\\Lambda t}T^{-1}\\). The result has the form \\(e^{At} = \\begin{bmatrix}${ex(l1) || "1"} &amp; c\\big(${ex(l1) || "1"} - ${ex(l2) || "1"}\\big)\\\\ 0 &amp; ${ex(l2) || "1"}\\end{bmatrix}\\); find \\(c\\).</p>`,
+        fields: [fld("c", c)],
+        sol: `<p>Triangular, so the eigenvalues are the diagonal entries: \\(\\lambda_1 = ${l1}\\), \\(\\lambda_2 = ${l2}\\). Eigenvectors: \\(v_1 = [1, 0]^T\\); for \\(\\lambda_2\\), \\((A - ${l2}I)v = 0\\) gives \\(${l1 - l2}v_1 + ${b}v_2 = 0\\), so \\(v_2 = [${b}, ${l2 - l1}]^T\\). Then \\(T = ${mat([[1, b], [0, l2 - l1]])}\\), \\(\\Lambda = \\mathrm{diag}(${l1}, ${l2})\\) and \\(T^{-1} = ${mat([[1, -b / (l2 - l1)], [0, 1 / (l2 - l1)]])}\\). Multiplying out:</p>$$e^{At} = Te^{\\Lambda t}T^{-1} = \\begin{bmatrix}${ex(l1) || "1"} &amp; ${tex(c)}\\big(${ex(l1) || "1"} - ${ex(l2) || "1"}\\big)\\\\ 0 &amp; ${ex(l2) || "1"}\\end{bmatrix}.$$<p>Check: at \\(t = 0\\) this is \\(I\\), and \\(\\frac{d}{dt}e^{At}\\big|_0 = A\\) because \\(c(${l1} - (${l2})) = ${b}\\).</p>`,
+        verify: () => nearR(c * (l1 - l2), b) };
+    }
+    const a = R.pick([0, 0, -1, 1]), w = R.int(1, 4), t0 = Math.PI / (4 * w), e = Math.exp(a * t0);
+    return { q: `<p>\\(A = ${mat([[a, -w], [w, a]])}\\). Use \\(e^{At} = \\mathcal L^{-1}\\{(sI - A)^{-1}\\}\\). Enter the entries \\((e^{At})_{11}\\) and \\((e^{At})_{21}\\) at \\(t = \\pi/${4 * w}\\).</p>`,
+      fields: [fld("(1,1) entry", e * Math.cos(w * t0)), fld("(2,1) entry", e * Math.sin(w * t0))],
+      sol: `<p>\\(sI - A = ${a ? `\\begin{bmatrix}${spn(a)} &amp; ${w}\\\\ -${w} &amp; ${spn(a)}\\end{bmatrix}` : `\\begin{bmatrix}s &amp; ${w}\\\\ -${w} &amp; s\\end{bmatrix}`}\\), with determinant \\(${a ? `${sp(a)}^2` : "s^2"} + ${w * w}\\), so</p>$$(sI - A)^{-1} = \\frac{1}{${a ? `${sp(a)}^2` : "s^2"} + ${w * w}}\\begin{bmatrix}${spn(a)} &amp; -${w}\\\\ ${w} &amp; ${spn(a)}\\end{bmatrix}\\;\\Rightarrow\\; e^{At} = ${a ? ex(a) : ""}\\begin{bmatrix}\\cos ${w === 1 ? "" : w}t &amp; -\\sin ${w === 1 ? "" : w}t\\\\ \\sin ${w === 1 ? "" : w}t &amp; \\cos ${w === 1 ? "" : w}t\\end{bmatrix}.$$<p>At \\(t = \\pi/${4 * w}\\), \\(${w === 1 ? "" : w}t = \\pi/4\\): the entries are \\(${a ? `e^{${tex(a)}\\pi/${4 * w}}` : ""}\\tfrac{\\sqrt2}{2} \\approx ${num(e * Math.SQRT1_2)}\\). This is a rotation by angle \\(${w === 1 ? "" : w}t\\)${a ? `, scaled by \\(e^{${a}t}\\)` : ""}.</p>`,
+      verify: () => { let M = [[1, 0], [0, 1]], T = [[1, 0], [0, 1]]; const At = [[a * t0, -w * t0], [w * t0, a * t0]]; for (let k = 1; k < 30; k++) { T = [[(T[0][0] * At[0][0] + T[0][1] * At[1][0]) / k, (T[0][0] * At[0][1] + T[0][1] * At[1][1]) / k], [(T[1][0] * At[0][0] + T[1][1] * At[1][0]) / k, (T[1][0] * At[0][1] + T[1][1] * At[1][1]) / k]]; M = [[M[0][0] + T[0][0], M[0][1] + T[0][1]], [M[1][0] + T[1][0], M[1][1] + T[1][1]]]; } return nearR(M[0][0], e * Math.cos(w * t0), 1e-9) && nearR(M[1][0], e * Math.sin(w * t0), 1e-9); } };
   });
 
   reg("ss-minimal", "Minimal realizations and McMillan degree", "state-space", () => {
