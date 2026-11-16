@@ -190,6 +190,19 @@
     };
   });
   reg("pf-ode", "Solving ODEs with Laplace", "inverse-laplace", () => {
+    if (Math.random() < 0.35) { // y'' + a1 y' + a0 y = c e^{-b t}, like the instructor practice set (Problems 2 and 5)
+      const [p, q] = R.distinct(2, 2, 7).sort((x, y) => x - y), b = R.int(1, 7), c = R.nz(-4, 8), y0 = R.int(-2, 3), y1 = R.int(-3, 4);
+      if (b === p || b === q) return null;
+      const a1 = p + q, a0 = p * q;
+      // Y = [y0 s + y1 + a1 y0](s + b) + c over (s+b)(s+p)(s+q)
+      const nm = convR([y0, y1 + a1 * y0], [1, b]).map((x, i, arr) => x + (i === arr.length - 1 ? c : 0));
+      const den = polyR([-b, -p, -q]), pf = CX.residues(nm, den);
+      const Kb = term(pf, -b).re, Kp = term(pf, -p).re, Kq = term(pf, -q).re;
+      return { q: `<p>Solve \\(\\ddot y + ${a1}\\dot y + ${a0}y = ${lin([[c, ex(-b)]])}\\), \\(y(0) = ${y0}\\), \\(\\dot y(0) = ${y1}\\), writing \\(y(t) = A${ex(-b)} + B${ex(-p)} + C${ex(-q)}\\).</p>`,
+        fields: [fld("A", Kb), fld("B", Kp), fld("C", Kq)],
+        sol: `<p>Transform: \\(s^2Y - ${y0}s - ${y1} + ${a1}(sY - ${y0}) + ${a0}Y = \\frac{${c}}{s + ${b}}\\), so</p>$$Y = \\frac{${ptex([y0, y1 + a1 * y0])}}{(s + ${p})(s + ${q})} + \\frac{${c}}{(s + ${b})(s + ${p})(s + ${q})} = \\frac{${ptex(nm)}}{(s + ${b})(s + ${p})(s + ${q})}.$$<p>Cover-up: \\(A = ${tex(Kb)}\\), \\(B = ${tex(Kp)}\\), \\(C = ${tex(Kq)}\\). Check: \\(A + B + C = ${tex(Kb + Kp + Kq)} = y(0)\\) ✓ and \\(-${b}A - ${p}B - ${q}C = ${tex(-b * Kb - p * Kp - q * Kq)} = \\dot y(0)\\) ✓. ${Math.abs(Kb) < 1e-9 || Math.abs(Kp) < 1e-9 || Math.abs(Kq) < 1e-9 ? "(A coefficient is zero: a factor cancelled, as in the practice set's Problem 2.)" : ""}</p>`,
+        verify: () => nearR(Kb + Kp + Kq, y0) && nearR(-b * Kb - p * Kp - q * Kq, y1) };
+    }
     if (Math.random() < 0.3) { // first order with exponential forcing
       const a = R.int(1, 5), b = R.nz(-4, 2), c = R.nz(-6, 6), y0 = R.int(-4, 4);
       if (b === -a) return null;
@@ -322,7 +335,21 @@
 
   // ---------- exam-style: piecewise signals via step functions ----------
   reg("lp-piecewise", "Piecewise signals and step functions", "laplace", () => {
-    const v = R.int(0, 2), s0 = R.pick([1, 2]);
+    const v = R.int(0, 3), s0 = R.pick([2, 3]);
+    if (v === 3) { // t^n on [0,1), e^{a(t-1)}[cos(t-1)] on [1,2), 0 after (instructor practice set, Problem 3)
+      const n = R.pick([1, 2]), a = R.pick([1, -1, 2]), wc = Math.random() < 0.5;
+      if (s0 === a) return null; // F(s0) would sit on the pole s = a
+      const seg2 = t => Math.exp(a * (t - 1)) * (wc ? Math.cos(t - 1) : 1);
+      const val = CX.integrate(t => Math.exp(-s0 * t) * t ** n, 0, 1, 400).re + CX.integrate(t => Math.exp(-s0 * t) * seg2(t), 1, 2, 400).re;
+      const ea = `e^{${a === 1 ? "" : a === -1 ? "-" : a}(t-1)}`;
+      const poly = n === 1 ? "\\frac{1}{s^2} - e^{-s}\\left(\\frac1{s^2} + \\frac1s\\right)" : "\\frac{2}{s^3} - e^{-s}\\left(\\frac2{s^3} + \\frac2{s^2} + \\frac1s\\right)";
+      const sa = a === 1 ? "s - 1" : a === -1 ? "s + 1" : `s - ${a}`;
+      const second = wc ? `e^{-s}\\frac{${sa}}{(${sa})^2 + 1} - e^{${a === 1 ? "" : a}-2s}\\frac{(${sa})\\cos1 - \\sin1}{(${sa})^2 + 1}` : `\\frac{e^{-s} - e^{${a === 1 ? "" : a}-2s}}{${sa}}`;
+      return { q: `<p>Find \\(F(s)\\) for \\(f(t) = ${n === 1 ? "t" : "t^2"}\\) on \\(0 \\le t &lt; 1\\), \\(f(t) = ${ea}${wc ? "\\cos(t-1)" : ""}\\) on \\(1 \\le t &lt; 2\\), and \\(0\\) otherwise. Enter \\(F(${s0})\\).</p>`,
+        fields: [fld(`F(${s0})`, val)],
+        sol: `<p><b>First piece.</b> \\(${n === 1 ? "t" : "t^2"}[1(t) - 1(t-1)]\\). To delay it, rewrite around \\(t = 1\\): ${n === 1 ? "\\(t = (t-1) + 1\\)" : "\\(t^2 = (t-1)^2 + 2(t-1) + 1\\)"}, so \\(\\mathcal L\\{${n === 1 ? "t" : "t^2"}1(t-1)\\} = e^{-s}\\left(${n === 1 ? "\\frac1{s^2} + \\frac1s" : "\\frac2{s^3} + \\frac2{s^2} + \\frac1s"}\\right)\\).</p><p><b>Second piece.</b> \\(${ea}${wc ? "\\cos(t-1)" : ""}[1(t-1) - 1(t-2)]\\). Switching on at 1 is the delay rule directly: \\(e^{-s}\\cdot${wc ? `\\frac{${sa}}{(${sa})^2 + 1}` : `\\frac{1}{${sa}}`}\\). Switching off at 2 needs everything written in \\(t - 2\\): \\(${ea} = e^{${a}}e^{${a === 1 ? "" : a}(t-2)}\\)${wc ? " and \\(\\cos(t-1) = \\cos(t-2)\\cos1 - \\sin(t-2)\\sin1\\)" : ""}.</p>$$F(s) = ${poly} + ${second}$$<p>Numerically, \\(F(${s0}) \\approx ${num(val)}\\).</p>`,
+        verify: () => { const S = s0, sa2 = S - a; const polyV = n === 1 ? 1 / S ** 2 - Math.exp(-S) * (1 / S ** 2 + 1 / S) : 2 / S ** 3 - Math.exp(-S) * (2 / S ** 3 + 2 / S ** 2 + 1 / S); const secV = wc ? Math.exp(-S) * sa2 / (sa2 ** 2 + 1) - Math.exp(a - 2 * S) * (sa2 * Math.cos(1) - Math.sin(1)) / (sa2 ** 2 + 1) : (Math.exp(-S) - Math.exp(a - 2 * S)) / sa2; return nearR(polyV + secV, val, 1e-7); } };
+    }
     const E = (t0) => (t0 === 0 ? "" : `e^{-${t0 === 1 ? "" : t0}s}`);
     if (v === 0) { // staircase
       const t1 = R.int(1, 2), t2 = t1 + R.int(1, 2), h1 = R.nz(-3, 4), h2 = R.nz(-3, 4);
@@ -379,6 +406,15 @@
 
   // ---------- exam-style inverses: delays and sums of quadratics ----------
   reg("pf-delay", "Inverses with delays and quadratic factors", "inverse-laplace", () => {
+    if (Math.random() < 0.3) { // e^{-t0 s}(αs + β)/(s((s+a)^2 + w^2))
+      const t0 = R.int(1, 2), a = R.int(1, 2), w = R.int(1, 3), al = R.nz(-4, 3), d0 = a * a + w * w, be = d0 * R.nz(-2, 2);
+      const nm = [al, be], den = [1, 2 * a, d0, 0], pf = CX.residues(nm, den);
+      const A = be / d0, gam = term(pf, C(-a, w)), B = 2 * gam.re, Cc = -2 * gam.im, sh = t0 === 1 ? "t-1" : `t-${t0}`;
+      return { q: `<p>Find \\(g(t)\\) for \\(G(s) = \\dfrac{(${ptex(nm)})e^{-${t0 === 1 ? "" : t0}s}}{s[(s + ${a})^2 + ${w * w}]}\\). Write \\(g(t) = \\big[A + e^{-${a === 1 ? "" : a}(${sh})}\\big(B\\cos ${w === 1 ? "" : w}(${sh}) + C\\sin ${w === 1 ? "" : w}(${sh})\\big)\\big]1(${sh})\\).</p>`,
+        fields: [fld("A", A), fld("B", B), fld("C", Cc)],
+        sol: `<p>Set the delay aside: \\(H = \\frac{${ptex(nm)}}{s[(s+${a})^2 + ${w * w}]}\\). Cover-up at \\(s = 0\\): \\(A = \\frac{${be}}{${d0}} = ${tex(A)}\\). Subtract it and simplify (the \\(s\\) cancels): \\(H - \\frac{${tex(A)}}{s} = \\frac{${lin([[-A, "s"], [al - 2 * a * A, ""]])}}{(s + ${a})^2 + ${w * w}}\\). Write the numerator as \\(B(s + ${a}) + C\\cdot${w}\\): \\(B = ${tex(B)}\\), \\(C = ${tex(Cc)}\\), which match the table's damped cosine and sine rows. Finally the factor \\(e^{-${t0}s}\\) replaces \\(t\\) by \\(${sh}\\) everywhere and multiplies by \\(1(${sh})\\).</p>`,
+        verify: () => [0.4, 1.3].every(t => nearR(A + Math.exp(-a * t) * (B * Math.cos(w * t) + Cc * Math.sin(w * t)), CX.invLaplaceAt(pf, t), 1e-8)) && nearR(-A, B) && nearR((al - a * A) / w, Cc) };
+    }
     if (Math.random() < 0.55) { // like F25 3.1
       const t0 = R.int(1, 3), [p, q] = R.distinct(2, 1, 4).sort((x, y) => x - y), nm = [R.int(0, 3), R.nz(1, 8)];
       if (!nm[0]) nm.shift();
@@ -437,6 +473,30 @@
       verify: () => { const pf = CX.residues([P, Q], convR([1, 0], polyR([-r1, -r2]))); let m = 0; for (let t = 0; t < 15; t += 0.001) m = Math.max(m, CX.invLaplaceAt(pf, t)); return nearR(m, hmax, 1e-5); } };
   });
 
+  // ---------- the multi-part "everything" problem ----------
+  reg("tf-everything", "ODE → G, stability, realization, step response, limit", "transfer-functions", () => {
+    const [p, q] = R.distinct(2, 1, 6).sort((x, y) => x - y), b1 = R.int(0, 2), b0 = R.nz(1, 9), U = R.int(1, 6);
+    if (b1 && b0 / b1 === p) return null;
+    if (b1 && b0 / b1 === q) return null;
+    const a1 = p + q, a0 = p * q, nm = b1 ? [b1, b0] : [b0], pf = CX.residues(nm.map(x => x * U), polyR([0, -p, -q]));
+    const A = term(pf, 0).re, B = term(pf, -p).re, Cc = term(pf, -q).re;
+    return { q: `<p>A system obeys \\(\\ddot y + ${a1}\\dot y + ${a0}y = ${lin([[b1, "\\dot u"], [b0, "u"]])}\\). (1) Find \\(G(s)\\). (2) Is it BIBO stable? (3) Give a state-space realization. (4) Find \\(y(t) = A + B${ex(-p)} + C${ex(-q)}\\) for \\(u = ${U}\\cdot1_+(t)\\) from rest. (5) Find \\(\\lim y\\) and verify it with the final value theorem.</p>`,
+      fields: [fld("A", A), fld("B", B), fld("C", Cc), fld("lim y(t)", A)],
+      sol: `<p>(1) Zero initial conditions: \\(G(s) = \\frac{${ptex(nm)}}{s^2 + ${a1}s + ${a0}} = \\frac{${ptex(nm)}}{(s + ${p})(s + ${q})}\\).</p><p>(2) Poles \\(-${p}, -${q}\\) are in the open left half-plane, so yes, it is BIBO stable.</p><p>(3) Controllable canonical form: \\(A = ${mat([[0, 1], [-a0, -a1]])}\\), \\(B = ${mat([[0], [1]])}\\), \\(C = [\\,${b0}\\ \\ ${b1}\\,]\\), \\(D = 0\\). Check: \\(C(sI-A)^{-1}B = \\frac{${b0} + ${b1}s}{s^2 + ${a1}s + ${a0}}\\).</p><p>(4) \\(Y = G\\cdot\\frac{${U}}{s} = \\frac{${ptex(nm.map(x => x * U))}}{s(s+${p})(s+${q})}\\). Cover-up: \\(A = ${tex(A)}\\), \\(B = ${tex(B)}\\), \\(C = ${tex(Cc)}\\).${b1 ? ` Note \\(y(0^+) = 0\\) but \\(\\dot y(0^+) = ${b1 * U}\\): the \\(\\dot u\\) term gives a \\(\\delta\\) kick.` : ""}</p><p>(5) The exponentials die out, so \\(y \\to ${tex(A)}\\). Final value theorem (valid because \\(G\\) is stable): \\(G(0)\\cdot${U} = \\frac{${b0}}{${a0}}\\cdot${U} = ${tex(A)}\\). ✓</p>`,
+      verify: () => nearR(A, b0 * U / a0) && nearR(A + B + Cc, 0) };
+  });
+
+  // ---------- identify m, c, k from a measured step response ----------
+  reg("tf-msd-id", "Find m, c, k from a step response", "transfer-functions", () => {
+    const [p, q] = R.distinct(2, 1, 5).sort((x, y) => x - y), Yf = R.pick([1, 2, 0.5]), U = R.pick([2, 4, 6, 10]);
+    const k = U / Yf, m = k / (p * q), c = m * (p + q);
+    const B = Yf * q / (p - q), Cc = -Yf * p / (p - q);
+    return { q: `<p>A mass–spring–damper \\(m\\ddot y + c\\dot y + ky = u\\) starts at rest. The input \\(u = ${U}\\cdot1_+(t)\\) produces \\(y(t) = ${lin([[Yf, ""], [B, ex(-p)], [Cc, ex(-q)]])}\\). Find \\(m\\), \\(c\\), \\(k\\).</p>`,
+      fields: [fld("m", m), fld("c", c), fld("k", k)],
+      sol: `<p>Transform the response: \\(Y = \\frac{${tex(Yf)}}{s} ${B < 0 ? "-" : "+"} \\frac{${tex(Math.abs(B))}}{s + ${p}} ${Cc < 0 ? "-" : "+"} \\frac{${tex(Math.abs(Cc))}}{s + ${q}}\\). Over a common denominator the \\(s^2\\) and \\(s\\) terms cancel (that is what zero initial conditions force), leaving \\(Y = \\frac{${tex(Yf * p * q)}}{s(s + ${p})(s + ${q})}\\).</p><p>Then \\(G = \\frac{Y}{U} = \\frac{${tex(Yf * p * q)}}{s(s+${p})(s+${q})}\\cdot\\frac{s}{${U}} = \\frac{${tex(Yf * p * q / U)}}{s^2 + ${p + q}s + ${p * q}}\\). Match \\(\\frac{1}{ms^2 + cs + k}\\) by dividing top and bottom by \\(${tex(Yf * p * q / U)}\\): \\(m = ${tex(m)}\\), \\(c = ${tex(c)}\\), \\(k = ${tex(k)}\\). Check: \\(y(\\infty) = ${U}/k = ${tex(Yf)}\\). ✓</p>`,
+      verify: () => { const pf = CX.residues([U], [m, c, k, 0]); return [0.3, 1.5].every(t => nearR(CX.invLaplaceAt(pf, t), Yf + B * Math.exp(-p * t) + Cc * Math.exp(-q * t), 1e-8)); } };
+  });
+
   // ---------- pole locations → time functions ----------
   reg("pf-poletype", "Pole locations and time functions", "inverse-laplace", () => {
     const C1 = "a decaying exponential \\(Ce^{-at}\\)", C2 = "a growing exponential \\(Ce^{at}\\)", C3 = "a constant (a step)",
@@ -470,7 +530,7 @@
       [`y(t) = t\\,u(t)`, LTV, "Linear (superposition holds) but the gain \\(t\\) depends on time, so a delayed input does not give a delayed output."],
       [`y(t) = e^{-${k}t}u(t)`, LTV, "Linear, but the time-dependent gain makes it time varying."],
       [`\\dot y + t\\,y = u`, LTV, "A linear ODE whose coefficient depends on \\(t\\) is time varying."],
-      [`y(t) = u(${k}t)`, LTV, "Linear, but time compression is not time invariant: \\(u(t - \\tau)\\) gives \\(u(${k}t - \\tau)\\), not \\(y(t - \\tau) = u(${k}t - ${k}\\tau)\\)."],
+      [`y(t) = u(${k}t)`, LTV, `Linear, but time compression is not time invariant: \\(u(t - \\tau)\\) gives \\(u(${k}t - \\tau)\\), not \\(y(t - \\tau) = u(${k}t - ${k}\\tau)\\).`],
       [`y(t) = u(t)^2`, NTI, "Squaring breaks superposition (\\((u_1 + u_2)^2 \\ne u_1^2 + u_2^2\\)) but involves no explicit time."],
       [`y(t) = ${k}u(t) + ${d}`, NTI, "The added constant breaks linearity: a zero input does not give a zero output."],
       [`y(t) = \\sin(u(t))`, NTI, "Nonlinear in \\(u\\), with no explicit time dependence."],
