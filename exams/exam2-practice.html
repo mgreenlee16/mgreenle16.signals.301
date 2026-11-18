@@ -13,6 +13,7 @@
   .prob summary { cursor: pointer; color: var(--accent); font-family: var(--sans); font-weight: 600; font-size: .9rem; }
   .prob .tip { font-family: var(--sans); font-size: .85rem; color: var(--muted); margin-top: .4rem; }
   .offscope { opacity: .92; border-style: dashed; }
+  .offtag { display: inline-block; font-family: var(--sans); font-size: .72rem; font-weight: 600; color: var(--muted); border: 1px dashed var(--border); border-radius: 6px; padding: 0 .35rem; margin: 0 .2rem; }
 </style>
 </head>
 <body data-root="../" data-section="exams">
@@ -21,7 +22,7 @@
   <div class="eyebrow">Exam 2 · The two posted practice exams, worked</div>
   <h1>Exam 2 Practice Exams</h1>
   <p class="lead">Every problem from the two practice exams your instructor posted (the Fall 2025 Exam 2 and the Exam 2 Practice), plus the additional Laplace transform practice set, restated with full worked solutions. Try each one on paper first, without a calculator, then open the solution. Each section ends with a generator that writes new problems of the same type.</p>
-  <div class="note"><b>What is on Additional Exam 2</b>Per the instructors on the course forum: <i>"The second exam will focus on the Laplace transform and you would want to focus on those problems on the posted exams. DFT matrix and matrix exponentials are not going to be on the second additional exam. A handwritten crib sheet is allowed and the Laplace table will be presented."</i> and <i>"Only Laplace transform is covered."</i> So <b>Problems 2, 3 and 5</b> of each practice exam are the ones to master. Problems 1 (DFT) and 4 (matrix exponentials) are solved at the bottom of this page for the final.</div>
+  <div class="note"><b>What is on Additional Exam 2</b>Per the instructors on the course forum: <i>"The second exam will focus on the Laplace transform and you would want to focus on those problems on the posted exams. DFT matrix and matrix exponentials are not going to be on the second additional exam. A handwritten crib sheet is allowed and the Laplace table will be presented."</i> and <i>"Only Laplace transform is covered."</i> Later: <i>"The state-space realization and BIBO stability are NOT going to be the second additional exam."</i> So <b>Problems 2, 3 and 5</b> of each practice exam are the ones to master. Problems 1 (DFT) and 4 (matrix exponentials) are solved at the bottom of this page for the final.</div>
   <nav class="toc"><b>Contents</b><ol>
     <li><a href="#rules">Exam conditions and your crib sheet</a></li>
     <li><a href="#table">The Laplace table you will be given</a></li>
@@ -202,7 +203,8 @@
 
 <div class="prose">
   <h2 id="set"><span class="sec">Part 6</span>Laplace transform practice problems (8 more)</h2>
-  <p>The additional Laplace practice set, all Exam 2 material. They are numbered here P-A to P-H, because the original numbering repeats.</p>
+  <p>The additional Laplace practice set, numbered here P-A to P-H because the original numbering repeats.</p>
+  <div class="note"><b>Scope update</b>The instructors have announced that <b>state-space realization and BIBO stability are not on Additional Exam 2</b>. Those parts (P-D (2)–(3), P-E (2)–(3), P-F (2)) are marked <span class="offtag">not on Exam 2</span> and kept for the final. Everything else here (transforms, inverses, ODEs, step responses, limits and the final value theorem, and finding \(m, c, k\)) is fair game. Note that you still need to check the poles before using the final value theorem; you just won't be asked to argue BIBO stability on its own.</div>
 
   <div class="prob"><h4>P-A · Piecewise with t² and a damped cosine <span class="tag">10 pts</span></h4>
     <p>Find \(F(s)\) for \(f(t) = t^2\) on \(0 \le t &lt; 1\), \(f(t) = e^{t-1}\cos(t-1)\) on \(1 \le t &lt; 2\), and \(0\) otherwise.</p>
@@ -231,28 +233,28 @@
     <p>Check \(y(0) = \tfrac34 + 4 - \tfrac{11}4 = 2\) ✓ and \(\dot y(0) = -\tfrac34 - 12 + \tfrac{55}4 = 1\) ✓.</p></details></div>
 
   <div class="prob"><h4>P-D · ODE with a derivative input: G, stability, realization, step response <span class="tag">20 pts</span></h4>
-    <p>\(\ddot y + 5\dot y + 6y = \dot u + 5u\). (1) Find \(G(s)\). (2) Is \(G\) BIBO stable? Why? (3) Give a state-space realization. (4) Find \(y(t)\) for \(u = 4\cdot1_+(t)\), \(y(0) = \dot y(0) = 0\). (5) Find \(\lim_{t\to\infty}y(t)\) from (4), and verify it with the final value theorem.</p>
+    <p>\(\ddot y + 5\dot y + 6y = \dot u + 5u\). (1) Find \(G(s)\). (2) Is \(G\) BIBO stable? Why? <span class="offtag">not on Exam 2</span> (3) Give a state-space realization. <span class="offtag">not on Exam 2</span> (4) Find \(y(t)\) for \(u = 4\cdot1_+(t)\), \(y(0) = \dot y(0) = 0\). (5) Find \(\lim_{t\to\infty}y(t)\) from (4), and verify it with the final value theorem.</p>
     <details><summary>Solution</summary>
     <p>(1) \(G(s) = \frac{s + 5}{s^2 + 5s + 6} = \frac{s+5}{(s+2)(s+3)}\).</p>
-    <p>(2) Yes: the poles \(-2, -3\) are in the open left half-plane (equivalently \(\int_0^\infty|g|dt &lt; \infty\)).</p>
-    <p>(3) \(A = \begin{bmatrix}0&amp;1\\-6&amp;-5\end{bmatrix}\), \(B = \begin{bmatrix}0\\1\end{bmatrix}\), \(C = \begin{bmatrix}5&amp;1\end{bmatrix}\), \(D = 0\). Check: \(C(sI - A)^{-1}B = \frac{5 + s}{s^2 + 5s + 6}\). Realizations are not unique; this is the controllable canonical form.</p>
+    <p><span class="offtag">not on Exam 2</span> (2) Yes: the poles \(-2, -3\) are in the open left half-plane (equivalently \(\int_0^\infty|g|dt &lt; \infty\)).</p>
+    <p><span class="offtag">not on Exam 2</span> (3) \(A = \begin{bmatrix}0&amp;1\\-6&amp;-5\end{bmatrix}\), \(B = \begin{bmatrix}0\\1\end{bmatrix}\), \(C = \begin{bmatrix}5&amp;1\end{bmatrix}\), \(D = 0\). Check: \(C(sI - A)^{-1}B = \frac{5 + s}{s^2 + 5s + 6}\). Realizations are not unique; this is the controllable canonical form.</p>
     <p>(4) \(Y = \frac{4(s+5)}{s(s+2)(s+3)} = \frac{10/3}{s} - \frac{6}{s+2} + \frac{8/3}{s+3}\), so</p>
     $$y(t) = \tfrac{10}{3} - 6e^{-2t} + \tfrac83e^{-3t}.$$
     <p>\(y(0) = 0\) ✓. (The \(\dot u\) term means \(\dot y\) jumps to 4 at \(t = 0^+\).)</p>
     <p>(5) \(\lim y = \tfrac{10}{3}\). Final value theorem (\(G\) stable): \(G(0)\cdot4 = \tfrac56\cdot4 = \tfrac{10}{3}\). ✓</p></details></div>
 
   <div class="prob"><h4>P-E · "Everything" <span class="tag">G, stability, realization, step, limit</span></h4>
-    <p>\(\ddot y + 8\dot y + 12y = u\). (1) \(G(s)\)? (2) Stable? (3) A state-space realization. (4) \(y(t)\) for \(u = 5\), \(y(0) = \dot y(0) = 0\). (5) \(\lim y\), verified with the final value theorem.</p>
+    <p>\(\ddot y + 8\dot y + 12y = u\). (1) \(G(s)\)? (2) Stable? <span class="offtag">not on Exam 2</span> (3) A state-space realization. <span class="offtag">not on Exam 2</span> (4) \(y(t)\) for \(u = 5\), \(y(0) = \dot y(0) = 0\). (5) \(\lim y\), verified with the final value theorem.</p>
     <details><summary>Solution</summary>
-    <p>(1) \(G = \frac{1}{s^2 + 8s + 12} = \frac{1}{(s+2)(s+6)}\). (2) Poles \(-2, -6\): stable. (3) \(A = \begin{bmatrix}0&amp;1\\-12&amp;-8\end{bmatrix}\), \(B = \begin{bmatrix}0\\1\end{bmatrix}\), \(C = [1\ \ 0]\), \(D = 0\).</p>
+    <p>(1) \(G = \frac{1}{s^2 + 8s + 12} = \frac{1}{(s+2)(s+6)}\). (2) <span class="offtag">not on Exam 2</span> Poles \(-2, -6\): stable. (3) <span class="offtag">not on Exam 2</span> \(A = \begin{bmatrix}0&amp;1\\-12&amp;-8\end{bmatrix}\), \(B = \begin{bmatrix}0\\1\end{bmatrix}\), \(C = [1\ \ 0]\), \(D = 0\).</p>
     <p>(4) \(Y = \frac{5}{s(s+2)(s+6)} = \frac{5/12}{s} - \frac{5/8}{s+2} + \frac{5/24}{s+6}\), so \(y(t) = \tfrac5{12} - \tfrac58e^{-2t} + \tfrac5{24}e^{-6t}\). (\(y(0) = \tfrac{10 - 15 + 5}{24} = 0\) ✓)</p>
     <p>(5) \(\lim y = \tfrac5{12} = G(0)\cdot5 = \tfrac1{12}\cdot5\). ✓</p></details></div>
 
   <div class="prob"><h4>P-F · Mass–spring–damper: stability and system identification <span class="tag">10 pts</span></h4>
-    <p>\(m\ddot y + c\dot y + ky = u\). (1) Find \(G(s)\). (2) Show it is BIBO stable when \(m, c, k &gt; 0\) (consider \(c^2 - 4mk\) positive, zero and negative). (3) With \(u = 4\cdot1_+(t)\) and zero initial conditions, the position is \(y(t) = 1 - 3e^{-2t} + 2e^{-3t}\). Find \(m, c, k\).</p>
+    <p>\(m\ddot y + c\dot y + ky = u\). (1) Find \(G(s)\). (2) <span class="offtag">not on Exam 2</span> Show it is BIBO stable when \(m, c, k &gt; 0\) (consider \(c^2 - 4mk\) positive, zero and negative). (3) With \(u = 4\cdot1_+(t)\) and zero initial conditions, the position is \(y(t) = 1 - 3e^{-2t} + 2e^{-3t}\). Find \(m, c, k\).</p>
     <details><summary>Solution</summary>
     <p>(1) \(G = \frac{1}{ms^2 + cs + k}\).</p>
-    <p>(2) Poles \(\lambda = \frac{-c \pm\sqrt{c^2 - 4mk}}{2m}\). If \(c^2 - 4mk &gt; 0\): both real, and \(\sqrt{c^2 - 4mk} &lt; c\) (since \(4mk &gt; 0\)), so both are negative. If \(c^2 - 4mk = 0\): a double pole at \(-\frac{c}{2m} &lt; 0\). If \(c^2 - 4mk &lt; 0\): complex pair with real part \(-\frac{c}{2m} &lt; 0\). In every case the poles are in the open left half-plane, so \(G\) is stable.</p>
+    <p><span class="offtag">not on Exam 2</span> (2) Poles \(\lambda = \frac{-c \pm\sqrt{c^2 - 4mk}}{2m}\). If \(c^2 - 4mk &gt; 0\): both real, and \(\sqrt{c^2 - 4mk} &lt; c\) (since \(4mk &gt; 0\)), so both are negative. If \(c^2 - 4mk = 0\): a double pole at \(-\frac{c}{2m} &lt; 0\). If \(c^2 - 4mk &lt; 0\): complex pair with real part \(-\frac{c}{2m} &lt; 0\). In every case the poles are in the open left half-plane, so \(G\) is stable.</p>
     <p>(3) \(Y = \frac1s - \frac3{s+2} + \frac2{s+3} = \frac{(s+2)(s+3) - 3s(s+3) + 2s(s+2)}{s(s+2)(s+3)} = \frac{6}{s(s+2)(s+3)}\). Then \(G = \frac{Y}{U} = \frac{6}{s(s+2)(s+3)}\cdot\frac{s}{4} = \frac{3/2}{s^2 + 5s + 6}\). Divide top and bottom by \(\tfrac32\): \(G = \frac{1}{\frac23s^2 + \frac{10}3s + 4}\), so</p>
     $$m = \tfrac23,\qquad c = \tfrac{10}{3},\qquad k = 4.$$
     <p>Check: \(y(\infty) = u_0/k = 4/4 = 1\) ✓, and the \(s^2, s\) terms cancelling in \(Y\) confirm \(y(0) = \dot y(0) = 0\).</p></details></div>

@@ -474,15 +474,15 @@
   });
 
   // ---------- the multi-part "everything" problem ----------
-  reg("tf-everything", "ODE → G, stability, realization, step response, limit", "transfer-functions", () => {
+  reg("tf-everything", "ODE → G, step response and limit", "transfer-functions", () => {
     const [p, q] = R.distinct(2, 1, 6).sort((x, y) => x - y), b1 = R.int(0, 2), b0 = R.nz(1, 9), U = R.int(1, 6);
     if (b1 && b0 / b1 === p) return null;
     if (b1 && b0 / b1 === q) return null;
     const a1 = p + q, a0 = p * q, nm = b1 ? [b1, b0] : [b0], pf = CX.residues(nm.map(x => x * U), polyR([0, -p, -q]));
     const A = term(pf, 0).re, B = term(pf, -p).re, Cc = term(pf, -q).re;
-    return { q: `<p>A system obeys \\(\\ddot y + ${a1}\\dot y + ${a0}y = ${lin([[b1, "\\dot u"], [b0, "u"]])}\\). (1) Find \\(G(s)\\). (2) Is it BIBO stable? (3) Give a state-space realization. (4) Find \\(y(t) = A + B${ex(-p)} + C${ex(-q)}\\) for \\(u = ${U}\\cdot1_+(t)\\) from rest. (5) Find \\(\\lim y\\) and verify it with the final value theorem.</p>`,
+    return { q: `<p>A system obeys \\(\\ddot y + ${a1}\\dot y + ${a0}y = ${lin([[b1, "\\dot u"], [b0, "u"]])}\\). (1) Find \\(G(s)\\). (2) Find \\(y(t) = A + B${ex(-p)} + C${ex(-q)}\\) for \\(u = ${U}\\cdot1_+(t)\\) from rest. (3) Find \\(\\lim y\\) and verify it with the final value theorem.</p>`,
       fields: [fld("A", A), fld("B", B), fld("C", Cc), fld("lim y(t)", A)],
-      sol: `<p>(1) Zero initial conditions: \\(G(s) = \\frac{${ptex(nm)}}{s^2 + ${a1}s + ${a0}} = \\frac{${ptex(nm)}}{(s + ${p})(s + ${q})}\\).</p><p>(2) Poles \\(-${p}, -${q}\\) are in the open left half-plane, so yes, it is BIBO stable.</p><p>(3) Controllable canonical form: \\(A = ${mat([[0, 1], [-a0, -a1]])}\\), \\(B = ${mat([[0], [1]])}\\), \\(C = [\\,${b0}\\ \\ ${b1}\\,]\\), \\(D = 0\\). Check: \\(C(sI-A)^{-1}B = \\frac{${b0} + ${b1}s}{s^2 + ${a1}s + ${a0}}\\).</p><p>(4) \\(Y = G\\cdot\\frac{${U}}{s} = \\frac{${ptex(nm.map(x => x * U))}}{s(s+${p})(s+${q})}\\). Cover-up: \\(A = ${tex(A)}\\), \\(B = ${tex(B)}\\), \\(C = ${tex(Cc)}\\).${b1 ? ` Note \\(y(0^+) = 0\\) but \\(\\dot y(0^+) = ${b1 * U}\\): the \\(\\dot u\\) term gives a \\(\\delta\\) kick.` : ""}</p><p>(5) The exponentials die out, so \\(y \\to ${tex(A)}\\). Final value theorem (valid because \\(G\\) is stable): \\(G(0)\\cdot${U} = \\frac{${b0}}{${a0}}\\cdot${U} = ${tex(A)}\\). ✓</p>`,
+      sol: `<p>(1) Zero initial conditions: \\(G(s) = \\frac{${ptex(nm)}}{s^2 + ${a1}s + ${a0}} = \\frac{${ptex(nm)}}{(s + ${p})(s + ${q})}\\).</p><p>(2) \\(Y = G\\cdot\\frac{${U}}{s} = \\frac{${ptex(nm.map(x => x * U))}}{s(s+${p})(s+${q})}\\). Cover-up: \\(A = ${tex(A)}\\), \\(B = ${tex(B)}\\), \\(C = ${tex(Cc)}\\).${b1 ? ` Note \\(y(0^+) = 0\\) but \\(\\dot y(0^+) = ${b1 * U}\\): the \\(\\dot u\\) term gives a \\(\\delta\\) kick.` : ""}</p><p>(3) The exponentials die out, so \\(y \\to ${tex(A)}\\). The final value theorem applies because the poles \\(-${p}, -${q}\\) are in the left half-plane: \\(G(0)\\cdot${U} = \\frac{${b0}}{${a0}}\\cdot${U} = ${tex(A)}\\). ✓</p><p style=\"color:var(--muted)\"><i>For the final (not on Exam 2):</i> a state-space realization is \\(A = ${mat([[0, 1], [-a0, -a1]])}\\), \\(B = ${mat([[0], [1]])}\\), \\(C = [\\,${b0}\\ \\ ${b1}\\,]\\), \\(D = 0\\).</p>`,
       verify: () => nearR(A, b0 * U / a0) && nearR(A + B + Cc, 0) };
   });
 
