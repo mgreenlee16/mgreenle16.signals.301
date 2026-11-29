@@ -40,6 +40,12 @@
   $$e^{At} = \begin{bmatrix}2e^{-t} - e^{-2t} &amp; e^{-t} - e^{-2t}\\ -2e^{-t} + 2e^{-2t} &amp; -e^{-t} + 2e^{-2t}\end{bmatrix}.$$
   <p>If \(A = P\Lambda P^{-1}\) is diagonalizable, then \(e^{At} = Pe^{\Lambda t}P^{-1}\). Every entry is a combination of \(e^{\lambda_kt}\), one for each eigenvalue. A rotation \(A = \begin{bmatrix}0&amp;-\omega\\ \omega&amp;0\end{bmatrix}\) gives \(e^{At} = \begin{bmatrix}\cos\omega t&amp;-\sin\omega t\\ \sin\omega t&amp;\cos\omega t\end{bmatrix}\), the rotation matrices of the notes' Section 5.2.</p>
 
+  <p><b>Careful:</b> \(e^{A+B} = e^Ae^B\) only when \(AB = BA\). The Pauli matrices of HW10 show this: \(\sigma_x\sigma_z = -\sigma_z\sigma_x\), and \(e^{-i\frac\pi2\sigma_x}e^{-i\frac\pi2\sigma_z} \ne e^{-i\frac\pi2(\sigma_x + \sigma_z)}\). For any \(M\) with \(M^2 = I\), the series gives \(e^{-i\theta M} = \cos\theta\,I - i\sin\theta\,M\).</p>
+  <h3>Where state models come from: Jacobian linearization</h3>
+  <p>Physical models are often nonlinear, \(\dot x = f(x, u)\). An <b>equilibrium</b> (trim point) \((x^{eq}, u^{eq})\) solves \(f(x^{eq}, u^{eq}) = 0\). For small deviations \(\delta x = x - x^{eq}\), \(\delta u = u - u^{eq}\), a first-order Taylor expansion gives the linear model</p>
+  $$\dot{\delta x} = A\,\delta x + B\,\delta u,\qquad A = \frac{\partial f}{\partial x}\Big|_{eq},\quad B = \frac{\partial f}{\partial u}\Big|_{eq}.$$
+  <p>Each equilibrium has its own \(A\). For the inverted pendulum of HW9, \(\ddot\phi = \frac{\sin\phi - \bar u\cos\phi - c\dot\phi^2\sin\phi\cos\phi}{1 + c\sin^2\phi}\). At \(\phi = 0\) (upright), \(A = \begin{bmatrix}0&amp;1\\1&amp;0\end{bmatrix}\) has eigenvalues \(\pm1\): unstable. At \(\phi = \pi\) (hanging), \(A = \begin{bmatrix}0&amp;1\\-1&amp;0\end{bmatrix}\) has eigenvalues \(\pm i\): it swings. A state feedback \(u = -Kx\) changes the dynamics to \(\dot x = (A - BK)x\), and \(K\) can be chosen so that \(A - BK\) is stable.</p>
+
   <h2 id="eig"><span class="sec">Section 8.3</span>Eigenvalues, poles and stability</h2>
   <p>\((sI - A)^{-1} = \frac{\operatorname{adj}(sI - A)}{\det(sI - A)}\), so the only possible poles are the roots of the <b>characteristic polynomial</b> \(\det(sI - A)\): the <b>eigenvalues</b> of \(A\). For a \(2\times2\) matrix, \(\det(sI - A) = s^2 - (\operatorname{tr}A)s + \det A\). The system is <b class="term">stable</b> (\(e^{At}\to0\) for every initial state) exactly when every eigenvalue satisfies \(\Re\lambda &lt; 0\). For \(2\times2\) that is \(\operatorname{tr}A &lt; 0\) and \(\det A &gt; 0\).</p>
 </div>
@@ -204,7 +210,7 @@
     UI.live("#lab2", `λ = ${str(ev[0], 3)}`);
   });
 
-  QZ.mount("#qz", { topics: ["ss-tf", "ss-exp", "ss-realize", "ss-expm", "ss-minimal"], title: "State space: problem generator" });
+  QZ.mount("#qz", { topics: ["ss-tf", "ss-exp", "ss-realize", "ss-expm", "ss-expc", "ss-minimal", "ss-param", "ss-proper", "ss-linearize", "ss-pauli", "ss-twomass"], title: "State space: problem generator" });
 })();
 </script>
 </body>

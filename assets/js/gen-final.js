@@ -118,6 +118,25 @@
       fields: [fld("average power", total)],
       sol: `<p>The ${hp ? "high" : "low"}-pass filter keeps frequencies ${hp ? "above" : "below"} ${wc}: \\(y_{ss} = ${lin(ws.map((w, i) => [kept[i], `\\cos ${w}t`])) || "0"}\\). Each \\(A\\cos\\omega t\\) has average power \\(A^2/2\\), and distinct frequencies are orthogonal, so the power is \\(${tex(total)}\\). (Ideal filters cannot be built: their impulse responses are nonzero for \\(t &lt; 0\\). Butterworth filters approximate them.)</p>` };
   });
+
+  reg("flt-periodic", "Filtering a periodic signal", "filters", () => {
+    const v = R.int(0, 1);
+    if (v === 0) { // square wave (1 on half period, 0 on the other) through an ideal LPF
+      const A = R.nz(1, 4), lam = R.pick([0.5, 1.5, 2.5, 3.5, 4.5]), w = R.int(1, 3); // fundamental w
+      const kept = []; for (let k = 1; k * w < lam; k += 2) kept.push(k);
+      const amp1 = kept.length ? 2 * A / Math.PI : 0;
+      return { q: `<p>\\(u(t)\\) is a square wave of period \\(${tex(2 / w)}\\pi\\): \\(u = ${A}\\) on the first half-period and \\(0\\) on the second. It passes through an ideal low-pass filter with cutoff \\(\\lambda_0 = ${lam}\\) rad/s (gain 1, no phase). Enter the DC level of \\(y_{ss}\\), the amplitude of its fundamental (\\(\\sin ${w === 1 ? "" : w}t\\)) term, and how many sinusoids it contains.</p>`,
+        fields: [fld("DC", A / 2), fld("fundamental amplitude", amp1), fld("number of sinusoids", kept.length)],
+        sol: `<p>\\(u = ${tex(A / 2)} + \\frac{${2 * A}}{\\pi}\\left(\\sin ${w === 1 ? "" : w}t + \\frac{\\sin ${3 * w}t}{3} + \\frac{\\sin${5 * w}t}{5} + \\cdots\\right)\\): only odd harmonics \\(k${w === 1 ? "" : "\\cdot" + w}\\). The filter keeps frequencies below ${lam}: ${kept.length ? kept.map(k => `\\(${k * w}\\)`).join(", ") : "none of the harmonics, only DC"}. So \\(y_{ss} = ${tex(A / 2)}${kept.map(k => ` + \\frac{${2 * A}}{${k === 1 ? "" : k}\\pi}\\sin ${k * w === 1 ? "" : k * w}t`).join("")}\\). A first-order \\(\\frac{1}{1 + s/w_c}\\) only approximates this: gain \\(\\frac{1}{\\sqrt{1 + (\\omega/w_c)^2}}\\) and phase \\(-\\arctan(\\omega/w_c)\\) at each harmonic. (HW11 P1.)</p>` };
+    }
+    // Butterworth gain at the kept and the first rejected harmonic, choosing wc between them
+    const f0 = R.pick([1, 2, 5]), n = R.int(2, 6), w1 = 2 * PI * f0, wc = 3 * PI * f0;
+    const g = w => 1 / Math.sqrt(1 + (w / wc) ** (2 * n));
+    return { q: `<p>A signal with period \\(${tex(1 / f0)}\\) s has harmonics at \\(${2 * f0}\\pi k\\) rad/s. To keep only DC and the fundamental, an order-${n} low-pass Butterworth filter uses \\(\\omega_c = ${3 * f0}\\pi\\) (halfway). Find its gain at the fundamental and at the 2nd harmonic.</p>`,
+      fields: [fld("|G| at fundamental", g(w1)), fld("|G| at 2nd harmonic", g(2 * w1))],
+      sol: `<p>\\(|G(i\\omega)| = 1/\\sqrt{1 + (\\omega/\\omega_c)^{2n}}\\). At \\(\\omega/\\omega_c = \\tfrac23\\): \\(${num(g(w1))}\\). At \\(\\tfrac43\\): \\(${num(g(2 * w1))}\\). The phase lag at the fundamental can be removed with an all-pass \\(\\left(\\frac{a-s}{a+s}\\right)^m\\) chosen so that the total lag is \\(2\\pi\\) (HW11 P2).</p>` };
+  });
+
   reg("flt-allpass", "All-pass filters and phase", "filters", () => {
     const a = R.int(1, 6), w = R.pick([0.5, 1, 2, 3, 5, 10]);
     const n = [1, -a], d = [1, a], G = Giw(n, d, w), ph = arg(G);

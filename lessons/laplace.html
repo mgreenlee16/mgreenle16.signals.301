@@ -97,6 +97,11 @@
 </section>
 
 <div class="prose">
+  <h3>Periodic signals</h3>
+  <p>If \(g(t + T) = g(t)\) for \(t \ge 0\), the integral over \([0,\infty)\) is a sum of copies of one period, each delayed by \(nT\). The delays multiply by \(e^{-nsT}\), and \(\sum_n e^{-nsT} = \frac{1}{1 - e^{-sT}}\):</p>
+  $$G(s) = \frac{1}{1 - e^{-sT}}\int_0^Tg(t)e^{-st}\,dt.$$
+  <p>For the square wave \(g = 1\) on \((0,\pi)\), \(0\) on \((\pi,2\pi)\): \(G = \frac{1 - e^{-\pi s}}{s(1 - e^{-2\pi s})} = \frac{1}{s(1 + e^{-\pi s})}\). Its poles \(s = 0\) and \(s = \pm i, \pm3i, \dots\) are the DC level and the odd harmonics of the Fourier series (HW7 Problems 2 and 4).</p>
+
   <h2 id="delay"><span class="sec">Section 5.6</span>Delays, pulses and the delta function</h2>
   <p>Delaying a signal by \(t_0 \ge 0\) and switching it on at \(t_0\) multiplies its transform by \(e^{-st_0}\):</p>
   $$\mathcal L\{g(t-t_0)1_+(t-t_0)\} = e^{-st_0}G(s).$$
@@ -219,7 +224,7 @@
     UI.live("#lab2", `y(${num(t0, 3)}) = ${num(y(t0), 4)}`);
   });
 
-  QZ.mount("#qz", { topics: ["lp-pairs", "lp-props", "lp-piecewise", "lp-trigconv"], title: "Laplace transform: problem generator" });
+  QZ.mount("#qz", { topics: ["lp-pairs", "lp-props", "lp-piecewise", "lp-trigconv", "lp-periodic"], title: "Laplace transform: problem generator" });
 })();
 </script>
 </body>

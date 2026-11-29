@@ -91,6 +91,7 @@
   <p>By Section 9.2, a stable filter driven by \(u = \sum\gamma_k\cos(\omega_kt)\) settles to \(y_{ss} = \sum\gamma_k|G(i\omega_k)|\cos(\omega_kt + \phi(\omega_k))\). Designing a filter means making \(|G(i\omega_k)| \approx 1\) for the components you want and \(\approx 0\) for the rest. Check the actual gains: a second-order low-pass with \(\omega_c = 3\) passes \(\cos t\) at gain 0.994, \(\cos10t\) at 0.09 and \(\cos100t\) at 0.0009. The pass-band phase shifts are not zero, so the waveform is slightly delayed.</p>
 
   <h2 id="allpass"><span class="sec">Section 10.6</span>All-pass filters</h2>
+  <p><b>Phase correction (HW11 P2).</b> A low-pass filter delays the component you keep by \(\theta = \angle G(i\omega_1)\). An all-pass \(B = \left(\frac{a - s}{a + s}\right)^m\) has \(B(0) = 1\) and adds lag \(-2m\arctan(\omega/a)\). It cannot add lead, but it can add lag until the total is a full \(-2\pi\), which looks the same as zero phase at \(\omega_1\). Solve \(-2m\arctan(\omega_1/a) = -2\pi - \theta\) for \(a\).</p>
   <p>An <b class="term">all-pass filter</b> is a stable \(G\) with \(|G(i\omega)| = 1\) at every frequency. The building blocks are <b>Blaschke products</b></p>
   $$B(s) = \gamma\prod_{j=1}^{n}\frac{s + \lambda_j}{s - \lambda_j} = \pm\frac{d(-s)}{d(s)},\qquad \Re\lambda_j &lt; 0,\ \gamma = \pm1,$$
   <p>with the zeros the mirror images of the poles across the imaginary axis. For a real pole \(-a\), \(|i\omega - a| = |i\omega + a|\); complex poles come in conjugate pairs, and their factors cancel in magnitude pair by pair. So \(|B(i\omega)| = 1\). Example: \(B = \frac{(s-1)(s-2)(s-3-i)(s-3+i)}{(s+1)(s+2)(s+3+i)(s+3-i)}\). They pass every frequency at full strength but delay each by a different amount: \(\frac{s-a}{s+a}\) has phase \(\pi - 2\arctan(\omega/a)\). They are used to correct phase, and every stable rational \(G\) factors as a minimum-phase part times an all-pass part.</p>
@@ -221,7 +222,7 @@
     UI.live("#lab3", `φ = ${num(ph * 180 / PI, 3)}°`);
   });
 
-  QZ.mount("#qz", { topics: ["flt-butter", "flt-type", "flt-allpass"], title: "Filters: problem generator" });
+  QZ.mount("#qz", { topics: ["flt-butter", "flt-type", "flt-allpass", "flt-periodic"], title: "Filters: problem generator" });
 })();
 </script>
 </body>

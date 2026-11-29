@@ -277,7 +277,7 @@
 
 <div class="prose">
   <h2 id="mock"><span class="sec">Part 7</span>Mock Exam 2 generator</h2>
-  <p>A fresh exam drawn only from the problem types on the posted exams and the practice set, graded at the end, with worked solutions. Set the timer and work without a calculator.</p>
+  <p>A fresh exam drawn only from the problem types on the posted exams, the practice set and Homeworks 7–8, graded at the end, with worked solutions. Set the timer and work without a calculator.</p>
 </div>
 <div id="mockexam"></div>
 
@@ -323,9 +323,9 @@
 (function () {
   QZ.mount("#qz2", { topics: ["lp-piecewise", "lp-trigconv", "lp-pairs", "lp-props"], title: "Problem 2 type: Laplace transforms" });
   QZ.mount("#qz3", { topics: ["pf-delay", "pf-proper", "pf-complex", "pf-real", "pf-repeated"], title: "Problem 3 type: inverse Laplace" });
-  QZ.mount("#qz5", { topics: ["tf-fvt", "tf-coupled", "tf-everything", "tf-msd-id", "tf-lti", "tf-ode", "tf-io"], title: "Problem 5 type: transfer functions" });
+  QZ.mount("#qz5", { topics: ["tf-fvt", "tf-coupled", "tf-everything", "tf-msd-id", "tf-polezero", "tf-pzgain", "tf-suspension", "tf-lti", "tf-ode", "tf-io"], title: "Problem 5 type: transfer functions" });
   QZ.mount("#qzset", { topics: ["lp-piecewise", "pf-delay", "pf-ode", "tf-everything", "tf-msd-id"], title: "Practice-set types" });
-  const mock = ["lp-piecewise", "lp-trigconv", "lp-pairs", "pf-delay", "pf-proper", "pf-complex", "pf-ode", "tf-fvt", "tf-coupled", "tf-lti", "tf-ode", "tf-everything", "tf-msd-id"];
+  const mock = ["lp-piecewise", "lp-trigconv", "lp-pairs", "pf-delay", "pf-proper", "pf-complex", "pf-ode", "tf-fvt", "tf-coupled", "tf-lti", "tf-ode", "tf-everything", "tf-msd-id", "lp-periodic", "tf-polezero", "tf-pzgain", "tf-suspension"];
   QZ.exam("#mockexam", { topics: mock, count: 8, minutes: 75 });
   QZ.mount("#qzoff", { topics: ["dft-data", "dft-matrix", "ss-expm", "ss-exp"], title: "DFT and matrix exponentials (final material)" });
 })();

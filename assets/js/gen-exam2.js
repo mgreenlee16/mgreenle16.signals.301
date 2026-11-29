@@ -73,7 +73,14 @@
   const scaleC = (z, k) => CX.scale(CX.toC(z), k);
 
   reg("lp-props", "Laplace properties", "laplace", () => {
-    const v = R.int(0, 6);
+    const v = R.int(0, 7);
+    if (v === 7) { // integral inside a delay, like HW7 P1
+      const t0 = R.int(1, 3), a = R.int(1, 4), n = R.int(1, 3), s0 = R.pick([0, 1]);
+      const val = Math.exp(-t0 * s0) / (n + 1) * fact(n + 1) / (s0 + a) ** (n + 2);
+      return { q: `<p>Find \\(F(s)\\) for \\(f(t) = e^{-${a}(t-${t0})}\\displaystyle\\int_0^{t-${t0}}u(t-${t0})\\,\\tau^{${n}}\\,d\\tau\\) (\\(u\\) the unit step), and enter \\(F(${s0})\\).</p>`, fields: [fld(`F(${s0})`, val)],
+        sol: `<p>For \\(t &lt; ${t0}\\) the step kills it; for \\(t \\ge ${t0}\\) the integral is \\(\\frac{(t-${t0})^{${n + 1}}}{${n + 1}}\\). So \\(f = \\frac1{${n + 1}}(t-${t0})^{${n + 1}}e^{-${a}(t-${t0})}u(t-${t0})\\): a delayed copy of \\(\\frac1{${n + 1}}t^{${n + 1}}e^{-${a}t}\\), whose transform is \\(\\frac1{${n + 1}}\\cdot\\frac{${n + 1}!}{(s+${a})^{${n + 2}}}\\). With the delay rule,</p>$$F(s) = \\frac{${tex(fact(n + 1) / (n + 1))}e^{-${t0}s}}{(s + ${a})^{${n + 2}}},\\qquad F(${s0}) \\approx ${num(val)}.$$`,
+        verify: () => nearR(CX.integrate(t => Math.exp(-s0 * t) * Math.exp(-a * (t - t0)) * (t - t0) ** (n + 1) / (n + 1), t0, 80, 20000).re, val, 1e-6) };
+    }
     if (v === 6) { // delta function
       const k = R.int(0, 2);
       if (k === 0) { const t0 = R.int(1, 4), c = R.nz(-5, 5);
@@ -438,7 +445,21 @@
 
   // ---------- exam-style: final value, or why it does not exist ----------
   reg("tf-fvt", "Final value: compute it or explain why not", "transfer-functions", () => {
-    const U0 = R.nz(1, 6), v = R.int(0, 3);
+    const U0 = R.nz(1, 6), v = R.int(0, 5);
+    if (v >= 4) {
+      const p = R.int(2, 9), c = R.int(1, 9);
+      if (v === 4) { // G = (s + p)/(c s^2 + c p s) = 1/(c s): looks harmless, hides an integrator
+        const right = "Cannot: after cancelling \\((s + " + p + ")\\), \\(G = \\frac{1}{" + c + "s}\\) has a pole at 0, so \\(y\\) ramps to \\(\\infty\\).";
+        return mc(`<p>\\(G(s) = \\dfrac{s + ${p}}{${c}s^2 + ${c * p}s}\\), \\(u(t) = ${U0}\\cdot1(t)\\). Find \\(\\lim y(t)\\) if possible, or state why you cannot.</p>`, right,
+          [`\\(\\lim y = ${tex(U0 / (c * p))}\\)`, `\\(\\lim y = ${tex(U0 / c)}\\)`, "\\(\\lim y = 0\\)"],
+          `<p>Factor: \\(${c}s^2 + ${c * p}s = ${c}s(s + ${p})\\), so \\(G = \\frac{1}{${c}s}\\), an integrator. \\(Y = \\frac{${U0}}{${c}s^2}\\), so \\(y = ${tex(U0 / c)}t \\to \\infty\\). (HW8 1a.)</p>`);
+      }
+      const q = R.pick([2, 3, 4].filter(x => x !== p)), z = R.int(1, 8), r = R.int(1, 4); // G = s(s+z)/((s+p)(s+q)), u = r t
+      const val = r * z / (p * q);
+      return mc(`<p>\\(G(s) = \\dfrac{s(s + ${z})}{(s + ${p})(s + ${q})}\\) is driven by the ramp \\(u(t) = ${r === 1 ? "" : r}t\\). Find \\(\\lim y(t)\\) if possible, or state why you cannot.</p>`, `\\(\\lim y = ${tex(val)}\\)`,
+        ["Cannot: the ramp input has a double pole at 0, so \\(y\\to\\infty\\).", `\\(\\lim y = ${tex(z / (p * q))}\\)`, "\\(\\lim y = 0\\)"].filter(x => x !== `\\(\\lim y = ${tex(val)}\\)`),
+        `<p>\\(U = \\frac{${r}}{s^2}\\), so \\(Y = \\frac{${r}(s + ${z})}{s(s+${p})(s+${q})}\\): the zero of \\(G\\) at 0 cancels one pole of the ramp. Now \\(sY = \\frac{${r}(s+${z})}{(s+${p})(s+${q})}\\) has only stable poles, so \\(\\lim y = \\lim_{s\\to0}sY = \\frac{${r}\\cdot${z}}{${p}\\cdot${q}} = ${tex(val)}\\). (HW8 1d.)</p>`);
+    }
     const OK = val => `\\(\\lim y = ${tex(val)}\\)`;
     const P0 = "Cannot: \\(G\\) has a pole at \\(s = 0\\), so \\(y\\) grows without bound (a ramp).";
     const RHP = "Cannot: \\(G\\) has a pole in the right half-plane, so \\(y \\to \\infty\\).";
@@ -455,7 +476,7 @@
       why = `The pole \\(s = ${q}\\) contributes a term \\(Ce^{${q}t}\\) that grows without bound. Plugging in \\(G(0)\\cdot${U0} = ${tex(-U0 / (p * q))}\\) gives a meaningless number.`; }
     else { const w = R.int(1, 4), K = R.nz(1, 6);
       Gt = fr(K, `s^2 + ${w * w}`); right = IMG; g0 = K / (w * w);
-      why = `The poles \\(\\pm${w}i\\) give \\(\\cos${w}t\\) terms that never decay: \\(y = ${tex(K * U0 / (w * w))}(1 - \\cos ${w}t)\\) oscillates, so it has no limit.`; }
+      why = `The poles \\(\\pm ${w}i\\) give \\(\\cos${w}t\\) terms that never decay: \\(y = ${tex(K * U0 / (w * w))}(1 - \\cos ${w}t)\\) oscillates, so it has no limit.`; }
     const wrong = [P0, RHP, IMG, OK(g0 * U0), OK(U0)].filter(x => x !== right);
     return mc(`<p>\\(G(s) = \\dfrac{Y(s)}{U(s)} = ${Gt}\\). Find \\(\\lim_{t\\to\\infty}y(t)\\) for \\(u(t) = ${U0}\\cdot1(t)\\), if possible, or state why you cannot.</p>`, right,
       Array.from(new Set(wrong)).slice(0, 3), `<p>${why}</p>`);
@@ -495,6 +516,61 @@
       fields: [fld("m", m), fld("c", c), fld("k", k)],
       sol: `<p>Transform the response: \\(Y = \\frac{${tex(Yf)}}{s} ${B < 0 ? "-" : "+"} \\frac{${tex(Math.abs(B))}}{s + ${p}} ${Cc < 0 ? "-" : "+"} \\frac{${tex(Math.abs(Cc))}}{s + ${q}}\\). Over a common denominator the \\(s^2\\) and \\(s\\) terms cancel (that is what zero initial conditions force), leaving \\(Y = \\frac{${tex(Yf * p * q)}}{s(s + ${p})(s + ${q})}\\).</p><p>Then \\(G = \\frac{Y}{U} = \\frac{${tex(Yf * p * q)}}{s(s+${p})(s+${q})}\\cdot\\frac{s}{${U}} = \\frac{${tex(Yf * p * q / U)}}{s^2 + ${p + q}s + ${p * q}}\\). Match \\(\\frac{1}{ms^2 + cs + k}\\) by dividing top and bottom by \\(${tex(Yf * p * q / U)}\\): \\(m = ${tex(m)}\\), \\(c = ${tex(c)}\\), \\(k = ${tex(k)}\\). Check: \\(y(\\infty) = ${U}/k = ${tex(Yf)}\\). ✓</p>`,
       verify: () => { const pf = CX.residues([U], [m, c, k, 0]); return [0.3, 1.5].every(t => nearR(CX.invLaplaceAt(pf, t), Yf + B * Math.exp(-p * t) + Cc * Math.exp(-q * t), 1e-8)); } };
+  });
+
+
+  // ---------- HW8-style: output modes after pole-zero cancellation ----------
+  reg("tf-polezero", "Output modes after pole–zero cancellation", "transfer-functions", () => {
+    const p = R.int(1, 4), w = R.int(1, 3), q = R.pick([1, 2, 3].filter(x => x !== p)), a = R.int(1, 2), v = R.int(1, 3);
+    // X has poles -p, ±wi and a zero at -q; H has poles -q, -a ± vi
+    const DEC = `\\(e^{-${p === 1 ? "" : p}t}\\) decaying, \\(\\cos ${w === 1 ? "" : w}t, \\sin ${w === 1 ? "" : w}t\\) undamped, \\(e^{-${a === 1 ? "" : a}t}\\cos ${v === 1 ? "" : v}t, e^{-${a === 1 ? "" : a}t}\\sin ${v === 1 ? "" : v}t\\) decaying oscillation`;
+    const W1 = DEC + `, plus \\(e^{-${q === 1 ? "" : q}t}\\) decaying`;
+    const W2 = `\\(e^{-${p === 1 ? "" : p}t}\\), \\(e^{-${q === 1 ? "" : q}t}\\) decaying and \\(e^{-${a === 1 ? "" : a}t}\\cos ${v === 1 ? "" : v}t\\) decaying oscillation only (the input's oscillation dies out)`;
+    const W3 = `\\(e^{-${p === 1 ? "" : p}t}\\) decaying and \\(\\cos ${w === 1 ? "" : w}t\\) growing`;
+    return mc(`<p>An LTI system at rest has \\(H(s)\\) with poles \\(-${q}\\) and \\(-${a}\\pm ${v === 1 ? "" : v}i\\) (no zeros). The input has \\(X(s)\\) with poles \\(-${p}\\), \\(\\pm ${w === 1 ? "" : w}i\\) and a zero at \\(-${q}\\). Which modes appear in \\(y(t)\\)?</p>`, DEC, [W1, W2, W3],
+      `<p>\\(Y = HX\\). The zero of \\(X\\) at \\(-${q}\\) cancels the pole of \\(H\\) at \\(-${q}\\), so <b>no \\(e^{-${q}t}\\) mode</b>. What remains: \\(-${p}\\) (decaying exponential), \\(\\pm ${w === 1 ? "" : w}i\\) (undamped oscillation, from the input; it never dies out), and \\(-${a}\\pm ${v === 1 ? "" : v}i\\) (decaying oscillation). This is HW8 Problem 2.</p>`);
+  });
+
+  // ---------- HW8-style: transfer function from a pole-zero plot and a DC condition ----------
+  reg("tf-pzgain", "Transfer function from a pole–zero plot", "transfer-functions", () => {
+    const a = R.int(1, 3), w = R.int(1, 3), z = R.nz(-3, 3), Yinf = R.nz(-6, 6), d0 = a * a + w * w;
+    if (z === 0) return null;
+    const K = Yinf * d0 / (-z); // G(0) = K(-z)/d0 = Yinf
+    const Kc = K, num = [K, -K * z];
+    // impulse response g = e^{-at}(B cos wt + C sin wt): K(s - z) = K(s + a) + K(-z - a)
+    const B = K, Cc = K * (-z - a) / w;
+    return { q: `<p>An LTI system has poles at \\(-${a}\\pm ${w === 1 ? "" : w}i\\) and a single zero at \\(${z}\\). A unit step input from rest gives \\(y(\\infty) = ${Yinf}\\). Find the gain \\(K\\) in \\(G(s) = \\frac{K(s - (${z}))}{(s + ${a})^2 + ${w * w}}\\), and write the impulse response as \\(e^{-${a === 1 ? "" : a}t}(B\\cos ${w === 1 ? "" : w}t + C\\sin ${w === 1 ? "" : w}t)\\).</p>`,
+      fields: [fld("K", Kc), fld("B", B), fld("C", Cc)],
+      sol: `<p>\\(G\\) is stable, so \\(y(\\infty) = G(0) = \\frac{K(${-z})}{${d0}} = ${Yinf}\\), giving \\(K = ${tex(Kc)}\\). For the impulse response, rewrite the numerator around \\(s + ${a}\\): \\(K(s - (${z})) = K(s + ${a}) + K(${-z - a})\\). So \\(G = ${tex(B)}\\frac{s + ${a}}{(s+${a})^2 + ${w}^2} + ${tex(Cc)}\\frac{${w}}{(s+${a})^2 + ${w}^2}\\), i.e. \\(B = ${tex(B)}\\), \\(C = ${tex(Cc)}\\). (HW8 Problem 3 has \\(a = w = 1\\), \\(z = 1\\), \\(y(\\infty) = 5\\): \\(K = -10\\).)</p>`,
+      verify: () => { const pf = CX.residues(num, [1, 2 * a, d0]); return nearR(K * -z / d0, Yinf) && [0.4, 1.3].every(t => nearR(CX.invLaplaceAt(pf, t), Math.exp(-a * t) * (B * Math.cos(w * t) + Cc * Math.sin(w * t)), 1e-8)); } };
+  });
+
+  // ---------- HW7-style: Laplace transform of a periodic signal ----------
+  reg("lp-periodic", "Laplace transform of a periodic signal", "laplace", () => {
+    if (Math.random() < 0.4) { // inverse: A / (s (1 + e^{-hs})) = square wave of half-period h
+      const h = R.pick([1, 2, Math.PI]), A = R.nz(1, 4), ht = h === Math.PI ? "\\pi " : String(h);
+      const t1 = h * R.pick([0.5, 1.5, 2.5, 3.5]) * (Math.random() < 0.5 ? 1 : 1), on = Math.floor(t1 / h) % 2 === 0;
+      return { q: `<p>Find \\(g(t) = \\mathcal L^{-1}\\left\\{\\dfrac{${A}}{s(1 + e^{-${ht}s})}\\right\\}\\) using \\(\\frac{1}{1-z} = \\sum z^n\\), and enter \\(g\\) at \\(t = ${num(t1)}\\) (and its average value, i.e. the Fourier coefficient \\(a_0\\)).</p>`,
+        fields: [fld(`g(${num(t1)})`, on ? A : 0), fld("average a₀", A / 2)],
+        sol: `<p>With \\(z = -e^{-${ht}s}\\): \\(\\frac{${A}}{s(1 + e^{-${ht}s})} = \\frac{${A}}{s}\\sum_{n\\ge0}(-1)^ne^{-n${ht}s}\\), so \\(g(t) = ${A}\\sum_{n\\ge0}(-1)^nu(t - n${ht})\\): up at 0, down at \\(${ht}\\), up at \\(2${ht}\\), and so on. It is a square wave equal to \\(${A}\\) on \\([0, ${ht})\\), \\(0\\) on \\([${ht}, 2${ht})\\), repeating, with average \\(${tex(A / 2)}\\). At \\(t = ${num(t1)}\\) it is in ${on ? "an \"on\"" : "an \"off\""} half-period: \\(g = ${on ? A : 0}\\). (The infinite partial-fraction expansion has poles at \\(s = 0\\) and at \\(1 + e^{-${ht}s} = 0\\), the odd harmonics \\(s = \\pm i(2m+1)\\pi/${ht}\\). That is the square wave's Fourier series, HW7 P4b.)</p>` };
+    }
+    const T = R.pick([1, 2, 4]), duty = R.pick([0.25, 0.5]), A = R.nz(1, 4), s0 = R.pick([0.5, 1]);
+    const on = T * duty, val = A * (1 - Math.exp(-s0 * on)) / (s0 * (1 - Math.exp(-s0 * T)));
+    return { q: `<p>\\(g(t)\\) is periodic with period \\(T = ${T}\\): \\(g = ${A}\\) for \\(0 \\le t &lt; ${tex(on)}\\) and \\(g = 0\\) for \\(${tex(on)} \\le t &lt; ${T}\\). Find \\(G(s)\\) and enter \\(G(${s0})\\).</p>`,
+      fields: [fld(`G(${s0})`, val)],
+      sol: `<p>For a \\(T\\)-periodic signal, sum the transform of one period over all periods, a geometric series in \\(e^{-sT}\\): \\(G(s) = \\frac{1}{1 - e^{-sT}}\\int_0^Tg(t)e^{-st}dt\\). One period gives \\(\\int_0^{${tex(on)}}${A}e^{-st}dt = \\frac{${A}(1 - e^{-${tex(on)}s})}{s}\\), so</p>$$G(s) = \\frac{${A}\\big(1 - e^{-${tex(on)}s}\\big)}{s\\big(1 - e^{-${T}s}\\big)},\\qquad G(${s0}) \\approx ${num(val)}.$$${duty === 0.5 ? `<p>With a 50% duty cycle this simplifies to \\(\\frac{${A}}{s(1 + e^{-${tex(on)}s})}\\), the form in HW7 Problems 2 and 4.</p>` : ""}`,
+      verify: () => nearR(CX.integrate(t => Math.exp(-s0 * t) * ((t % T) < on ? A : 0), 0, 80, 40000).re, val, 2e-3) };
+  });
+
+
+  // ---------- HW8 P4: base-excited suspension ----------
+  reg("tf-suspension", "Suspension: road input to body motion", "transfer-functions", () => {
+    const m = R.pick([100, 200, 250, 500]), a = R.int(1, 3), w = R.int(4, 8), d0 = a * a + w * w;
+    const b = 2 * a * m, k = d0 * m, B = b / m, Cc = (k / m - a * b / m) / w;
+    return { q: `<p>A quarter-car body (mass \\(m = ${m}\\) kg) sits on a spring \\(k = ${k}\\) N/m and damper \\(b = ${b}\\) N·s/m whose lower ends follow the road \\(r(t)\\): \\(m\\ddot x = -k(x - r) - b(\\dot x - \\dot r)\\). Find \\(X/R\\) and write its impulse response as \\(e^{-\\sigma t}(B\\cos\\omega t + C\\sin\\omega t)\\).</p>`,
+      fields: [fld("σ", a), fld("ω", w), fld("B", B), fld("C", Cc)],
+      sol: `<p>\\(m\\ddot x + b\\dot x + kx = b\\dot r + kr\\), so \\(G = \\frac{bs + k}{ms^2 + bs + k} = \\frac{${B}s + ${k / m}}{s^2 + ${B}s + ${k / m}}\\). Note the <b>zero</b>: the road pushes through both the spring and the damper. Poles: \\(s^2 + ${B}s + ${d0} = (s + ${a})^2 + ${w * w}\\), so \\(\\sigma = ${a}\\), \\(\\omega = ${w}\\). Numerator: \\(${B}s + ${d0} = ${B}(s + ${a}) + ${tex(d0 - B * a)}\\), so \\(B = ${B}\\) and \\(C = ${tex(d0 - B * a)}/${w} = ${tex(Cc)}\\). (HW8 P4 has \\(m = 250\\), \\(b = 1000\\), \\(k = 16000\\): \\(g = e^{-2t}(4\\cos\\sqrt{60}t + \\frac{56}{\\sqrt{60}}\\sin\\sqrt{60}t)\\).)</p>`,
+      verify: () => { const pf = CX.residues([B, k / m], [1, B, k / m]); return [0.2, 0.7].every(t => nearR(CX.invLaplaceAt(pf, t), Math.exp(-a * t) * (B * Math.cos(w * t) + Cc * Math.sin(w * t)), 1e-8)); } };
   });
 
   // ---------- pole locations → time functions ----------
@@ -630,6 +706,94 @@
       fields: [fld("(1,1) entry", e * Math.cos(w * t0)), fld("(2,1) entry", e * Math.sin(w * t0))],
       sol: `<p>\\(sI - A = ${a ? `\\begin{bmatrix}${spn(a)} &amp; ${w}\\\\ -${w} &amp; ${spn(a)}\\end{bmatrix}` : `\\begin{bmatrix}s &amp; ${w}\\\\ -${w} &amp; s\\end{bmatrix}`}\\), with determinant \\(${a ? `${sp(a)}^2` : "s^2"} + ${w * w}\\), so</p>$$(sI - A)^{-1} = \\frac{1}{${a ? `${sp(a)}^2` : "s^2"} + ${w * w}}\\begin{bmatrix}${spn(a)} &amp; -${w}\\\\ ${w} &amp; ${spn(a)}\\end{bmatrix}\\;\\Rightarrow\\; e^{At} = ${a ? ex(a) : ""}\\begin{bmatrix}\\cos ${w === 1 ? "" : w}t &amp; -\\sin ${w === 1 ? "" : w}t\\\\ \\sin ${w === 1 ? "" : w}t &amp; \\cos ${w === 1 ? "" : w}t\\end{bmatrix}.$$<p>At \\(t = \\pi/${4 * w}\\), \\(${w === 1 ? "" : w}t = \\pi/4\\): the entries are \\(${a ? `e^{${tex(a)}\\pi/${4 * w}}` : ""}\\tfrac{\\sqrt2}{2} \\approx ${num(e * Math.SQRT1_2)}\\). This is a rotation by angle \\(${w === 1 ? "" : w}t\\)${a ? `, scaled by \\(e^{${a}t}\\)` : ""}.</p>`,
       verify: () => { let M = [[1, 0], [0, 1]], T = [[1, 0], [0, 1]]; const At = [[a * t0, -w * t0], [w * t0, a * t0]]; for (let k = 1; k < 30; k++) { T = [[(T[0][0] * At[0][0] + T[0][1] * At[1][0]) / k, (T[0][0] * At[0][1] + T[0][1] * At[1][1]) / k], [(T[1][0] * At[0][0] + T[1][1] * At[1][0]) / k, (T[1][0] * At[0][1] + T[1][1] * At[1][1]) / k]]; M = [[M[0][0] + T[0][0], M[0][1] + T[0][1]], [M[1][0] + T[1][0], M[1][1] + T[1][1]]]; } return nearR(M[0][0], e * Math.cos(w * t0), 1e-9) && nearR(M[1][0], e * Math.sin(w * t0), 1e-9); } };
+  });
+
+
+  // ---------- HW10-style: stability range and a parameter from the final value ----------
+  reg("ss-param", "Stability range and parameters from the final value", "state-space", () => {
+    const a11 = -R.int(1, 4), a12 = R.nz(-2, 2), a22 = R.int(1, 3), b = [1, R.pick([1, 0, 2])], c = [1, R.int(1, 3)], U = R.int(1, 4);
+    if (a11 + a22 >= 0) return null; // trace must be negative for a stable range to exist
+    // A = [[a11, a12], [k, a22]], det = a11 a22 - a12 k > 0
+    const kcrit = a11 * a22 / a12, dir = a12 > 0 ? "&lt;" : "&gt;";
+    // G(0) = -C A^{-1} B as a function of k; pick a stable k then compute y(∞)
+    const k = Math.round(kcrit + (a12 > 0 ? -R.int(2, 8) : R.int(2, 8)));
+    const det = a11 * a22 - a12 * k;
+    if (det <= 0) return null;
+    const Ainv = [[a22 / det, -a12 / det], [-k / det, a11 / det]];
+    const x = [Ainv[0][0] * b[0] + Ainv[0][1] * b[1], Ainv[1][0] * b[0] + Ainv[1][1] * b[1]];
+    const G0 = -(c[0] * x[0] + c[1] * x[1]), yinf = G0 * U;
+    if (Math.abs(yinf) < 1e-9) return null;
+    return { q: `<p>\\(\\dot x = Ax + Bu\\), \\(y = Cx\\), with \\(A = \\begin{bmatrix}${a11}&amp;${a12}\\\\k&amp;${a22}\\end{bmatrix}\\), \\(B = ${mat(b.map(v => [v]))}\\), \\(C = ${mat([c])}\\). (i) For which \\(k\\) is \\(A\\) stable? Enter the critical value \\(k^*\\) (stable for \\(k ${dir} k^*\\)). (ii) With \\(u = ${U}\\cdot1(t)\\), \\(y(\\infty) = ${tex(yinf)}\\). Find \\(k\\).</p>`,
+      fields: [fld("k*", kcrit), fld("k", k)],
+      sol: `<p>(i) \\(\\mathrm{tr}A = ${a11 + a22} &lt; 0\\) always, so stability needs \\(\\det A = ${a11 * a22} - (${a12})k &gt; 0\\), i.e. \\(k ${dir} ${tex(kcrit)}\\).</p><p>(ii) \\(y(\\infty) = G(0)\\cdot${U}\\) with \\(G(0) = -CA^{-1}B\\) and \\(A^{-1} = \\frac{1}{\\det A}\\begin{bmatrix}${a22}&amp;${-a12}\\\\-k&amp;${a11}\\end{bmatrix}\\). Setting \\(${U}G(0) = ${tex(yinf)}\\) gives a linear equation in \\(k\\), whose solution is \\(k = ${k}\\). It satisfies the stability condition, so the final value theorem applies. (HW10 Problem 6 is this with \\(A = \\begin{bmatrix}-3&amp;-1\\\\k&amp;2\\end{bmatrix}\\), giving \\(k = 78\\).)</p>`,
+      verify: () => { const d2 = a11 * a22 - a12 * k; return d2 > 0 && nearR(U * -(c[0] * (a22 * b[0] - a12 * b[1]) + c[1] * (-k * b[0] + a11 * b[1])) / d2, yinf, 1e-9); } };
+  });
+
+  // ---------- HW10-style: does a realization exist? proper vs strictly proper ----------
+  reg("ss-proper", "Does a state-space realization exist?", "state-space", () => {
+    const n = R.int(2, 3), m = R.int(0, 4), d = R.int(1, 5);
+    const kind = m > n ? "improper" : m === n ? "proper" : "strict";
+    const right = { improper: "No realization exists: \\(G\\) is improper", proper: "Realizable, proper but not strictly proper (\\(D \\ne 0\\))", strict: "Realizable and strictly proper (\\(D = 0\\))" }[kind];
+    const others = ["No realization exists: \\(G\\) is improper", "Realizable, proper but not strictly proper (\\(D \\ne 0\\))", "Realizable and strictly proper (\\(D = 0\\))", "Realizable only if \\(G\\) is stable"].filter(x => x !== right);
+    const numT = m === 0 ? `${d}` : `s^{${m}} + ${d}`.replace("s^{1}", "s"), denT = `s^{${n}} + ${R.int(1, 6)}s + ${R.int(1, 9)}`.replace("s^{1}", "s");
+    return mc(`<p>Consider \\(G(s) = \\dfrac{${numT}}{${denT}}\\). Can it be realized as \\(C(sI - A)^{-1}B + D\\)?</p>`, right, others,
+      `<p>Every state-space system gives \\(G = \\frac{c(s)}{\\det(sI - A)} + D\\) with \\(\\deg c &lt; n\\): always proper. So a realization exists iff \\(\\deg(\\text{num}) \\le \\deg(\\text{den})\\). Here the degrees are ${m} and ${n}. ${kind === "improper" ? "The numerator wins, so this would need differentiators (HW10 P5); dividing by enough powers of \\(s\\) (\\(v = u^{(k)}\\)) restores properness." : kind === "proper" ? "They are equal, so \\(D = G(\\infty) = 1\\) is nonzero." : "The numerator is lower, so \\(D = G(\\infty) = 0\\)."} Stability has nothing to do with realizability.</p>`);
+  });
+
+
+  // ---------- HW9 P3: equilibria and Jacobian linearization ----------
+  reg("ss-linearize", "Trim and Jacobian linearization", "state-space", () => {
+    const ph = R.pick([0, Math.PI, Math.PI / 4, Math.PI / 6, Math.PI / 3]), c = R.pick([0, 0.5, 1, 2]);
+    const phT = { 0: "0", [Math.PI]: "\\pi", [Math.PI / 4]: "\\pi/4", [Math.PI / 6]: "\\pi/6", [Math.PI / 3]: "\\pi/3" }[ph];
+    const sn = Math.sin(ph), cs = Math.cos(ph), D = 1 + c * sn * sn, ueq = Math.abs(sn) < 1e-12 ? 0 : sn / cs;
+    const a21 = (cs + ueq * sn) / D, b2 = -cs / D;
+    const stable = "no";
+    return { q: `<p>A pendulum-on-a-cart model is \\(\\ddot\\phi = f(\\phi, \\dot\\phi, \\bar u) = \\dfrac{-c\\dot\\phi^2\\sin\\phi\\cos\\phi + \\sin\\phi - \\bar u\\cos\\phi}{1 + c\\sin^2\\phi}\\), with \\(c = ${c}\\). Trim at \\(\\phi^{eq} = ${phT}\\), \\(\\dot\\phi = 0\\): find \\(\\bar u^{eq}\\). Linearize with \\(x = (\\delta\\phi, \\delta\\dot\\phi)\\) to get \\(A = \\begin{bmatrix}0&amp;1\\\\a_{21}&amp;0\\end{bmatrix}\\), \\(B = \\begin{bmatrix}0\\\\b_2\\end{bmatrix}\\). Enter \\(\\bar u^{eq}\\), \\(a_{21}\\), \\(b_2\\).</p>`,
+      fields: [fld("ū_eq", ueq), fld("a₂₁", a21), fld("b₂", b2)],
+      sol: `<p><b>Trim:</b> at \\(\\dot\\phi = 0\\), \\(f = 0\\iff\\sin\\phi = \\bar u\\cos\\phi\\), so \\(\\bar u^{eq} = \\tan\\phi^{eq} = ${tex(ueq)}\\).</p><p><b>Jacobian:</b> \\(f = N/D\\) with \\(N = 0\\) at equilibrium, so each partial derivative is \\(\\partial N/D\\). Here \\(\\partial N/\\partial\\phi = \\cos\\phi + \\bar u\\sin\\phi\\) (the \\(\\dot\\phi^2\\) term vanishes), \\(\\partial N/\\partial\\dot\\phi = 0\\), \\(\\partial N/\\partial\\bar u = -\\cos\\phi\\), and \\(D = 1 + c\\sin^2\\phi = ${num(D)}\\). So \\(a_{21} = ${num(a21)}\\) and \\(b_2 = ${num(b2)}\\).</p><p>Eigenvalues: \\(\\lambda^2 = a_{21}\\). ${a21 > 0 ? `\\(a_{21} &gt; 0\\): \\(\\lambda = \\pm ${num(Math.sqrt(a21))}\\), <b>unstable</b>. The pendulum is above the pivot, as when balancing a broom.` : `\\(a_{21} &lt; 0\\): \\(\\lambda = \\pm ${num(Math.sqrt(-a21))}i\\), an undamped swing (hanging down).`} Feedback \\(\\bar u = -Kx\\) gives \\(A - BK\\), whose characteristic polynomial is \\(s^2 - b_2k_2s - (a_{21} + b_2k_1)\\). It is stable if both coefficients are positive. (HW9 P3.)</p>`,
+      verify: () => { const f = (p, u) => (Math.sin(p) - u * Math.cos(p)) / (1 + c * Math.sin(p) ** 2), h = 1e-6; return Math.abs(f(ph, ueq)) < 1e-9 && nearR((f(ph + h, ueq) - f(ph - h, ueq)) / (2 * h), a21, 1e-5) && nearR((f(ph, ueq + h) - f(ph, ueq - h)) / (2 * h), b2, 1e-5); } };
+  });
+
+  // ---------- HW9 P1-2: e^{At} with complex eigenvalues (companion-type A) ----------
+  reg("ss-expc", "e^{At} with complex eigenvalues", "state-space", () => {
+    const sg = R.int(1, 2), w = R.int(1, 3), p = 2 * sg, q = sg * sg + w * w, b = R.pick([1, q]), cc = q / b;
+    // A = [[0, -b], [cc, -p]] has char poly s^2 + p s + b*cc = s^2 + p s + q
+    const A = [[0, -b], [cc, -p]], t0 = R.pick([0.5, 1]);
+    const E = (i, j) => { const e = Math.exp(-sg * t0), co = Math.cos(w * t0), si = Math.sin(w * t0); const I2 = i === j ? 1 : 0; return e * (co * I2 + si / w * (A[i][j] + sg * I2)); };
+    return { q: `<p>For \\(A = ${mat(A)}\\), find \\(e^{At}\\) (by \\(\\mathcal L^{-1}\\{(sI - A)^{-1}\\}\\) or by eigenvalues), and enter the entries \\((e^{At})_{11}\\) and \\((e^{At})_{12}\\) at \\(t = ${t0}\\).</p>`,
+      fields: [fld("(1,1)", E(0, 0)), fld("(1,2)", E(0, 1))],
+      sol: `<p>\\(\\det(sI - A) = s^2 + ${p}s + ${q} = (s + ${sg})^2 + ${w * w}\\), so \\(\\lambda = -${sg}\\pm ${w === 1 ? "" : w}i\\). For a pair \\(\\sigma\\pm i\\omega\\): \\(e^{At} = e^{\\sigma t}\\left[\\cos\\omega t\\,I + \\frac{\\sin\\omega t}{\\omega}(A - \\sigma I)\\right]\\), with \\(A + ${sg}I = ${mat([[sg, -b], [cc, sg - p]])}\\). So \\((e^{At})_{11} = e^{-${sg}t}\\left(\\cos${w}t + \\tfrac{${sg}}{${w}}\\sin${w}t\\right)\\) and \\((e^{At})_{12} = -\\tfrac{${b}}{${w}}e^{-${sg}t}\\sin${w}t\\). Same result from \\((sI - A)^{-1} = \\frac{1}{\\Delta}\\begin{bmatrix}s + ${p}&amp;${-b}\\\\${cc}&amp;s\\end{bmatrix}\\) with \\(s + ${p} = (s + ${sg}) + ${sg}\\). At \\(t = ${t0}\\): \\(${num(E(0, 0))}\\), \\(${num(E(0, 1))}\\). (HW9 P1–2 is \\(A = \\begin{bmatrix}0&amp;-5\\\\1&amp;-2\\end{bmatrix}\\).)</p>`,
+      verify: () => { let M = [[1, 0], [0, 1]], T = [[1, 0], [0, 1]]; for (let k = 1; k < 60; k++) { T = [[(T[0][0] * A[0][0] + T[0][1] * A[1][0]) * t0 / k, (T[0][0] * A[0][1] + T[0][1] * A[1][1]) * t0 / k], [(T[1][0] * A[0][0] + T[1][1] * A[1][0]) * t0 / k, (T[1][0] * A[0][1] + T[1][1] * A[1][1]) * t0 / k]]; M = [[M[0][0] + T[0][0], M[0][1] + T[0][1]], [M[1][0] + T[1][0], M[1][1] + T[1][1]]]; } return nearR(M[0][0], E(0, 0), 1e-8) && nearR(M[0][1], E(0, 1), 1e-8); } };
+  });
+
+  // ---------- HW10 P1: matrix exponentials of Pauli matrices ----------
+  reg("ss-pauli", "Pauli matrices and e^{-iθσ}", "state-space", () => {
+    const k = R.pick(["x", "y", "z"]), th = R.pick([Math.PI / 6, Math.PI / 4, Math.PI / 3, Math.PI / 2]), thT = { [Math.PI / 6]: "\\pi/6", [Math.PI / 4]: "\\pi/4", [Math.PI / 3]: "\\pi/3", [Math.PI / 2]: "\\pi/2" }[th];
+    const S = { x: [[C(0), C(1)], [C(1), C(0)]], y: [[C(0), C(0, -1)], [C(0, 1), C(0)]], z: [[C(1), C(0)], [C(0), C(-1)]] }[k];
+    const E = (i, j) => CX.sub(C(i === j ? Math.cos(th) : 0), CX.mul(C(0, Math.sin(th)), S[i][j]));
+    return { q: `<p>With \\(\\sigma_x = ${mat([[0, 1], [1, 0]])}\\), \\(\\sigma_y = \\begin{bmatrix}0&amp;-i\\\\i&amp;0\\end{bmatrix}\\), \\(\\sigma_z = ${mat([[1, 0], [0, -1]])}\\), compute \\(e^{-i\\theta\\sigma_${k}}\\) for \\(\\theta = ${thT}\\). Enter the \\((1,1)\\) and \\((1,2)\\) entries (complex allowed).</p>`,
+      fields: [fld("(1,1)", E(0, 0), "cx"), fld("(1,2)", E(0, 1), "cx")],
+      sol: `<p>\\(\\sigma_${k}^2 = I\\), so in \\(\\sum\\frac{(-i\\theta\\sigma_${k})^n}{n!}\\) the even terms give \\(\\cos\\theta\\,I\\) and the odd terms give \\(-i\\sin\\theta\\,\\sigma_${k}\\): \\(e^{-i\\theta\\sigma_${k}} = \\cos\\theta\\,I - i\\sin\\theta\\,\\sigma_${k}\\). The entries are \\(${CX.str(E(0, 0), 4)}\\) and \\(${CX.str(E(0, 1), 4)}\\). Caution: \\(e^{A}e^{B} = e^{A+B}\\) only if \\(AB = BA\\), and different Pauli matrices anticommute (\\(\\sigma_x\\sigma_z = -\\sigma_z\\sigma_x\\)). (HW10 P1.)</p>`,
+      verify: () => { const M = S.map(r => r.map(z => CX.scale(CX.mul(C(0, -1), z), th))); let R2 = [[C(1), C(0)], [C(0), C(1)]], T = [[C(1), C(0)], [C(0), C(1)]]; for (let n = 1; n < 40; n++) { T = [[CX.scale(CX.add(CX.mul(T[0][0], M[0][0]), CX.mul(T[0][1], M[1][0])), 1 / n), CX.scale(CX.add(CX.mul(T[0][0], M[0][1]), CX.mul(T[0][1], M[1][1])), 1 / n)], [CX.scale(CX.add(CX.mul(T[1][0], M[0][0]), CX.mul(T[1][1], M[1][0])), 1 / n), CX.scale(CX.add(CX.mul(T[1][0], M[0][1]), CX.mul(T[1][1], M[1][1])), 1 / n)]]; R2 = R2.map((r, i) => r.map((z, j) => CX.add(z, T[i][j]))); } return CX.near(R2[0][0], E(0, 0), 1e-9) && CX.near(R2[0][1], E(0, 1), 1e-9); } };
+  });
+
+  // ---------- HW11 P3-4, HW10 P2: coupled mass systems ----------
+  reg("ss-twomass", "Two-mass systems and coupled ODEs", "state-space", () => {
+    if (Math.random() < 0.5) { // two carts: F on m1, k1 between, k2 to wall, damper d on m1 to wall, output x2
+      const m1 = R.pick([1, 2]), m2 = R.pick([1, 2]), k1 = R.int(1, 3), k2 = R.int(1, 3), dmp = R.int(0, 2), F = R.int(1, 4);
+      const den = CX.conv([m1, dmp, k1], [m2, 0, k1 + k2]).map(c => c.re); den[4] -= k1 * k1;
+      const g0 = k1 / den[4], stable = dmp > 0;
+      return { q: `<p>A force \\(F\\) pushes cart \\(m_1 = ${m1}\\). A spring \\(k_1 = ${k1}\\) joins \\(m_1\\) to \\(m_2 = ${m2}\\), a spring \\(k_2 = ${k2}\\) joins \\(m_2\\) to the wall, and a damper \\(c = ${dmp}\\) joins \\(m_1\\) to the wall. The output is \\(x_2\\). Find \\(G = X_2/F = \\frac{k_1}{d(s)}\\) and enter \\(d(0)\\), and the final value of \\(x_2\\) for \\(F = ${F}\\cdot1(t)\\) (enter 0 if no final value exists).</p>`,
+        fields: [fld("denominator at s = 0", den[4]), fld("x₂(∞)", stable ? g0 * F : 0)],
+        sol: `<p>\\(m_1\\ddot x_1 = F - k_1(x_1 - x_2) - c\\dot x_1\\) and \\(m_2\\ddot x_2 = k_1(x_1 - x_2) - k_2x_2\\). Transform and eliminate \\(X_1\\): \\(G = \\frac{k_1}{(m_1s^2 + cs + k_1)(m_2s^2 + k_1 + k_2) - k_1^2} = \\frac{${k1}}{${ptex(den)}}\\). At \\(s = 0\\) the denominator is \\(k_1(k_1 + k_2) - k_1^2 = k_1k_2 = ${den[4]}\\), so \\(G(0) = \\frac{1}{k_2}\\). ${stable ? `With damping all poles are in the left half-plane, so \\(x_2(\\infty) = ${F}/${k2} = ${tex(g0 * F)}\\): a static force is carried to the wall by \\(k_2\\).` : `With \\(c = 0\\) the poles are on the imaginary axis (undamped normal modes), so <b>no final value</b>: \\(x_2\\) oscillates forever about \\(${tex(g0 * F)}\\).`} The eigenvalues of the 4×4 \\(A\\) (state \\(x_1, v_1, x_2, v_2\\)) are these poles. (HW11 P3.)</p>`,
+        verify: () => nearR(den[4], k1 * k2) && (!stable || CX.roots(den).every(r => r.re < 0)) };
+    }
+    const m = R.int(1, 3), M = R.int(1, 4), k = R.pick([4, 6, 9, 12]);
+    const wf = Math.sqrt(k / m), wr = Math.sqrt(k * (m + M) / (m * M));
+    return { q: `<p>A mass \\(m = ${m}\\) hangs by a spring \\(k = ${k}\\) from a box \\(M = ${M}\\). Find the oscillation frequency (rad/s) (a) with the box held fixed, and (b) with the box released, falling freely together with the spring and mass.</p>`,
+      fields: [fld("ω fixed", wf), fld("ω free fall", wr)],
+      sol: `<p>(a) Measured from equilibrium (gravity balances the static stretch), \\(m\\ddot y = -ky + F\\), so \\(\\omega = \\sqrt{k/m} = ${num(wf)}\\).</p><p>(b) In free fall, gravity accelerates both bodies equally and drops out of the stretch equation: \\(\\ddot e = -k\\left(\\frac1m + \\frac1M\\right)e + \\frac Fm\\). So \\(\\omega = \\sqrt{k\\frac{m+M}{mM}} = ${num(wr)}\\). This is higher, because the reduced mass \\(\\frac{mM}{m+M}\\) is smaller than \\(m\\). \\(G = V_m/F = \\frac{Ms^2 + k}{s[mMs^2 + k(m+M)]}\\) also has a pole at 0: the whole system translates. (HW11 P4.)</p>`,
+      verify: () => nearR(wr * wr, k / m + k / M) };
   });
 
   reg("ss-minimal", "Minimal realizations and McMillan degree", "state-space", () => {
