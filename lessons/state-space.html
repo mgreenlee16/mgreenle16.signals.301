@@ -20,6 +20,7 @@
     <li><a href="#real">Realizations: from an ODE to state space</a></li>
     <li><a href="#minimal">McMillan degree and minimal realizations</a></li>
     <li><a href="#msd">Mass–spring–damper systems</a></li>
+    <li><a href="#rot">Rotation matrices</a></li>
     <li><a href="#examples">Worked examples</a></li>
     <li><a href="#practice">Practice problems</a></li>
   </ol></nav>
@@ -99,7 +100,7 @@
   $$M\ddot q + \Phi\dot q + Kq = bu,$$
   <p>with mass matrix \(M\), damping matrix \(\Phi\) and stiffness matrix \(K\), all symmetric and positive (semi)definite. With state \(x = \begin{bmatrix}q\\ \dot q\end{bmatrix}\),</p>
   $$\dot x = \begin{bmatrix}0 &amp; I\\ -M^{-1}K &amp; -M^{-1}\Phi\end{bmatrix}x + \begin{bmatrix}0\\ M^{-1}b\end{bmatrix}u.$$
-  <p>When \(M &gt; 0\), \(K &gt; 0\) and \(\Phi &gt; 0\) the system is stable. The energy \(\tfrac12\dot q^TM\dot q + \tfrac12q^TKq\) decreases at the rate \(\dot q^T\Phi\dot q\). With no damping (\(\Phi = 0\)), the eigenvalues lie on the imaginary axis and the masses oscillate at the natural frequencies \(\omega\), where \(\omega^2\) are the eigenvalues of \(M^{-1}K\). For one mass this is the familiar \(\begin{bmatrix}0&amp;1\\-k/m&amp;-c/m\end{bmatrix}\).</p>
+  <p>When \(M &gt; 0\), \(K &gt; 0\) and \(\Phi &gt; 0\) the system is stable. The energy \(\tfrac12\dot q^TM\dot q + \tfrac12q^TKq\) decreases at the rate \(\dot q^T\Phi\dot q\). With no damping (\(\Phi = 0\)), the eigenvalues lie on the imaginary axis and the masses oscillate at the natural frequencies \(\omega\), where \(\omega^2\) are the eigenvalues of \(M^{-1}K\). For one mass this is the familiar \(\begin{bmatrix}0&amp;1\\-k/m&amp;-c/m\end{bmatrix}\). <a href="msd.html">Lesson 9</a> covers these systems in full: building \(M, \Phi, K\) from Newton's laws, positive matrices and Sylvester's criterion, Theorems 8 and 10, and \(q(\infty) = K^{-1}bu_0\).</p>
 </div>
 
 <section class="lab" id="lab2">
@@ -114,7 +115,13 @@
     <figure><div id="plot2"></div><figcaption>The four entries of e<sup>At</sup> for A = [0 1; −k/m −c/m]. The first column is the motion from x(0) = [1, 0] (released from y = 1 at rest); the second is from x(0) = [0, 1] (kicked from y = 0).</figcaption></figure></div>
 </section>
 
-<div class="prose"><h2 id="examples"><span class="sec">Section 8.8</span>Worked examples</h2></div>
+<div class="prose">
+  <h2 id="rot"><span class="sec">Section 8.8</span>Rotation matrices</h2>
+  <p>For \(A = \begin{bmatrix}0 &amp; -\omega\\ \omega &amp; 0\end{bmatrix}\), with eigenvalues \(\pm i\omega\),</p>
+  $$e^{At} = \begin{bmatrix}\cos\omega t &amp; -\sin\omega t\\ \sin\omega t &amp; \cos\omega t\end{bmatrix} = R(\omega t),$$
+  <p>the <b class="term">rotation matrix</b> through the angle \(\theta = \omega t\). Rotations satisfy \(R(\theta)R(\varphi) = R(\theta + \varphi)\) (the group property \(e^{A(t+\tau)} = e^{At}e^{A\tau}\)), \(R(\theta)^{-1} = R(-\theta) = R(\theta)^T\), and \(\det R = 1\). They preserve length, so \(\|x(t)\| = \|x(0)\|\): the state circles the origin, the center of Interactive 1. Since \(A^T = -A\) (skew-symmetric), \(\frac{d}{dt}\|x\|^2 = x^T(A + A^T)x = 0\). Every \(2\times2\) real matrix with eigenvalues \(\sigma \pm i\omega\) behaves like \(e^{\sigma t}\) times a rotation in suitable coordinates, which is where the \(e^{\sigma t}\cos\omega t\) terms of Lesson 6 come from.</p>
+</div>
+<div class="prose"><h2 id="examples"><span class="sec">Section 8.9</span>Worked examples</h2></div>
 <div class="tabs">
   <div class="tablist"><span class="tab-title">Worked examples</span>
     <button>Ex 8.1 · G(s) from (A,B,C,D)</button><button>Ex 8.2 · e^{At}</button><button>Ex 8.3 · Free response</button><button>Ex 8.4 · Realization</button><button>Ex 8.5 · Stability</button></div>
@@ -147,7 +154,7 @@
   </div>
 </div>
 
-<div class="prose"><h2 id="practice"><span class="sec">Section 8.9</span>Practice problems</h2></div>
+<div class="prose"><h2 id="practice"><span class="sec">Section 8.10</span>Practice problems</h2></div>
 <div id="qz"></div>
 </main>
 <script src="../assets/js/cx.js"></script>
@@ -155,6 +162,7 @@
 <script src="../assets/js/quiz.js"></script>
 <script src="../assets/js/gen-exam1.js"></script>
 <script src="../assets/js/gen-exam2.js"></script>
+<script src="../assets/js/gen-final2.js"></script>
 <script src="../assets/js/sys.js"></script>
 <script>
 (function () {
@@ -210,7 +218,7 @@
     UI.live("#lab2", `λ = ${str(ev[0], 3)}`);
   });
 
-  QZ.mount("#qz", { topics: ["ss-tf", "ss-exp", "ss-realize", "ss-expm", "ss-expc", "ss-minimal", "ss-param", "ss-proper", "ss-linearize", "ss-pauli", "ss-twomass"], title: "State space: problem generator" });
+  QZ.mount("#qz", { topics: ["ss-tf", "ss-exp", "ss-realize", "ss-expm", "ss-expc", "ss-minimal", "ss-param", "ss-proper", "ss-linearize", "ss-pauli", "ss-twomass", "ss-rot"], title: "State space: problem generator" });
 })();
 </script>
 </body>

@@ -10,9 +10,9 @@ Live site (once GitHub Pages is enabled): `https://mgreenlee16.github.io/mgreenl
 | --- | --- | --- |
 | Exam 1 | `complex`, `inner-products`, `fourier-series`, `dft` | `exams/exam1.html` |
 | Exam 2 (Laplace chapter) | `laplace`, `inverse-laplace`, `transfer-functions` | `exams/exam2.html`, `exams/exam2-practice.html` (posted practice exams, worked) |
-| Final | `state-space`, `bode`, `filters`, `fourier-transform` | `exams/final.html` (new material or cumulative) |
+| Final | `state-space`, `msd`, `z-transform`, `bode`, `filters`, `fourier-transform` | `exams/final.html` (new material or cumulative) |
 
-Each lesson has prose in the course notation, live interactive figures (31 in all), worked examples, and a problem generator. Altogether there are 68 generator topics, each producing endless exam-style problems with checked answers and worked solutions.
+Each lesson has prose in the course notation, live interactive figures (34 in all), worked examples, and a problem generator. Altogether there are 90 generator topics, each producing endless exam-style problems with checked answers and worked solutions.
 
 - `practice.html`: every generator in one drill, filtered by exam, with per-topic accuracy.
 - `tools/`: `complex` (complex calculator), `fourier` (Fourier series of any piecewise f(t)), `dft` (MATLAB-style fft/ifft), `laplace` (partial fractions like MATLAB's `residue`, inverse Laplace), `system` (transfer-function analyzer: poles, stability, step/impulse responses, Bode plot, steady-state output).
@@ -39,6 +39,7 @@ assets/js/quiz.js           problem-generator engine (drill, practice exam, mast
 assets/js/gen-exam1.js      Exam 1 problem generators
 assets/js/gen-exam2.js      Exam 2 problem generators (Laplace, partial fractions, transfer functions, state space)
 assets/js/gen-final.js      Final problem generators (sinusoid response, Bode, filters, Fourier transform)
+assets/js/gen-final2.js     Final problem generators (mass–spring–damper and positive matrices, rotations, Z transform)
 assets/js/sys.js            transfer-function helpers (parsing, residues in real form, responses)
 assets/vendor/katex/        KaTeX 0.16.9 (MIT), served locally
 tests/validate.js           runs every generator thousands of times and checks the answers

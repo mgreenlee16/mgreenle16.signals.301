@@ -14,6 +14,7 @@ const QZ = require(js("quiz.js"));
 require(js("gen-exam1.js"));
 require(js("gen-exam2.js"));
 require(js("gen-final.js"));
+require(js("gen-final2.js"));
 
 const RUNS = +process.argv[2] || 300;
 const sig4 = x => (x === 0 ? 0 : +x.toPrecision(4));

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mass–Spring–Damper Systems · Learn Signals</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-root="../" data-section="lessons" data-lesson="msd">
+<main>
+<div class="prose">
+  <div class="eyebrow">Lesson 9 · Final (Chapter 6)</div>
+  <h1>Mass–Spring–Damper Systems &amp; Positive Matrices</h1>
+  <p class="lead">Many masses joined by springs and dampers obey one matrix equation, \(M\ddot q + \Phi\dot q + Kq = bu\). This lesson takes its Laplace transform, defines stability, and shows why positive matrices guarantee it (Sylvester's criterion and Theorems 8 and 10). It then finds where the masses come to rest under a constant force and converts the equation to state space, following the Mass–Spring–Damper slides.</p>
+  <nav class="toc"><b>Contents</b><ol>
+    <li><a href="#eq">The matrix equation and its transform</a></li>
+    <li><a href="#build">Writing M, Φ and K from Newton's laws</a></li>
+    <li><a href="#stab">Stability and the static deflection</a></li>
+    <li><a href="#pos">Positive matrices and Sylvester's criterion</a></li>
+    <li><a href="#thm">Positive M, Φ, K imply stability</a></li>
+    <li><a href="#ss">State-space form</a></li>
+    <li><a href="#examples">Worked examples</a></li>
+    <li><a href="#practice">Practice problems</a></li>
+  </ol></nav>
+
+  <h2 id="eq"><span class="sec">Section 9.1</span>The matrix equation and its transform</h2>
+  <p>With positions \(q(t)\in\mathbb C^\nu\), a <b class="term">mass–spring–damper system</b> is the second-order matrix ODE</p>
+  $$M\ddot q + \Phi\dot q + Kq = bu,$$
+  <p>with <b>mass matrix</b> \(M\), <b>damping matrix</b> \(\Phi\), <b>spring matrix</b> \(K\) (all \(\nu\times\nu\)), a force-distribution vector \(b\) and a scalar input \(u\). Transforming, with \(\mathcal L\ddot q = s^2Q - sq(0) - \dot q(0)\):</p>
+  $$Q(s) = \big(s^2M + s\Phi + K\big)^{-1}\big[(sM + \Phi)q(0) + M\dot q(0)\big] + \big(s^2M + s\Phi + K\big)^{-1}bU(s).$$
+  <p>Since \(Z^{-1} = \operatorname{adj}Z/\det Z\), the poles are the roots of \(\det[s^2M + s\Phi + K]\). With zero initial conditions the transfer functions from \(u\) to \(q\), \(\dot q\) and \(\ddot q\) are</p>
+  $$\frac{Q}{U} = (s^2M + s\Phi + K)^{-1}b,\qquad \frac{\mathcal L\dot q}{U} = s(s^2M + s\Phi + K)^{-1}b,\qquad \frac{\mathcal L\ddot q}{U} = s^2(s^2M + s\Phi + K)^{-1}b.$$
+  <p>The first two are strictly proper. The third is proper but not strictly proper when \(M\) is invertible: a hammer blow \(u = \delta\) gives an impulsive acceleration. Inverting \(s^2M + s\Phi + K\) by hand is only practical for small \(\nu\), which is why large systems go to state space (Section 9.6).</p>
+
+  <h2 id="build"><span class="sec">Section 9.2</span>Writing M, Φ and K from Newton's laws</h2>
+  <p>Write \(m_i\ddot q_i = \) (sum of forces on mass \(i\)) for each mass. A spring \(k\) between masses \(i\) and \(j\) contributes \(k(q_i - q_j)\) to equation \(i\) and \(k(q_j - q_i)\) to equation \(j\). A spring to the wall contributes \(kq_i\). Dampers work the same way with velocities. Collecting coefficients gives the rule:</p>
+  <ul>
+    <li><b>Diagonal</b> entry \(K_{ii}\) (or \(\Phi_{ii}\)): the sum of all springs (dampers) attached to mass \(i\).</li>
+    <li><b>Off-diagonal</b> entry \(K_{ij}\): minus the spring joining masses \(i\) and \(j\). So \(K\) and \(\Phi\) are symmetric.</li>
+    <li>\(M = \operatorname{diag}(m_1, \dots, m_\nu)\), and \(b\) has a 1 in the slot of each mass the force pushes.</li>
+  </ul>
+  <p>The slides' three-mass example, with \(u\) on the second mass:</p>
+  $$\begin{aligned}7\ddot q_1 + 2\dot q_1 + 5(\dot q_1 - \dot q_2) + 6(\dot q_1 - \dot q_3) + 10q_1 + 15(q_1 - q_2) &amp;= 0\\ 3\ddot q_2 + 5(\dot q_2 - \dot q_1) + 8(\dot q_2 - \dot q_3) + 4q_2 + 15(q_2 - q_1) + 21(q_2 - q_3) &amp;= u\\ 2\ddot q_3 + 6(\dot q_3 - \dot q_1) + 8(\dot q_3 - \dot q_2) + 21(q_3 - q_2) &amp;= 0\end{aligned}$$
+  $$M = \begin{bmatrix}7&amp;0&amp;0\\0&amp;3&amp;0\\0&amp;0&amp;2\end{bmatrix},\quad \Phi = \begin{bmatrix}13&amp;-5&amp;-6\\-5&amp;13&amp;-8\\-6&amp;-8&amp;14\end{bmatrix},\quad K = \begin{bmatrix}25&amp;-15&amp;0\\-15&amp;40&amp;-21\\0&amp;-21&amp;21\end{bmatrix},\quad b = \begin{bmatrix}0\\1\\0\end{bmatrix}.$$
+
+  <h2 id="stab"><span class="sec">Section 9.3</span>Stability and the static deflection</h2>
+  <p><b>Definition.</b> \(M\ddot q + \Phi\dot q + Kq = 0\) is <b class="term">stable</b> if \(q(t)\to0\) for all initial conditions \(q(0)\), \(\dot q(0)\). We call \(M\ddot q + \Phi\dot q + Kq = bu\) stable when its unforced version is. By the transform above:</p>
+  <div class="note"><b>Stability test</b>The system is stable if and only if every root of \(\det[s^2M + s\Phi + K]\) lies in the open left half-plane \(\Re s &lt; 0\).</div>
+  <p>If the system is stable then \(K\) is invertible, because \(s = 0\) is not a root, so \(\det K \ne 0\).</p>
+  <p><b>Proposition 3 (constant force).</b> If the system is stable and \(u(t) = u_0\), then</p>
+  $$\lim_{t\to\infty}q(t) = K^{-1}bu_0,\qquad \lim_{t\to\infty}\dot q(t) = 0,\qquad \lim_{t\to\infty}\ddot q(t) = 0.$$
+  <p>The velocity and acceleration settle, so for large \(t\) the equation reduces to \(Kq \approx bu_0\). This is the final value theorem, \(y(\infty) = G(0)u_0\), applied to \(G = (s^2M + s\Phi + K)^{-1}b\), since \(G(0) = K^{-1}b\). Only the springs set the rest position; masses and dampers set how the system gets there. Poles with large imaginary parts make it oscillate fast on the way. Poles with real parts close to 0 make it converge slowly, roughly like \(e^{\max\Re\lambda\,t}\).</p>
+  <p>In the three-mass example with \(u = 2\): \(q(\infty) = 2K^{-1}b = (3/25,\ 1/5,\ 1/5)\). The eigenvalues are \(-1.4177\), \(-6.6653\), \(-2.4656\pm2.3530i\) and \(-0.0881\pm1.0635i\). So \(q\) oscillates at about 1.06 and 2.35 rad/s while it settles, and the slowest term \(e^{-0.0881t}\) takes about 50 s to die out.</p>
+
+  <h2 id="pos"><span class="sec">Section 9.4</span>Positive matrices and Sylvester's criterion</h2>
+  <p>The kinetic energy \(\tfrac12\dot q^*M\dot q\) must be nonnegative for every possible velocity. This motivates the following definition.</p>
+  <ul>
+    <li>\(R\) is <b class="term">positive</b>, \(R \ge 0\), if \(\xi^*R\xi \ge 0\) for all \(\xi\in\mathbb C^\nu\).</li>
+    <li>\(R\) is <b class="term">strictly positive</b> (positive definite), \(R &gt; 0\), if \(\xi^*R\xi &gt; 0\) for all \(\xi \ne 0\).</li>
+  </ul>
+  <div class="note"><b>Theorem 6</b>\(R \ge 0\) iff \(R = R^*\) (self-adjoint) and every eigenvalue is \(\ge 0\). \(R &gt; 0\) iff \(R = R^*\) and every eigenvalue is \(&gt; 0\), and also iff \(R \ge 0\) and \(R\) is invertible. So a strictly positive matrix is invertible.</div>
+  <p>Some examples:</p>
+  <ul>
+    <li>\(\begin{bmatrix}1&amp;3\\0&amp;2\end{bmatrix}\) is <b>not positive</b>. Its eigenvalues 1 and 2 are positive, but it is not self-adjoint.</li>
+    <li>\(\begin{bmatrix}1&amp;4\\4&amp;1\end{bmatrix}\) is <b>not positive</b>. It is self-adjoint with all entries positive, but its eigenvalues are \(-3\) and \(5\).</li>
+    <li>\(\begin{bmatrix}1&amp;-1\\-1&amp;1\end{bmatrix}\) is <b>positive but not strictly</b>: eigenvalues 0 and 2. A positive matrix can have negative entries.</li>
+    <li>\(\begin{bmatrix}2&amp;-1\\-1&amp;2\end{bmatrix}\) is <b>strictly positive</b>: eigenvalues 1 and 3.</li>
+  </ul>
+  <p><b>Sylvester's criterion.</b> \(R &gt; 0\) iff \(R = R^*\) and the determinant of every upper-left square block is \(&gt; 0\). For \(2\times2\): \(r_{11} &gt; 0\) and \(\det R &gt; 0\). For \(3\times3\): add \(\det R &gt; 0\) to those two. (The criterion tests <em>strict</em> positivity only; for \(R \ge 0\) use the eigenvalues.)</p>
+</div>
+
+<section class="lab" id="lab1">
+  <div class="lab-head"><span class="num">Interactive 1</span><span class="title">Is this 2×2 matrix positive?</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="ra">r₁₁ <output for="ra"></output></label><input type="range" id="ra" min="-3" max="5" step="0.25" value="2" data-dec="2"></div>
+    <div class="ctl"><label for="rb">r₁₂ <output for="rb"></output></label><input type="range" id="rb" min="-5" max="5" step="0.25" value="-1" data-dec="2"></div>
+    <div class="ctl"><label for="rc">r₂₁ <output for="rc"></output></label><input type="range" id="rc" min="-5" max="5" step="0.25" value="-1" data-dec="2"></div>
+    <div class="ctl"><label for="rd">r₂₂ <output for="rd"></output></label><input type="range" id="rd" min="-3" max="5" step="0.25" value="2" data-dec="2"></div>
+    <div class="presets"><span>Try</span>
+      <button data-preset='{"ra":2,"rb":-1,"rc":-1,"rd":2}'>strictly positive</button>
+      <button data-preset='{"ra":1,"rb":-1,"rc":-1,"rd":1}'>positive, singular</button>
+      <button data-preset='{"ra":1,"rb":4,"rc":4,"rd":1}'>positive entries, not positive</button>
+      <button data-preset='{"ra":1,"rb":3,"rc":0,"rd":2}'>not self-adjoint</button>
+    </div>
+    <div id="ro1" class="readout"></div>
+  </div>
+  <div class="views"><figure><div id="plot1"></div><figcaption>The quadratic form ξᵀRξ for unit vectors ξ = (cos θ, sin θ). R ≥ 0 needs this curve (blue) never below zero; R &gt; 0 needs it strictly above. For a symmetric R its minimum and maximum are the two eigenvalues.</figcaption></figure></div>
+</section>
+
+<div class="prose">
+  <h2 id="thm"><span class="sec">Section 9.5</span>Positive M, Φ, K imply stability</h2>
+  <div class="note"><b>Theorem 8</b>If \(M &gt; 0\), \(\Phi &gt; 0\) and \(K &gt; 0\), then \(M\ddot q + \Phi\dot q + Kq = 0\) is stable: every root of \(\det[s^2M + s\Phi + K]\) has \(\Re s &lt; 0\). With Proposition 3 (Corollary 9), \(q(\infty) = K^{-1}bu_0\) for a constant input.</div>
+  <p>The reason is energy. \(E = \tfrac12\dot q^*M\dot q + \tfrac12q^*Kq\) satisfies \(\dot E = -\dot q^*\Phi\dot q \le 0\): the dampers always remove energy. The three-mass example has \(M, \Phi, K &gt; 0\), so it is stable without computing a single eigenvalue.</p>
+  <p>Damping is not needed on every coordinate:</p>
+  <div class="note"><b>Theorem 10</b>Let \(M &gt; 0\), \(K &gt; 0\) and \(\Phi \ge 0\). Then the system is stable iff \(\begin{bmatrix}K - \sigma M\\ \Phi\end{bmatrix}\) is one to one (its null space is \(\{0\}\)) for every real \(\sigma &gt; 0\).</div>
+  <p>A nonzero \(x\) with \((K - \sigma M)x = 0\) and \(\Phi x = 0\) is a normal mode, \(q = \cos(\sqrt\sigma\,t)x\), that the dampers never touch, so it oscillates forever. Theorem 10 says stability fails exactly when such a mode exists. With \(M = I\): stable iff no eigenvector of \(K\) lies in the null space of \(\Phi\).</p>
+  <p><b>Slide example.</b> \(M = I\), \(\Phi = \begin{bmatrix}2.5&amp;0\\0&amp;0\end{bmatrix}\) (only positive: eigenvalues 0 and 2.5), \(K = \begin{bmatrix}2&amp;-1\\-1&amp;1\end{bmatrix}\). \(K &gt; 0\) by Sylvester (\(2 &gt; 0\), \(\det K = 1\)), with eigenvalues \(\tfrac32 \pm \tfrac{\sqrt5}{2}\). \(\Phi x = 0\) forces \(x = (0, x_2)\), and then \((K - \sigma I)x = (-x_2, (1-\sigma)x_2) = 0\) forces \(x_2 = 0\). So the stacked matrix is one to one and the system is stable. Directly: \(\det[s^2I + s\Phi + K] = s^4 + 2.5s^3 + 3s^2 + 2.5s + 1 = (s+1)^2(s^2 + 0.5s + 1)\), with roots \(-1, -1, -\tfrac14 \pm \tfrac{\sqrt{15}}{4}i\).</p>
+
+  <h2 id="ss"><span class="sec">Section 9.6</span>State-space form</h2>
+  <p>Assume \(M\) is invertible and set \(x_1 = q\), \(x_2 = \dot q\). Then \(\ddot q = -M^{-1}Kq - M^{-1}\Phi\dot q + M^{-1}bu\), so</p>
+  $$\dot x = \underbrace{\begin{bmatrix}0 &amp; I\\ -M^{-1}K &amp; -M^{-1}\Phi\end{bmatrix}}_{A\ (2\nu\times2\nu)}x + \underbrace{\begin{bmatrix}0\\ M^{-1}b\end{bmatrix}}_{B}u,\qquad x = \begin{bmatrix}q\\ \dot q\end{bmatrix}.$$
+  <div style="overflow-x:auto"><table class="data text"><thead><tr><th>Output</th><th>\(C\)</th><th>\(D\)</th><th>Transfer function</th></tr></thead><tbody>
+    <tr><td>\(y = q\)</td><td>\([I\ \ 0]\)</td><td>0</td><td>\((s^2M + s\Phi + K)^{-1}b\)</td></tr>
+    <tr><td>\(y = \dot q\)</td><td>\([0\ \ I]\)</td><td>0</td><td>\(s(s^2M + s\Phi + K)^{-1}b\)</td></tr>
+    <tr><td>\(y = \ddot q\)</td><td>\(-[M^{-1}K\ \ M^{-1}\Phi]\)</td><td>\(M^{-1}b\)</td><td>\(s^2(s^2M + s\Phi + K)^{-1}b\)</td></tr>
+    <tr><td>\(y = M\ddot q\) (force)</td><td>\(-[K\ \ \Phi]\)</td><td>\(b\)</td><td>\(s^2M(s^2M + s\Phi + K)^{-1}b\)</td></tr>
+  </tbody></table></div>
+  <p><b>Remark 14.</b> \(\det[sI - A] = \det[s^2M + s\Phi + K]/\det M\). So the eigenvalues of \(A\) are exactly the poles, and \(A\) is stable iff the mass–spring–damper system is. In particular \(M, \Phi, K &gt; 0\) makes \(A\) stable. MATLAB: <code>A = [zeros(n), eye(n); -M\K, -M\Phi]</code>, <code>B = [zeros(n,1); M\b]</code>, then <code>[num,den] = ss2tf(A,B,C,D)</code>. Every \(G_j\) shares the denominator \(\det[sI - A]\).</p>
+  <p><b>Corollary 13 (any stable state-space system).</b> If \(A\) is stable and \(u = u_0\), then \(x(\infty) = -A^{-1}Bu_0\) and \(y(\infty) = (D - CA^{-1}B)u_0 = G(0)u_0\). For the mass–spring–damper this gives \(x(\infty) = (K^{-1}bu_0, 0)\), matching Proposition 3.</p>
+</div>
+
+<section class="lab" id="lab2">
+  <div class="lab-head"><span class="num">Interactive 2</span><span class="title">Two masses: poles and step response</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="m1">m₁ <output for="m1"></output></label><input type="range" id="m1" min="0.5" max="5" step="0.5" value="1" data-dec="1"></div>
+    <div class="ctl"><label for="m2">m₂ <output for="m2"></output></label><input type="range" id="m2" min="0.5" max="5" step="0.5" value="1" data-dec="1"></div>
+    <div class="ctl"><label for="k1">k₁ (wall–m₁) <output for="k1"></output></label><input type="range" id="k1" min="0" max="6" step="0.5" value="1" data-dec="1"></div>
+    <div class="ctl"><label for="k12">k₁₂ (m₁–m₂) <output for="k12"></output></label><input type="range" id="k12" min="0" max="6" step="0.5" value="1" data-dec="1"></div>
+    <div class="ctl"><label for="k2">k₂ (m₂–wall) <output for="k2"></output></label><input type="range" id="k2" min="0" max="6" step="0.5" value="0" data-dec="1"></div>
+    <div class="ctl"><label for="c1">c₁ (damper on m₁) <output for="c1"></output></label><input type="range" id="c1" min="0" max="4" step="0.25" value="2.5" data-dec="2"></div>
+    <div class="ctl"><label for="c2">c₂ (damper on m₂) <output for="c2"></output></label><input type="range" id="c2" min="0" max="4" step="0.25" value="0" data-dec="2"></div>
+    <div class="ctl"><label for="fj">force on</label>
+      <div class="seg" id="fj" data-value="1"><button data-value="1" aria-pressed="true">m₁</button><button data-value="2" aria-pressed="false">m₂</button></div></div>
+    <div class="presets"><span>Try</span>
+      <button data-preset='{"m1":1,"m2":1,"k1":1,"k12":1,"k2":0,"c1":2.5,"c2":0}'>slide example (Φ ≥ 0)</button>
+      <button data-preset='{"m1":1,"m2":1,"k1":1,"k12":1,"k2":1,"c1":0,"c2":0}'>no damping</button>
+      <button data-preset='{"m1":1,"m2":1,"k1":2,"k12":0,"k2":2,"c1":2,"c2":0}'>uncoupled, m₂ undamped</button>
+      <button data-preset='{"m1":2,"m2":1,"k1":3,"k12":2,"k2":1,"c1":1,"c2":1}'>all positive</button>
+    </div>
+    <div id="ro2" class="readout"></div>
+  </div>
+  <div class="views">
+    <figure><div id="pz2"></div><figcaption>Roots of det[s²M + sΦ + K]: the eigenvalues of the 4×4 A.</figcaption></figure>
+    <figure><div id="plot2"></div><figcaption>Unit-step response from rest. Dashed lines: q(∞) = K⁻¹b, the static deflection, when the system is stable.</figcaption></figure>
+  </div>
+</section>
+
+<div class="prose"><h2 id="examples"><span class="sec">Section 9.7</span>Worked examples</h2></div>
+<div class="tabs">
+  <div class="tablist"><span class="tab-title">Worked examples</span>
+    <button>Ex 9.1 · Sylvester</button><button>Ex 9.2 · Build M, Φ, K</button><button>Ex 9.3 · q(∞)</button><button>Ex 9.4 · Theorem 10</button><button>Ex 9.5 · State space</button></div>
+  <div class="panel">
+    <p>Is \(P = \begin{bmatrix}2 &amp; -1 &amp; 0\\ -1 &amp; 2 &amp; -1\\ 0 &amp; -1 &amp; 2\end{bmatrix}\) strictly positive?</p>
+    <details><summary>Solution</summary>
+    <p>\(P = P^*\). Leading minors: \(2 &gt; 0\), \(\det\begin{bmatrix}2&amp;-1\\-1&amp;2\end{bmatrix} = 3 &gt; 0\), \(\det P = 2(4-1) + 1(-2) = 4 &gt; 0\). By Sylvester, \(P &gt; 0\). (Its eigenvalues are \(2 - \sqrt2, 2, 2 + \sqrt2\).) This is the stiffness matrix of three unit masses in a chain between two walls with unit springs.</p></details>
+  </div>
+  <div class="panel">
+    <p>Mass \(m_1 = 2\) is tied to the wall by spring 3 and damper 1, and to \(m_2 = 1\) by spring 2. A force \(u\) acts on \(m_2\). Write \(M, \Phi, K, b\).</p>
+    <details><summary>Solution</summary>
+    <p>\(2\ddot q_1 + \dot q_1 + 3q_1 + 2(q_1 - q_2) = 0\) and \(\ddot q_2 + 2(q_2 - q_1) = u\). So \(M = \begin{bmatrix}2&amp;0\\0&amp;1\end{bmatrix}\), \(\Phi = \begin{bmatrix}1&amp;0\\0&amp;0\end{bmatrix}\), \(K = \begin{bmatrix}5&amp;-2\\-2&amp;2\end{bmatrix}\), \(b = \begin{bmatrix}0\\1\end{bmatrix}\).</p></details>
+  </div>
+  <div class="panel">
+    <p>For Ex 9.2 with \(u = 6\), where do the masses come to rest?</p>
+    <details><summary>Solution</summary>
+    <p>\(K &gt; 0\) (\(5 &gt; 0\), \(\det K = 6\)). \(\Phi\) is only positive, so check Theorem 10: \(\Phi x = 0\) means \(x = (0, x_2)\), and \((K - \sigma M)x = (-2x_2, (2 - \sigma)x_2) = 0\) forces \(x_2 = 0\). Stable. Then \(q(\infty) = K^{-1}b\cdot6 = \frac16\begin{bmatrix}2&amp;2\\2&amp;5\end{bmatrix}\begin{bmatrix}0\\6\end{bmatrix} = \begin{bmatrix}2\\5\end{bmatrix}\). Check: \(Kq = (10 - 10, -4 + 10) = (0, 6)\) ✓.</p></details>
+  </div>
+  <div class="panel">
+    <p>\(\ddot q + \Phi\dot q + Kq = 0\) with \(K = \begin{bmatrix}2&amp;-1\\-1&amp;2\end{bmatrix}\) and \(\Phi = \begin{bmatrix}1&amp;1\\1&amp;1\end{bmatrix}\). Stable?</p>
+    <details><summary>Solution</summary>
+    <p>\(\Phi \ge 0\) (eigenvalues 0 and 2) with null space spanned by \((1, -1)\), which is an eigenvector of \(K\) with eigenvalue 3. So \(q = \cos(\sqrt3t)(1, -1)\) solves the equation: the masses swing against each other and the damper, which only sees \(\dot q_1 + \dot q_2\), never feels it. <b>Not stable.</b> Indeed \(\det[s^2I + s\Phi + K] = (s^2 + 3)(s^2 + 2s + 1)\).</p></details>
+  </div>
+  <div class="panel">
+    <p>Give \(A\) and \(B\) for Ex 9.2, and \(D\) for the output \(y = \ddot q_2\).</p>
+    <details><summary>Solution</summary>
+    <p>\(M^{-1}K = \begin{bmatrix}2.5&amp;-1\\-2&amp;2\end{bmatrix}\), \(M^{-1}\Phi = \begin{bmatrix}0.5&amp;0\\0&amp;0\end{bmatrix}\), \(M^{-1}b = (0, 1)\):</p>
+    $$A = \begin{bmatrix}0&amp;0&amp;1&amp;0\\0&amp;0&amp;0&amp;1\\-2.5&amp;1&amp;-0.5&amp;0\\2&amp;-2&amp;0&amp;0\end{bmatrix},\qquad B = \begin{bmatrix}0\\0\\0\\1\end{bmatrix},\qquad D = (M^{-1}b)_2 = 1.$$
+    <p>\(\det[sI - A] = \det[s^2M + s\Phi + K]/2 = s^4 + 0.5s^3 + 4.5s^2 + s + 3\).</p></details>
+  </div>
+</div>
+<div class="prose"><h2 id="practice"><span class="sec">Section 9.8</span>Practice problems</h2></div>
+<div id="qz"></div>
+</main>
+<script src="../assets/js/cx.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/quiz.js"></script>
+<script src="../assets/js/gen-exam1.js"></script>
+<script src="../assets/js/gen-exam2.js"></script>
+<script src="../assets/js/gen-final2.js"></script>
+<script>
+(function () {
+  const { C, num, str } = CX;
+  // ---------- Interactive 1 ----------
+  UI.wire("#lab1", () => {
+    const a = UI.val("ra"), b = UI.val("rb"), c = UI.val("rc"), d = UI.val("rd");
+    const symm = Math.abs(b - c) < 1e-12, ev = CX.roots([1, -(a + d), a * d - b * c]);
+    const th = UI.linspace(0, Math.PI, 361), qf = th.map(t => a * Math.cos(t) ** 2 + (b + c) * Math.cos(t) * Math.sin(t) + d * Math.sin(t) ** 2);
+    const lo = Math.min(-1, ...qf) - 0.5, hi = Math.max(1, ...qf) + 0.5;
+    UI.plot("#plot1", { xlabel: "θ (direction of ξ)", ylabel: "ξᵀRξ", xlim: [0, Math.PI], ylim: [lo, hi], h: 300, series: [{ x: th, y: qf, c: 1, width: 2.5 }], hlines: [{ y: 0 }] });
+    const real = ev.every(z => Math.abs(z.im) < 1e-9), mn = Math.min(...ev.map(z => z.re));
+    const cls = !symm ? "not positive (R ≠ R*)" : mn > 1e-9 ? "strictly positive (R > 0)" : mn > -1e-9 ? "positive, not strictly (singular)" : "not positive";
+    UI.readout("#ro1", [["self-adjoint?", symm ? "yes" : "no"], ["eigenvalues", ev.map(z => str(z, 3)).join(",  ")],
+      ["Sylvester: r₁₁, det R", `${num(a, 3)}, ${num(a * d - b * c, 3)}`], ["class", cls]]);
+    UI.live("#lab1", cls);
+  });
+  // ---------- Interactive 2 ----------
+  let pz = null;
+  UI.wire("#lab2", () => {
+    const m1 = UI.val("m1"), m2 = UI.val("m2"), k1 = UI.val("k1"), k12 = UI.val("k12"), k2 = UI.val("k2"), c1 = UI.val("c1"), c2 = UI.val("c2"), j = +UI.seg("fj");
+    const K = [[k1 + k12, -k12], [-k12, k2 + k12]], P = [[c1, 0], [0, c2]], M = [[m1, 0], [0, m2]], b = j === 1 ? [1, 0] : [0, 1];
+    const e = (i, k) => [M[i][k], P[i][k], K[i][k]];
+    const d = CX.conv(e(0, 0), e(1, 1)).map(z => z.re); const off = CX.conv(e(0, 1), e(1, 0)).map(z => z.re); off.forEach((v, i) => { d[i] -= v; });
+    const rs = CX.roots(d), mx = Math.max(...rs.map(r => r.re)), stable = mx < -1e-6, detK = K[0][0] * K[1][1] - K[0][1] * K[1][0];
+    const R = Math.max(2, Math.ceil(Math.max(...rs.map(r => CX.abs(r))) * 1.2));
+    if (!pz || pz.R !== R) { pz = UI.cplane("#pz2", { R, w: 340, h: 340 }); pz.R = R; }
+    pz.redraw({ points: rs.map(z => ({ z, c: 4, r: 5 })), polys: [{ pts: [C(0, -R), C(0, R)], c: 6, dash: true }] });
+    // RK4 on x = (q1, q2, v1, v2), u = 1
+    const f = x => [x[2], x[3], (b[0] - K[0][0] * x[0] - K[0][1] * x[1] - c1 * x[2]) / m1, (b[1] - K[1][0] * x[0] - K[1][1] * x[1] - c2 * x[3]) / m2];
+    const T = 40, N = 2000, h = T / N, t = [0], q1 = [0], q2 = [0]; let x = [0, 0, 0, 0];
+    for (let i = 0; i < N; i++) {
+      const a1 = f(x), a2 = f(x.map((v, k) => v + h / 2 * a1[k])), a3 = f(x.map((v, k) => v + h / 2 * a2[k])), a4 = f(x.map((v, k) => v + h * a3[k]));
+      x = x.map((v, k) => v + h / 6 * (a1[k] + 2 * a2[k] + 2 * a3[k] + a4[k])); t.push((i + 1) * h); q1.push(x[0]); q2.push(x[1]);
+    }
+    const qinf = Math.abs(detK) > 1e-9 ? [(K[1][1] * b[0] - K[0][1] * b[1]) / detK, (-K[1][0] * b[0] + K[0][0] * b[1]) / detK] : null;
+    const all = q1.concat(q2).filter(Number.isFinite), ymax = Math.min(50, Math.max(1, ...all.map(Math.abs))) * 1.1;
+    UI.plot("#plot2", { xlabel: "t", ylabel: "position", xlim: [0, T], ylim: [-ymax, ymax], h: 320, legend: "tr", legendWidth: 70,
+      series: [{ x: t, y: q1, c: 1, width: 2.3, label: "q₁" }, { x: t, y: q2, c: 4, width: 2.3, label: "q₂" }],
+      hlines: stable && qinf ? [{ y: qinf[0], c: 1 }, { y: qinf[1], c: 4 }] : [] });
+    UI.readout("#ro2", [["det[s²M+sΦ+K]", d.map(v => num(v, 3)).join(", ")], ["max Re(root)", mx], ["stable?", stable ? "yes" : "no"],
+      ["q(∞) = K⁻¹b", stable && qinf ? `(${num(qinf[0], 3)}, ${num(qinf[1], 3)})` : "no limit"]]);
+    UI.live("#lab2", stable ? "stable" : "not stable");
+  });
+  QZ.mount("#qz", { topics: ["msd-pos", "msd-build", "msd-det", "msd-thm10", "msd-final", "msd-ss"], title: "Mass–spring–damper: problem generator" });
+})();
+</script>
+</body>
+</html>

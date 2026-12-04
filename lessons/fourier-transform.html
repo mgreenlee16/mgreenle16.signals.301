@@ -9,7 +9,7 @@
 <body data-root="../" data-section="lessons" data-lesson="fourier-transform">
 <main>
 <div class="prose">
-  <div class="eyebrow">Lesson 11 · Final</div>
+  <div class="eyebrow">Lesson 13 · Final</div>
   <h1>The Fourier Transform &amp; Uncertainty</h1>
   <p class="lead">A Fourier series breaks a periodic signal into harmonics \(k\omega_0\). Let the period grow without bound and the harmonics merge into a continuum: every signal on the whole real line becomes an integral of sinusoids. This lesson defines the Fourier transform and its inverse, works out the standard pairs and properties, connects it to the Laplace transform and to filtering, derives the Nyquist sampling rate, and proves that no signal can be sharply concentrated in both time and frequency.</p>
   <nav class="toc"><b>Contents</b><ol>
@@ -20,16 +20,17 @@
     <li><a href="#filters">Transfer functions and ideal filters</a></li>
     <li><a href="#nyquist">The Nyquist sampling rate</a></li>
     <li><a href="#uncert">The uncertainty principle</a></li>
+    <li><a href="#rv">Review: random variables</a></li>
     <li><a href="#examples">Worked examples</a></li>
     <li><a href="#practice">Practice problems</a></li>
   </ol></nav>
 
-  <h2 id="def"><span class="sec">Section 11.1</span>Definition and inverse</h2>
+  <h2 id="def"><span class="sec">Section 13.1</span>Definition and inverse</h2>
   <p>For \(g\) in \(L^1(-\infty,\infty)\) (or \(L^2\)), the <b class="term">Fourier transform</b> and its inverse are</p>
   $$\hat G(\omega) = (\mathcal Fg)(\omega) = \int_{-\infty}^{\infty}e^{-i\omega t}g(t)\,dt,\qquad g(t) = \frac{1}{2\pi}\int_{-\infty}^{\infty}e^{i\omega t}\hat G(\omega)\,d\omega.$$
   <p>The inverse writes \(g\) as a continuous sum of sinusoids \(e^{i\omega t}\) with weights \(\hat G(\omega)\), so \(|\hat G(\omega)|\) is the <b>spectrum</b> of \(g\). For real \(g\), \(\hat G(-\omega) = \overline{\hat G(\omega)}\), so the magnitude is even and only \(\omega \ge 0\) needs plotting. Unlike the Laplace transform, \(g\) may be nonzero for \(t &lt; 0\), but it must decay: \(e^t1_+(t)\) has a Laplace transform \(1/(s-1)\) and no Fourier transform.</p>
 
-  <h2 id="pairs"><span class="sec">Section 11.2</span>Standard pairs</h2>
+  <h2 id="pairs"><span class="sec">Section 13.2</span>Standard pairs</h2>
   <table class="data text"><thead><tr><th>g(t)</th><th>Ĝ(ω)</th><th>Note</th></tr></thead><tbody>
     <tr><td>pulse: 1 on \([-\mu,\mu]\)</td><td>\(\dfrac{2\sin\omega\mu}{\omega} = 2\mu\,\mathrm{sinc}(\omega\mu)\)</td><td>\(\mathrm{sinc}(x) = \sin x/x\); \(\hat G(0) = 2\mu\), the area</td></tr>
     <tr><td>\(e^{at}1_+(t)\), \(\Re a &lt; 0\)</td><td>\(\dfrac{1}{i\omega - a}\)</td><td>the Laplace transform at \(s = i\omega\)</td></tr>
@@ -39,7 +40,7 @@
     <tr><td>\(\dfrac{\sin\omega_ct}{\pi t}\)</td><td>1 for \(|\omega| &lt; \omega_c\), else 0</td><td>the ideal low-pass filter</td></tr>
   </tbody></table>
 
-  <h2 id="props"><span class="sec">Section 11.3</span>Properties</h2>
+  <h2 id="props"><span class="sec">Section 13.3</span>Properties</h2>
   <div class="keyeq">
     <div><h4>Shifts and scaling</h4>
       $$g(t - t_0)\to e^{-i\omega t_0}\hat G(\omega),\qquad e^{i\omega_0t}g(t)\to\hat G(\omega - \omega_0)$$
@@ -50,15 +51,15 @@
   </div>
   <p>Parseval's identity, with the weight \(\frac1{2\pi}\), says the transform preserves energy; it is the continuous version of \(\|f\|^2 = \sum|a_k|^2\). It also evaluates integrals: \(e^{-at}1_+\) has energy \(\frac1{2a}\), so \(\int\frac{d\omega}{a^2 + \omega^2} = \frac{\pi}{a}\).</p>
 
-  <h2 id="laplace"><span class="sec">Section 11.4</span>Rational transforms and the Laplace transform</h2>
+  <h2 id="laplace"><span class="sec">Section 13.4</span>Rational transforms and the Laplace transform</h2>
   <p>If \(g = 0\) for \(t &lt; 0\) and its Laplace transform \(G\) is stable, then \(\hat G(\omega) = G(i\omega)\): the Fourier transform is the Laplace transform on the imaginary axis. To invert a rational \(\hat G(\omega)\), write it in terms of \(s = i\omega\) and expand in partial fractions. Poles in the left half-plane give terms \(e^{\lambda t}1_+(t)\) that live in \(t \ge 0\). Poles in the right half-plane give terms \(-e^{\lambda t}1_+(-t)\) that live in \(t \le 0\), since \(\mathcal F\{-e^{\lambda t}1_+(-t)\} = \frac{1}{i\omega - \lambda}\) when \(\Re\lambda &gt; 0\). For example \(\frac{2a}{a^2+\omega^2} = \frac{1}{a + i\omega} + \frac{1}{a - i\omega}\) gives \(e^{-at}\) for \(t&gt;0\) plus \(e^{at}\) for \(t&lt;0\), which is \(e^{-a|t|}\).</p>
 
-  <h2 id="filters"><span class="sec">Section 11.5</span>Transfer functions and ideal filters</h2>
-  <p>For a stable system \(y = g\ast u\), so \(\hat Y(\omega) = G(i\omega)\hat U(\omega)\). Each frequency component of the input is multiplied by the frequency response, which is the steady-state rule of Lesson 9 applied to every \(\omega\) at once. The ideal low-pass filter (\(\hat G = 1\) on \(|\omega| &lt; \omega_c\)) has impulse response</p>
+  <h2 id="filters"><span class="sec">Section 13.5</span>Transfer functions and ideal filters</h2>
+  <p>For a stable system \(y = g\ast u\), so \(\hat Y(\omega) = G(i\omega)\hat U(\omega)\). Each frequency component of the input is multiplied by the frequency response, which is the steady-state rule of Lesson 11 applied to every \(\omega\) at once. The ideal low-pass filter (\(\hat G = 1\) on \(|\omega| &lt; \omega_c\)) has impulse response</p>
   $$g(t) = \frac1{2\pi}\int_{-\omega_c}^{\omega_c}e^{i\omega t}d\omega = \frac{\sin\omega_ct}{\pi t},$$
-  <p>which is nonzero for \(t &lt; 0\). The filter would respond before it is excited, so it is not causal and cannot be built. Butterworth filters (Lesson 10) are the practical approximation.</p>
+  <p>which is nonzero for \(t &lt; 0\). The filter would respond before it is excited, so it is not causal and cannot be built. Butterworth filters (Lesson 12) are the practical approximation.</p>
 
-  <h2 id="nyquist"><span class="sec">Section 11.6</span>The Nyquist sampling rate</h2>
+  <h2 id="nyquist"><span class="sec">Section 13.6</span>The Nyquist sampling rate</h2>
   <p>A signal is <b>band-limited</b> if \(\hat G(\omega) = 0\) for \(|\omega| &gt; \omega_{\max}\). Sample it every \(T\) seconds. If</p>
   $$T &lt; \frac{\pi}{\omega_{\max}}\qquad\big(\text{equivalently } F_s = 1/T &gt; 2f_{\max}\big),$$
   <p>then the samples determine \(g\) exactly, through the <b>Shannon interpolation formula</b></p>
@@ -80,7 +81,7 @@
 </section>
 
 <div class="prose">
-  <h2 id="uncert"><span class="sec">Section 11.7</span>The uncertainty principle</h2>
+  <h2 id="uncert"><span class="sec">Section 13.7</span>The uncertainty principle</h2>
   <p>Normalize \(\|g\| = 1\). Then \(|g(t)|^2\) and \(|\hat G(\omega)|^2/2\pi\) are probability densities (by Parseval). Their means \(\mu_g, \mu_G\) and standard deviations \(\sigma_g, \sigma_G\) measure where the signal is, and how spread out it is, in time and in frequency:</p>
   $$\sigma_g^2 = \int(t - \mu_g)^2|g(t)|^2dt,\qquad \sigma_G^2 = \frac1{2\pi}\int(\omega - \mu_G)^2|\hat G(\omega)|^2d\omega.$$
   <p>The <b class="term">Fourier uncertainty principle</b> states</p>
@@ -102,10 +103,20 @@
   </div>
 </section>
 
-<div class="prose"><h2 id="examples"><span class="sec">Section 11.8</span>Worked examples</h2></div>
+<div class="prose">
+  <h2 id="rv"><span class="sec">Section 13.8</span>Review: random variables</h2>
+  <p>The uncertainty principle treats \(|g|^2/\|g\|^2\) as a probability density, so here is the minimum needed. A <b class="term">density</b> \(p(x) \ge 0\) has \(\int p = 1\) and \(P(a \le X \le b) = \int_a^bp\). Its <b>mean</b> is \(\mu = \int xp(x)dx\), its <b>variance</b> is \(\sigma^2 = \int(x - \mu)^2p(x)dx = \int x^2p - \mu^2\), and \(\sigma\) is the <b>standard deviation</b>, the spread.</p>
+  <div style="overflow-x:auto"><table class="data text"><thead><tr><th>Density</th><th>Mean</th><th>Variance</th></tr></thead><tbody>
+    <tr><td>uniform \(\frac{1}{b-a}\) on \([a,b]\)</td><td>\(\frac{a+b}{2}\)</td><td>\(\frac{(b-a)^2}{12}\)</td></tr>
+    <tr><td>exponential \(\lambda e^{-\lambda x}\), \(x \ge 0\)</td><td>\(1/\lambda\)</td><td>\(1/\lambda^2\)</td></tr>
+    <tr><td>Gaussian \(\frac{1}{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/2\sigma^2}\)</td><td>\(\mu\)</td><td>\(\sigma^2\)</td></tr>
+  </tbody></table></div>
+  <p>In Section 13.7, \(\sigma_g\) is the standard deviation of \(|g(t)|^2/\|g\|^2\) in time and \(\sigma_G\) that of \(|\hat G(\omega)|^2/(2\pi\|g\|^2)\) in frequency. A Gaussian pulse \(e^{-at^2}\) has \(|g|^2 \propto e^{-2at^2}\), a normal density with \(\sigma_g^2 = \frac{1}{4a}\).</p>
+</div>
+<div class="prose"><h2 id="examples"><span class="sec">Section 13.9</span>Worked examples</h2></div>
 <div class="tabs">
   <div class="tablist"><span class="tab-title">Worked examples</span>
-    <button>Ex 11.1 · Shifted pulse</button><button>Ex 11.2 · Inverse of a rational Ĝ</button><button>Ex 11.3 · Parseval</button><button>Ex 11.4 · Sampling</button><button>Ex 11.5 · Uncertainty</button></div>
+    <button>Ex 13.1 · Shifted pulse</button><button>Ex 13.2 · Inverse of a rational Ĝ</button><button>Ex 13.3 · Parseval</button><button>Ex 13.4 · Sampling</button><button>Ex 13.5 · Uncertainty</button></div>
   <div class="panel">
     <p>Find the Fourier transform of \(g = 1\) on \([0, 2]\), zero elsewhere.</p>
     <details><summary>Solution</summary>
@@ -133,7 +144,7 @@
   </div>
 </div>
 
-<div class="prose"><h2 id="practice"><span class="sec">Section 11.9</span>Practice problems</h2></div>
+<div class="prose"><h2 id="practice"><span class="sec">Section 13.10</span>Practice problems</h2></div>
 <div id="qz"></div>
 </main>
 <script src="../assets/js/cx.js"></script>
@@ -178,7 +189,7 @@
     UI.live("#lab1", isFinite(prod) ? `σ_g σ_G = ${num(prod, 3)}` : "σ_G = ∞");
   });
 
-  QZ.mount("#qz", { topics: ["ft-pairs", "ft-props", "ft-sampling", "ft-uncert"], title: "Fourier transform: problem generator" });
+  QZ.mount("#qz", { topics: ["ft-pairs", "ft-props", "ft-sampling", "ft-uncert", "ft-rv"], title: "Fourier transform: problem generator" });
 })();
 </script>
 </body>

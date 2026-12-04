@@ -613,4 +613,68 @@
     return mc("<p>Which function is <b>not</b> in \\(L^2\\) of the stated interval (finite \\(\\int|f|^2dt\\))?</p>", bad, R.shuffle(inL2).slice(0, 3),
       `<p>\\(f\\in L^2(a,b)\\) means \\(\\int_a^b|f|^2dt &lt; \\infty\\). For ${bad}, ${why}. A singularity \\(t^{-p}\\) at 0 is square integrable only for \\(p &lt; \\tfrac12\\); on an infinite interval \\(|f|^2\\) must decay faster than \\(1/t\\).</p>`);
   });
+  // ======================= Book sections 2.7, 3.4, 3.5, 3.8 =======================
+  // tiny dense solver for the normal equations
+  function solve(A, b) {
+    const n = b.length, M = A.map((r, i) => r.concat([b[i]]));
+    for (let k = 0; k < n; k++) {
+      let p = k; for (let i = k + 1; i < n; i++) if (Math.abs(M[i][k]) > Math.abs(M[p][k])) p = i;
+      [M[p], M[k]] = [M[k], M[p]];
+      for (let i = 0; i < n; i++) if (i !== k) { const f = M[i][k] / M[k][k]; for (let j = k; j <= n; j++) M[i][j] -= f * M[k][j]; }
+    }
+    return M.map((r, i) => r[n] / r[i]);
+  }
+  reg("fs-cesaro", "Cesàro means (Fejér sums)", "fourier-series", () => {
+    if (Math.random() < 0.35) { // Cesàro mean of a sequence of partial sums
+      const r = R.pick([-1, -1, 1]), N = R.pick([3, 4, 5, 7, 9]), c = R.nz(1, 3);
+      const s = Array.from({ length: N + 1 }, (_, n) => (r === -1 ? (n % 2 === 0 ? c : 0) : c * (n + 1)));
+      const sig = s.reduce((a, b) => a + b, 0) / (N + 1);
+      if (r === 1) return null;
+      return { q: `<p>The series \\(${c} - ${c} + ${c} - ${c} + \\cdots\\) has partial sums \\(s_n = ${c}, 0, ${c}, 0, \\dots\\), which never converge. Compute the Cesàro mean \\(\\sigma_{${N}} = \\frac{1}{${N + 1}}(s_0 + s_1 + \\cdots + s_{${N}})\\) and \\(\\lim_{N\\to\\infty}\\sigma_N\\).</p>`,
+        fields: [fld(`σ${N}`, sig), fld("lim σN", c / 2)],
+        sol: `<p>\\(s_0 + \\cdots + s_{${N}} = ${s.reduce((a, b) => a + b, 0)}\\), so \\(\\sigma_{${N}} = ${tex(sig)}\\). Averaging smooths the oscillation, and \\(\\sigma_N \\to ${tex(c / 2)}\\). The same averaging applied to Fourier partial sums gives Fejér's theorem: the Cesàro means of the Fourier series of a continuous periodic \\(f\\) converge to \\(f\\) uniformly, with no Gibbs overshoot.</p>`,
+        verify: () => { let t = 0; for (let n = 0; n <= 4001; n++) t += (n % 2 === 0 ? c : 0); return nearR(t / 4002, c / 2, 1e-3); } };
+    }
+    const N = R.int(2, 4), cs = Array.from({ length: 4 }, (_, k) => (k === 0 ? R.int(-3, 3) : R.nz(-4, 4)));
+    const k0 = R.int(1, Math.min(3, N)), w = 1 - k0 / (N + 1);
+    const sig0 = cs.reduce((s, c, k) => s + (k <= N ? c * (1 - k / (N + 1)) : 0), 0);
+    const f = lin(cs.map((c, k) => [c, k === 0 ? "" : k === 1 ? "\\cos t" : `\\cos ${k}t`]));
+    return { q: `<p>\\(f(t) = ${f}\\). The Cesàro mean is \\(\\sigma_N = \\frac{1}{N+1}\\sum_{n=0}^{N}p_n\\), where \\(p_n\\) is the \\(n\\)-th Fourier partial sum. Find the factor multiplying the \\(\\cos ${k0 === 1 ? "" : k0}t\\) term in \\(\\sigma_{${N}}\\), and \\(\\sigma_{${N}}(0)\\).</p>`,
+      fields: [fld(`weight on harmonic ${k0}`, w), fld(`σ${N}(0)`, sig0)],
+      sol: `<p>Harmonic \\(k\\) appears in \\(p_k, p_{k+1}, \\dots, p_N\\), i.e. in \\(N + 1 - k\\) of the \\(N + 1\\) partial sums, so</p>$$\\sigma_N(t) = \\sum_{|k|\\le N}\\Big(1 - \\frac{|k|}{N+1}\\Big)a_ke^{-ik\\omega_0t}.$$<p>For \\(k = ${k0}\\), \\(N = ${N}\\): \\(1 - \\frac{${k0}}{${N + 1}} = ${tex(w)}\\). At \\(t = 0\\): \\(\\sigma_{${N}}(0) = ${cs.map((c, k) => (k <= N ? `${tex(c)}\\cdot${tex(1 - k / (N + 1))}` : "")).filter(Boolean).join(" + ")} = ${tex(sig0)}\\)${N < 3 ? ` (harmonic 3 is beyond \\(N\\) and drops out)` : ""}. The triangular weights are the Fejér kernel, which is positive, which is why \\(\\sigma_N\\) never overshoots.</p>`,
+      verify: () => { let s = 0; for (let n = 0; n <= N; n++) s += cs.reduce((a, c, k) => a + (k <= n ? c : 0), 0); return nearR(s / (N + 1), sig0, 1e-9); } };
+  });
+
+  reg("dft-circ", "Circular convolution", "dft", () => {
+    const n = 4, x = Array.from({ length: n }, () => R.int(-3, 3)), h = Array.from({ length: n }, () => R.int(-2, 3));
+    const y = x.map((_, m) => x.reduce((s, xk, k) => s + xk * h[(m - k + n) % n], 0));
+    const [m1, m2] = R.distinct(2, 0, 3).sort();
+    return { q: `<p>Compute the circular convolution \\(y = x \\circledast h\\), \\(y[m] = \\sum_{k=0}^{3}x[k]\\,h[(m - k) \\bmod 4]\\), for \\(x = (${x.join(", ")})\\) and \\(h = (${h.join(", ")})\\). Enter \\(y[${m1}]\\), \\(y[${m2}]\\) and \\(\\sum_m y[m]\\).</p>`,
+      fields: [fld(`y[${m1}]`, y[m1]), fld(`y[${m2}]`, y[m2]), fld("Σ y", y.reduce((a, b) => a + b, 0))],
+      sol: `<p>Wrap the indices: \\(y[${m1}] = ${x.map((xk, k) => `(${xk})(${h[(m1 - k + n) % n]})`).join(" + ")} = ${y[m1]}\\) and \\(y[${m2}] = ${x.map((xk, k) => `(${xk})(${h[(m2 - k + n) % n]})`).join(" + ")} = ${y[m2]}\\). In full \\(y = (${y.join(", ")})\\). The DFT turns circular convolution into multiplication, \\(\\mathrm{fft}(x \\circledast h) = \\mathrm{fft}(x)\\,.\\!*\\,\\mathrm{fft}(h)\\); at frequency 0 this says \\(\\sum y = (\\sum x)(\\sum h) = ${x.reduce((a, b) => a + b, 0)}\\cdot${h.reduce((a, b) => a + b, 0)}\\). (Ordinary convolution of the zero-padded sequences avoids the wrap-around.)</p>`,
+      verify: () => { const X = CX.fft(x), H2 = CX.fft(h), Y = CX.ifft(X.map((z, i) => mul(z, H2[i]))); return Y.every((z, i) => Math.abs(z.re - y[i]) < 1e-9 && Math.abs(z.im) < 1e-9); } };
+  });
+
+  reg("dft-lsq", "Estimating a sinusoid by least squares", "dft", () => {
+    const nu = R.pick([4, 8]), t = Array.from({ length: nu }, (_, j) => 2 * PI * j / nu);
+    const a0 = R.int(-2, 2), al = R.nz(-3, 3), be = R.int(-3, 3);
+    const yv = t.map(tj => Math.round(a0 + al * Math.cos(tj) + be * Math.sin(tj) + (Math.random() - 0.5) * 2));
+    const A = t.map(tj => [1, Math.cos(tj), Math.sin(tj)]);
+    const AtA = [0, 1, 2].map(i => [0, 1, 2].map(j => A.reduce((s, r) => s + r[i] * r[j], 0))), Aty = [0, 1, 2].map(i => A.reduce((s, r, k) => s + r[i] * yv[k], 0));
+    const [c0, c1, c2] = solve(AtA, Aty), g = Math.hypot(c1, c2);
+    const tl = nu === 4 ? "0, \\tfrac{\\pi}{2}, \\pi, \\tfrac{3\\pi}{2}" : "0, \\tfrac{\\pi}{4}, \\dots, \\tfrac{7\\pi}{4}";
+    return { q: `<p>Noisy samples of \\(y(t) \\approx a_0 + \\alpha\\cos t + \\beta\\sin t\\) at \\(t_j = ${tl}\\) are \\(y = (${yv.join(", ")})\\). Find the least-squares estimates \\(a_0\\), \\(\\alpha\\), \\(\\beta\\) and the amplitude \\(\\gamma = \\sqrt{\\alpha^2 + \\beta^2}\\).</p>`,
+      fields: [fld("a₀", c0), fld("α", c1), fld("β", c2), fld("γ", g)],
+      sol: `<p>Least squares minimizes \\(\\sum_j|y_j - a_0 - \\alpha\\cos t_j - \\beta\\sin t_j|^2\\), solved by the normal equations \\(\\Gamma^*\\Gamma c = \\Gamma^*y\\), \\(c = (\\Gamma^*\\Gamma)^{-1}\\Gamma^*y\\) (the Moore–Penrose solution). For equally spaced samples over a full period the columns \\(1, \\cos t_j, \\sin t_j\\) are orthogonal, so \\(\\Gamma^*\\Gamma = \\operatorname{diag}(${nu}, ${nu / 2}, ${nu / 2})\\) and the estimates are DFT sums:</p>$$a_0 = \\tfrac{1}{${nu}}\\textstyle\\sum y_j = ${tex(c0)},\\quad \\alpha = \\tfrac{2}{${nu}}\\sum y_j\\cos t_j = ${tex(c1)},\\quad \\beta = \\tfrac{2}{${nu}}\\sum y_j\\sin t_j = ${tex(c2)},$$<p>and \\(\\gamma = ${num(g)}\\). The averaging over samples is what rejects the noise.</p>`,
+      verify: () => nearR(c0, yv.reduce((a, b) => a + b, 0) / nu, 1e-9) && nearR(c1, 2 / nu * yv.reduce((s, y, j) => s + y * Math.cos(t[j]), 0), 1e-9) };
+  });
+
+  reg("dft-interp", "Polynomial interpolation (Vandermonde)", "dft", () => {
+    const xs = R.pick([[0, 1, 2], [-1, 0, 1], [1, 2, 3], [0, 1, 3]]), c = [R.int(-3, 3), R.int(-3, 3), R.nz(-2, 2)];
+    const p = x => c[0] + c[1] * x + c[2] * x * x, ys = xs.map(p), x3 = R.pick([4, -2, 5]);
+    return { q: `<p>Find the polynomial \\(p(x) = c_0 + c_1x + c_2x^2\\) that passes through \\(${xs.map((x, i) => `(${x}, ${ys[i]})`).join(", ")}\\), and evaluate \\(p(${x3})\\).</p>`,
+      fields: [fld("c₀", c[0]), fld("c₁", c[1]), fld("c₂", c[2]), fld(`p(${x3})`, p(x3))],
+      sol: `<p>Interpolation means solving \\(Vc = y\\) with the Vandermonde matrix \\(V = ${"\\begin{bmatrix}" + xs.map(x => `1 & ${x} & ${x * x}`).join("\\\\") + "\\end{bmatrix}"}\\), which is invertible because the nodes are distinct: there is exactly one polynomial of degree \\(\\le 2\\) through 3 points. Solving gives \\(p(x) = ${ptex([c[2], c[1], c[0]], "x")}\\), and \\(p(${x3}) = ${p(x3)}\\). The DFT matrix is the Vandermonde matrix on the roots of unity, so the inverse DFT is trigonometric interpolation.</p>`,
+      verify: () => { const V = xs.map(x => [1, x, x * x]); const s = solve(V, ys); return s.every((v, i) => nearR(v, c[i], 1e-9)); } };
+  });
 })(typeof window !== "undefined" ? window : globalThis);

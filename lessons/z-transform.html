@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discrete-Time Systems &amp; the Z Transform · Learn Signals</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-root="../" data-section="lessons" data-lesson="z-transform">
+<main>
+<div class="prose">
+  <div class="eyebrow">Lesson 10 · Final (Chapter 7)</div>
+  <h1>Discrete-Time Systems &amp; the Z Transform</h1>
+  <p class="lead">Computers process samples \(x[0], x[1], x[2], \dots\), not continuous signals. A discrete-time system is a difference equation, and the Z transform does for it what the Laplace transform does for an ODE: it turns delays into multiplication, gives a transfer function \(G(z)\), and moves stability to the poles, which must now lie inside the unit circle. Every result from Lessons 5–7 and 11 has a discrete twin, and this lesson lists them side by side.</p>
+  <div class="note"><b>Convention</b>This page uses \(X(z) = \sum_{n\ge0}x[n]z^{-n}\), the convention MATLAB uses (<code>filter</code>, <code>tf(num,den,T)</code>). Some texts write \(\sum x[n]z^n\) instead. To convert, replace \(z\) by \(1/z\): the condition "poles inside the unit circle" then becomes "poles outside". Check which one your notes use before the Final.</div>
+  <nav class="toc"><b>Contents</b><ol>
+    <li><a href="#sys">Discrete-time signals and difference equations</a></li>
+    <li><a href="#def">The Z transform and its pairs</a></li>
+    <li><a href="#inv">Inverting by partial fractions</a></li>
+    <li><a href="#tf">Transfer functions and stability</a></li>
+    <li><a href="#freq">Frequency response and sampling</a></li>
+    <li><a href="#examples">Worked examples</a></li>
+    <li><a href="#practice">Practice problems</a></li>
+  </ol></nav>
+
+  <h2 id="sys"><span class="sec">Section 10.1</span>Discrete-time signals and difference equations</h2>
+  <p>A discrete-time signal is a sequence \(x[n]\), \(n = 0, 1, 2, \dots\). Often it is a sampled continuous signal, \(x[n] = g(nT)\). A linear time-invariant discrete system is described by a <b class="term">difference equation</b>, for example</p>
+  $$y[n] - a_1y[n-1] - a_2y[n-2] = b_0u[n] + b_1u[n-1].$$
+  <p>It can be solved by simply running it forward: \(y[n] = a_1y[n-1] + a_2y[n-2] + b_0u[n] + b_1u[n-1]\). That is how a computer implements a digital filter. The response to the unit impulse \(\delta[n]\) (1 at \(n = 0\), 0 elsewhere) is the <b>impulse response</b> \(h[n]\). The output for any input is the discrete convolution \(y[n] = \sum_{k=0}^{n}h[k]u[n-k]\).</p>
+
+  <h2 id="def"><span class="sec">Section 10.2</span>The Z transform and its pairs</h2>
+  $$X(z) = \mathcal Z\{x\}(z) = \sum_{n=0}^{\infty}x[n]z^{-n},$$
+  <p>converging for \(|z| &gt; \rho\) (outside a circle) when \(|x[n]| \le M\rho^n\). The basic pair is a geometric series:</p>
+  $$a^n \;\longleftrightarrow\; \sum_n (a/z)^n = \frac{1}{1 - az^{-1}} = \frac{z}{z - a},\qquad |z| &gt; |a|.$$
+  <div style="overflow-x:auto"><table class="data text"><thead><tr><th>\(x[n]\), \(n \ge 0\)</th><th>\(X(z)\)</th><th>Continuous twin</th></tr></thead><tbody>
+    <tr><td>\(\delta[n]\)</td><td>\(1\)</td><td>\(\delta(t) \leftrightarrow 1\)</td></tr>
+    <tr><td>\(1\) (unit step)</td><td>\(\dfrac{z}{z-1}\)</td><td>\(1 \leftrightarrow \frac1s\)</td></tr>
+    <tr><td>\(a^n\)</td><td>\(\dfrac{z}{z-a}\)</td><td>\(e^{pt} \leftrightarrow \frac{1}{s-p}\)</td></tr>
+    <tr><td>\(na^n\)</td><td>\(\dfrac{az}{(z-a)^2}\)</td><td>\(te^{pt} \leftrightarrow \frac{1}{(s-p)^2}\)</td></tr>
+    <tr><td>\(r^n\cos\theta n\)</td><td>\(\dfrac{z(z - r\cos\theta)}{z^2 - 2r\cos\theta\,z + r^2}\)</td><td>\(e^{at}\cos\omega t\)</td></tr>
+    <tr><td>\(r^n\sin\theta n\)</td><td>\(\dfrac{zr\sin\theta}{z^2 - 2r\cos\theta\,z + r^2}\)</td><td>\(e^{at}\sin\omega t\)</td></tr>
+  </tbody></table></div>
+  <p><b>Properties.</b> The transform is linear. A delay gives \(x[n-k] \leftrightarrow z^{-k}X(z)\) (for \(x = 0\) before 0), the twin of \(e^{-sT}\). An advance gives \(x[n+1] \leftrightarrow zX(z) - zx[0]\), the twin of \(sX - x(0)\). Also \(a^nx[n] \leftrightarrow X(z/a)\), \(nx[n] \leftrightarrow -zX'(z)\), and convolution \(\sum_k h[k]u[n-k] \leftrightarrow H(z)U(z)\). The initial value is \(x[0] = \lim_{z\to\infty}X(z)\), and the final value is \(\lim_n x[n] = \lim_{z\to1}(z-1)X(z)\) when the limit exists.</p>
+
+  <h2 id="inv"><span class="sec">Section 10.3</span>Inverting by partial fractions</h2>
+  <p>Because the basic pair is \(\frac{z}{z-a}\) (with a factor \(z\) on top), expand \(\dfrac{X(z)}{z}\), not \(X(z)\):</p>
+  $$X(z) = \frac{z}{(z - \tfrac12)(z + \tfrac14)} \;\Rightarrow\; \frac{X}{z} = \frac{4/3}{z - \tfrac12} - \frac{4/3}{z + \tfrac14} \;\Rightarrow\; x[n] = \tfrac43\Big(\tfrac12\Big)^n - \tfrac43\Big(-\tfrac14\Big)^n.$$
+  <p>Cover-up, complex pairs and repeated poles work exactly as in Lesson 6. A quick check is long division in powers of \(z^{-1}\), which gives \(x[0], x[1], \dots\) directly: here \(x[0] = 0\), \(x[1] = 1\), \(x[2] = \tfrac14\). (MATLAB: <code>residuez</code>, or <code>filter(num,den,[1 zeros(1,N)])</code>.)</p>
+
+  <h2 id="tf"><span class="sec">Section 10.4</span>Transfer functions and stability</h2>
+  <p>Transform the difference equation with zero initial conditions, using \(y[n-k] \leftrightarrow z^{-k}Y\):</p>
+  $$G(z) = \frac{Y(z)}{U(z)} = \frac{b_0 + b_1z^{-1}}{1 - a_1z^{-1} - a_2z^{-2}} = \frac{b_0z^2 + b_1z}{z^2 - a_1z - a_2},\qquad G = \mathcal Z\{h\}.$$
+  <p>A pole \(a\) contributes \(a^n\) to \(h[n]\). It decays iff \(|a| &lt; 1\), oscillates in sign if \(a &lt; 0\), and a complex pair \(re^{\pm i\theta}\) gives \(r^n\cos(\theta n + \varphi)\).</p>
+  <div class="note"><b>Stability</b>A discrete system is BIBO stable iff \(\sum_n|h[n]| &lt; \infty\), iff every pole of \(G(z)\) lies strictly <b>inside the unit circle</b> \(|z| &lt; 1\). The unit circle plays the role of the imaginary axis.</div>
+  <p>For a stable \(G\) and the step \(u = 1\), the output settles at the <b>DC gain</b> \(G(1)\), the twin of \(G(0)\).</p>
+</div>
+
+<section class="lab" id="lab1">
+  <div class="lab-head"><span class="num">Interactive 1</span><span class="title">Pole location and impulse response</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="zr">pole radius r <output for="zr"></output></label><input type="range" id="zr" min="0" max="1.2" step="0.02" value="0.86" data-dec="2"></div>
+    <div class="ctl"><label for="zt">pole angle θ (× π) <output for="zt"></output></label><input type="range" id="zt" min="0" max="1" step="0.02" value="0.2" data-dec="2"></div>
+    <div class="presets"><span>Try</span>
+      <button data-preset='{"zr":0.5,"zt":0}'>real 0.5: decay</button>
+      <button data-preset='{"zr":0.8,"zt":1}'>real −0.8: alternating</button>
+      <button data-preset='{"zr":0.9,"zt":0.2}'>complex: ringing</button>
+      <button data-preset='{"zr":1,"zt":0.25}'>on the circle</button>
+      <button data-preset='{"zr":1.1,"zt":0.1}'>outside: unstable</button>
+    </div>
+    <div id="ro1" class="readout"></div>
+  </div>
+  <div class="views">
+    <figure><div id="pz1"></div><figcaption>Poles re<sup>±iθ</sup> of G(z) = z²/(z² − 2r cos θ z + r²) and the unit circle.</figcaption></figure>
+    <figure><div id="h1"></div><figcaption>Impulse response h[n] = rⁿ sin((n+1)θ)/sin θ, from running the difference equation.</figcaption></figure>
+    <figure><div id="m1"></div><figcaption>|G(e<sup>iθ</sup>)| for 0 ≤ θ ≤ π: a peak appears near the pole angle when r is close to 1.</figcaption></figure>
+  </div>
+</section>
+
+<div class="prose">
+  <h2 id="freq"><span class="sec">Section 10.5</span>Frequency response and sampling</h2>
+  <p>If \(G\) is stable and \(u[n] = e^{i\theta n}\), then \(y[n] \to G(e^{i\theta})e^{i\theta n}\). So \(u[n] = \gamma\cos(\theta n + \varphi)\) gives</p>
+  $$y_{ss}[n] = \gamma|G(e^{i\theta})|\cos\big(\theta n + \varphi + \angle G(e^{i\theta})\big),$$
+  <p>which is Lesson 11's rule with \(G(i\omega)\) replaced by \(G\) on the unit circle. Discrete frequencies \(\theta\) (radians per sample) repeat every \(2\pi\), and \(\theta = \pi\), the alternating sequence \((-1)^n\), is the highest. Evaluating \(X(e^{i\theta})\) at \(\theta = 2\pi k/N\) for a length-\(N\) sequence gives the DFT of Lesson 4.</p>
+  <p><b>Sampling.</b> With \(x[n] = g(nT)\), a continuous pole \(p\) becomes the discrete pole \(e^{pT}\), because \(e^{pnT} = (e^{pT})^n\). The map \(z = e^{sT}\) sends the left half-plane into the unit disk, the imaginary axis onto the unit circle, and \(\omega\) to \(\theta = \omega T\). Frequencies above the Nyquist rate \(\pi/T\) fold back (aliasing, Lesson 13).</p>
+</div>
+
+<div class="prose"><h2 id="examples"><span class="sec">Section 10.6</span>Worked examples</h2></div>
+<div class="tabs">
+  <div class="tablist"><span class="tab-title">Worked examples</span>
+    <button>Ex 10.1 · Run the recursion</button><button>Ex 10.2 · G(z) and stability</button><button>Ex 10.3 · Step response</button><button>Ex 10.4 · Sinusoid</button></div>
+  <div class="panel">
+    <p>\(y[n] = 0.5y[n-1] + u[n]\), \(y[-1] = 0\), \(u = 1\) for \(n \ge 0\). Find \(y[0], y[1], y[2]\) and \(y[n]\).</p>
+    <details><summary>Solution</summary>
+    <p>Running it: \(y[0] = 1\), \(y[1] = 1.5\), \(y[2] = 1.75\). Transform: \(Y = \frac{1}{1 - 0.5z^{-1}}\cdot\frac{z}{z-1} = \frac{z^2}{(z - 0.5)(z - 1)}\). Then \(\frac{Y}{z} = \frac{2}{z-1} - \frac{1}{z - 0.5}\), so \(y[n] = 2 - 0.5^n\) ✓, approaching \(G(1) = 2\).</p></details>
+  </div>
+  <div class="panel">
+    <p>Find \(G(z)\) for \(y[n] - y[n-1] + 0.21y[n-2] = u[n-1]\). Is it stable?</p>
+    <details><summary>Solution</summary>
+    <p>\(G = \frac{z^{-1}}{1 - z^{-1} + 0.21z^{-2}} = \frac{z}{z^2 - z + 0.21} = \frac{z}{(z - 0.3)(z - 0.7)}\). Both poles are inside the unit circle, so it is stable. \(h[n] = 2.5(0.7^n - 0.3^n)\), and the DC gain is \(G(1) = \frac{1}{0.21} \approx 4.76\).</p></details>
+  </div>
+  <div class="panel">
+    <p>Is \(y[n] = 1.5y[n-1] - 0.5y[n-2] + u[n]\) stable?</p>
+    <details><summary>Solution</summary>
+    <p>\(z^2 - 1.5z + 0.5 = (z - 1)(z - 0.5)\). The pole at \(z = 1\) is on the unit circle, the discrete integrator (twin of \(1/s\)): a step input makes \(y\) grow linearly. Not stable.</p></details>
+  </div>
+  <div class="panel">
+    <p>\(G(z) = \frac{z}{z - 0.5}\) is driven by \(u[n] = \cos(\pi n/2)\). Find \(y_{ss}\).</p>
+    <details><summary>Solution</summary>
+    <p>\(G(e^{i\pi/2}) = \frac{i}{i - 0.5} = \frac{i(-0.5 - i)}{1.25} = 0.8 - 0.4i\), so \(|G| = 0.894\) and \(\angle G = -0.4636\). Then \(y_{ss} = 0.894\cos(\pi n/2 - 0.4636)\).</p></details>
+  </div>
+</div>
+<div class="prose"><h2 id="practice"><span class="sec">Section 10.7</span>Practice problems</h2></div>
+<div id="qz"></div>
+</main>
+<script src="../assets/js/cx.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/quiz.js"></script>
+<script src="../assets/js/gen-exam1.js"></script>
+<script src="../assets/js/gen-exam2.js"></script>
+<script src="../assets/js/gen-final2.js"></script>
+<script>
+(function () {
+  const { C, num, str, abs } = CX;
+  let pz = null;
+  UI.wire("#lab1", () => {
+    const r = UI.val("zr"), th = UI.val("zt") * Math.PI;
+    const a1 = 2 * r * Math.cos(th), a2 = -r * r; // y[n] = a1 y[n-1] + a2 y[n-2] + u[n]
+    if (!pz) pz = UI.cplane("#pz1", { R: 1.5, w: 320, h: 320 });
+    pz.redraw({ points: [CX.polar(r, th), CX.polar(r, -th)].map(z => ({ z, c: 4, r: 5 })), circles: [{ r: 1, c: 6, dash: true }] });
+    const N = 40, n = [], h = []; let y1 = 0, y2 = 0;
+    for (let k = 0; k < N; k++) { const y = a1 * y1 + a2 * y2 + (k === 0 ? 1 : 0); n.push(k); h.push(y); y2 = y1; y1 = y; }
+    const lim = Math.min(30, Math.max(1.2, ...h.map(Math.abs))) * 1.1;
+    UI.plot("#h1", { xlabel: "n", ylabel: "h[n]", xlim: [-1, N], ylim: [-lim, lim], h: 280, stems: [{ x: n, y: h.map(v => Math.max(-lim, Math.min(lim, v))), c: 4 }] });
+    const ths = UI.linspace(0, Math.PI, 400), G = t => { const z = CX.polar(1, t); return abs(CX.div(CX.mul(z, z), CX.add(CX.sub(CX.mul(z, z), CX.scale(z, a1)), C(-a2)))); };
+    const mags = ths.map(G).map(v => Math.min(v, 60));
+    UI.plot("#m1", { xlabel: "θ (rad/sample)", ylabel: "|G(e^iθ)|", xlim: [0, Math.PI], ylim: [0, Math.max(1.5, ...mags) * 1.1], h: 280, series: [{ x: ths, y: mags, c: 1, width: 2.4 }] });
+    const st = r < 1 - 1e-9 ? "stable" : r <= 1 + 1e-9 ? "marginal (on the circle)" : "unstable";
+    UI.readout("#ro1", [["poles", `${str(CX.polar(r, th), 3)},  ${str(CX.polar(r, -th), 3)}`], ["|pole|", r], ["difference eq.", `y[n] = ${num(a1, 3)} y[n−1] ${a2 < 0 ? "−" : "+"} ${num(Math.abs(a2), 3)} y[n−2] + u[n]`], ["stability", st]]);
+    UI.live("#lab1", st);
+  });
+  QZ.mount("#qz", { topics: ["z-pairs", "z-inverse", "z-diff", "z-freq"], title: "Z transform: problem generator" });
+})();
+</script>
+</body>
+</html>

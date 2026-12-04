@@ -9,7 +9,7 @@
   const CX = root.CX || require("./cx.js");
   const QZ = root.QZ || require("./quiz.js");
   if (!root.GH || !root.GH.sp) { require("./gen-exam1.js"); require("./gen-exam2.js"); }
-  const { C, abs, arg, tex, num } = CX;
+  const { C, abs, arg, tex, num, mul } = CX;
   const { lin, ptex, fld, mc, sp, fr } = root.GH;
   const R = QZ.R, PI = Math.PI;
   const GROUP = { bode: "Sinusoid response & Bode", filters: "Filters", "fourier-transform": "Fourier transform" };
@@ -204,5 +204,116 @@
     const s = R.pick([0.1, 0.25, 0.5, 2]);
     return { q: `<p>A pulse has time spread \\(\\sigma_g = ${s}\\) s. What is the smallest possible frequency spread \\(\\sigma_G\\) (rad/s)?</p>`, fields: [fld("σG min", 1 / (2 * s))],
       sol: `<p>The uncertainty principle \\(\\sigma_g\\sigma_G \\ge \\tfrac12\\) gives \\(\\sigma_G \\ge \\frac{1}{2\\cdot${s}} = ${num(1 / (2 * s))}\\) rad/s, with equality only for a Gaussian. A signal cannot be both short in time and narrow in frequency.</p>` };
+  });
+  // ======================= Filtering-slide topics =======================
+  reg("fr-bibo", "BIBO stability and the steady state", "bode", () => {
+    if (Math.random() < 0.5) {
+      const a = R.int(1, 5), b = R.int(1, 5), w = R.int(1, 4), K = R.nz(1, 9);
+      const good = `\\(${fr(K, `(s + ${a})(s^2 + ${2 * b}s + ${b * b + w * w})`)}\\)`;
+      const bad = [[`\\(${fr(K, `s(s + ${a})`)}\\)`, "the pole at 0: the bounded input \\(u = 1\\) gives a ramp"],
+        [`\\(${fr(K, `s^2 + ${w * w}`)}\\)`, `the poles \\(\\pm${w}i\\): the bounded input \\(\\cos ${w}t\\) resonates and grows like \\(t\\sin ${w}t\\)`],
+        [`\\(${fr(K, `(s - ${a})(s + ${b})`)}\\)`, `the pole \\(+${a}\\): \\(g(t)\\) grows like \\(e^{${a}t}\\)`],
+        [`\\(${fr(`s^2 + 1`, `s^2 + ${2 * b}s - ${a}`)}\\)`, "a root of \\(s^2 + \\dots - " + a + "\\) is positive"]];
+      return mc("<p>Which transfer function is bounded-input bounded-output (BIBO) stable?</p>", good, bad.map(b => b[0]).slice(0, 3),
+        `<p>\\(G\\) is BIBO stable iff \\(\\int_0^\\infty|g(t)|dt &lt; \\infty\\); for a proper rational \\(G\\) this means every pole lies in the open left half-plane. Then \\(|u| \\le \\gamma\\) gives \\(|y| = |\\int_0^t g(\\sigma)u(t - \\sigma)d\\sigma| \\le \\gamma\\int_0^\\infty|g|\\). Only ${good} qualifies (poles \\(-${a}\\), \\(-${b} \\pm ${w}i\\)). The others fail: ${bad.slice(0, 3).map(b => b[1]).join("; ")}.</p>`);
+    }
+    const a = R.int(1, 5), K = R.nz(-6, 6), gam = R.int(1, 5);
+    return { q: `<p>\\(g(t) = ${K}e^{-${a}t}\\) for \\(t \\ge 0\\). Compute \\(\\int_0^\\infty|g(t)|dt\\), and the bound \\(\\gamma_1\\) on \\(|y(t)|\\) guaranteed for every input with \\(|u(t)| \\le ${gam}\\). Also give the steady-state output for \\(u(t) = ${gam}\\).</p>`,
+      fields: [fld("∫|g| dt", Math.abs(K) / a), fld("γ₁", gam * Math.abs(K) / a), fld("y_ss for u = " + gam, gam * K / a)],
+      sol: `<p>\\(\\int_0^\\infty${Math.abs(K)}e^{-${a}t}dt = ${tex(Math.abs(K) / a)}\\), finite, so \\(G = \\frac{${K}}{s + ${a}}\\) is BIBO stable and \\(|y| \\le \\gamma\\int|g| = ${gam}\\cdot${tex(Math.abs(K) / a)} = ${tex(gam * Math.abs(K) / a)}\\). For a constant input the steady state is \\(y_{ss} = \\gamma G(0) = ${gam}\\cdot${tex(K / a)} = ${tex(gam * K / a)}\\) (a constant is \\(e^{i0t}\\)), which meets the bound.</p>` };
+  });
+
+  reg("fr-asym", "Bode asymptotes in time-constant form", "bode", () => {
+    const cs = R.shuffle([1, 10, 100, 1000]);
+    const nz = R.int(0, 1), np = R.int(1, 2), m = R.int(0, 1), dbl = Math.random() < 0.35;
+    const zs = cs.slice(0, nz), ps = cs.slice(nz, nz + np), mult = ps.map((_, i) => (dbl && i === 0 ? 2 : 1)), K = R.pick([1, 2, 5, 10, 0.1]);
+    if (np + nz < 2) return null;
+    const corners = zs.concat(ps).sort((x, y) => x - y);
+    const slopeAt = w => 20 * m + 20 * zs.filter(z => z < w).length - 20 * ps.reduce((s, p, i) => s + (p < w ? mult[i] : 0), 0);
+    const ri = R.int(0, corners.length - 1), lo = corners[ri], hi = corners[ri + 1];
+    const wmid = hi ? Math.sqrt(lo * hi) : lo * 100, sl = slopeAt(wmid), shi = slopeAt(1e9);
+    const fac = (c, k) => `(1 + s/${c})${k === 2 ? "^2" : ""}`;
+    const numT = `${K === 1 ? "" : tex(K)}${m ? "s" : ""}${zs.map(z => fac(z, 1)).join("")}` || "1";
+    const denT = ps.map((p, i) => fac(p, mult[i])).join("");
+    const G = w => { let g = C(K); if (m) g = mul(g, C(0, w)); zs.forEach(z => { g = mul(g, C(1, w / z)); }); ps.forEach((p, i) => { for (let k = 0; k < mult[i]; k++) g = CX.div(g, C(1, w / p)); }); return g; };
+    const region = hi ? `${lo} \\ll \\omega \\ll ${hi}` : `\\omega \\gg ${lo}`;
+    return { q: `<p>\\(G(s) = ${fr(numT, denT)}\\). What is the slope (dB/decade) of the magnitude Bode plot for \\(${region}\\), and for \\(\\omega \\to \\infty\\)? Also give \\(20\\log_{10}|G(i\\omega)|\\) at \\(\\omega = ${corners[0] / 10}\\) from the low-frequency asymptote${m ? " \\(20\\log_{10}" + tex(K) + "\\omega\\)" : ""}.</p>`,
+      fields: [fld("slope in region", sl), fld("slope as ω → ∞", shi), fld("dB at ω = " + corners[0] / 10, dB(K * (m ? corners[0] / 10 : 1)), "num", 2e-2)],
+      sol: `<p>In time-constant form each factor is 1 at low frequency. Start with slope \\(${20 * m}\\)${m ? " (the factor \\(s\\) is a line of slope 20 through 0 dB at \\(\\omega = 1\\))" : ""}. At each corner a numerator factor \\(1 + s/z\\) adds \\(+20\\), a denominator factor \\(1 + s/p\\) adds \\(-20\\) (a squared one \\(-40\\)). Corners: ${corners.map(c => `${c} (${zs.includes(c) ? "zero, +20" : mult[ps.indexOf(c)] === 2 ? "double pole, −40" : "pole, −20"})`).join(", ")}. So the slope for \\(${region}\\) is \\(${sl}\\), and at high frequency \\(${shi}\\) dB/decade \\(= 20(\\#\\text{zeros} - \\#\\text{poles})\\). Below the first corner \\(|G| \\approx ${tex(K)}${m ? "\\omega" : ""}\\), giving \\(${num(dB(K * (m ? corners[0] / 10 : 1)))}\\) dB at \\(\\omega = ${corners[0] / 10}\\). At a real corner the true curve is off the asymptotes by \\(\\pm3\\) dB (\\(10\\log_{10}2\\)).</p>`,
+      verify: () => { const d = w => dB(abs(G(w))); const est = (d(wmid * 1.01) - d(wmid / 1.01)) / (2 * Math.log10(1.01)); return Math.abs(est - sl) < 9 && Math.abs(d(corners[0] / 10) - dB(K * (m ? corners[0] / 10 : 1))) < 0.5; } };
+  });
+
+  reg("fr-ssg", "G(0) and G(iω) from a state-space model", "bode", () => {
+    let A, n = 0;
+    do { A = [[R.int(-4, 1), R.int(-3, 3)], [R.int(-3, 3), R.int(-4, 1)]]; n++; } while (!(A[0][0] + A[1][1] < 0 && A[0][0] * A[1][1] - A[0][1] * A[1][0] > 0) && n < 300);
+    const det = A[0][0] * A[1][1] - A[0][1] * A[1][0]; if (!(A[0][0] + A[1][1] < 0 && det > 0)) return null;
+    const B = [R.int(0, 2), R.nz(-2, 2)], Cm = [R.nz(-2, 2), R.int(-2, 2)], D = R.int(-1, 1), w = R.pick([1, 2, 3]);
+    const Gs = s => { const a = CX.sub(s, A[0][0]), d = CX.sub(s, A[1][1]), dt = CX.sub(mul(a, d), A[0][1] * A[1][0]);
+      const x1 = CX.div(CX.add(mul(d, B[0]), A[0][1] * B[1]), dt), x2 = CX.div(CX.add(mul(a, B[1]), A[1][0] * B[0]), dt);
+      return CX.add(CX.add(mul(x1, Cm[0]), mul(x2, Cm[1])), C(D)); };
+    const g0 = Gs(C(0)).re, gw = Gs(C(0, w)), u0 = R.int(-3, 3), U = R.nz(1, 4);
+    return { q: `<p>\\(A = ${"\\begin{bmatrix}" + A.map(r => r.join("&")).join("\\\\") + "\\end{bmatrix}"}\\), \\(B = \\begin{bmatrix}${B.join("\\\\")}\\end{bmatrix}\\), \\(C = \\begin{bmatrix}${Cm.join("&")}\\end{bmatrix}\\), \\(D = ${D}\\). The input is \\(u(t) = ${lin([[u0, ""], [U, `\\cos ${w}t`]])}\\). Find \\(G(0)\\), \\(|G(${w}i)|\\) and \\(\\angle G(${w}i)\\), so that \\(y_{ss} = ${u0}G(0) + ${U}|G(${w}i)|\\cos(${w}t + \\angle G(${w}i))\\).</p>`,
+      fields: [fld("G(0)", g0), fld(`|G(${w}i)|`, abs(gw)), fld("∠G (rad)", arg(gw), "ang")],
+      sol: `<p>\\(\\operatorname{tr}A &lt; 0\\) and \\(\\det A = ${det} &gt; 0\\), so \\(A\\) is stable and the steady state exists. No need to find \\(G(s)\\) symbolically: \\(G(0) = D - CA^{-1}B = ${tex(g0)}\\) and \\(G(i\\omega) = C(i\\omega I - A)^{-1}B + D\\). At \\(\\omega = ${w}\\): \\(G(${w}i) = ${CX.str(gw, 4)}\\), so \\(|G| = ${num(abs(gw))}\\) and \\(\\angle G = ${num(arg(gw))}\\) rad. MATLAB: <code>-C*inv(A)*B + D</code> and <code>C*inv(${w}i*eye(2) - A)*B + D</code>. The steady state is \\(${num(u0 * g0)} + ${num(U * abs(gw))}\\cos(${w}t ${arg(gw) < 0 ? "-" : "+"} ${num(Math.abs(arg(gw)))})\\).</p>`,
+      verify: () => { const nm = [Cm[0] * B[0] + Cm[1] * B[1], -(Cm[0] * B[0] * A[1][1]) + Cm[0] * A[0][1] * B[1] - Cm[1] * B[1] * A[0][0] + Cm[1] * A[1][0] * B[0]]; const den = [1, -(A[0][0] + A[1][1]), det];
+        const g = s => CX.add(CX.div(CX.polyval(nm, s), CX.polyval(den, s)), C(D)); return CX.near(g(C(0, w)), gw, 1e-9) && nearR(g(C(0)).re, g0, 1e-9); } };
+  });
+
+  reg("fr-estimate", "Estimating G(iω) from steady-state data", "bode", () => {
+    const U = R.pick([1, 2, 4, 5]), a = R.nz(-6, 6), b = R.int(-6, 6), w = R.pick([1, 2, 5, 10]);
+    const G = C(a / U, -b / U);
+    return { q: `<p>An unknown stable system is driven by \\(u(t) = ${U === 1 ? "" : U}\\cos ${w}t\\). After the transient dies out the measured output is \\(y(t) = ${lin([[a, `\\cos ${w}t`], [b, `\\sin ${w}t`]])}\\). Find \\(G(${w}i)\\) (real and imaginary parts), \\(|G(${w}i)|\\) and \\(\\angle G(${w}i)\\).</p>`,
+      fields: [fld("Re G", G.re), fld("Im G", G.im), fld("|G|", abs(G)), fld("∠G (rad)", arg(G), "ang")],
+      sol: `<p>The steady state is \\(${U}|G|\\cos(${w}t + \\phi) = ${U}|G|\\cos\\phi\\cos ${w}t - ${U}|G|\\sin\\phi\\sin ${w}t\\). Match: \\(${U}\\Re G = ${a}\\) and \\(-${U}\\Im G = ${b}\\), so \\(G(${w}i) = \\frac{${a} - ${b < 0 ? `(${b})` : b}i}{${U}} = ${CX.str(G, 4)}\\), \\(|G| = ${num(abs(G))}\\), \\(\\phi = ${num(arg(G))}\\) rad. Repeating at many frequencies traces out the frequency response (a measured Bode plot). With noisy samples, fit \\(\\alpha\\cos\\omega t + \\beta\\sin\\omega t\\) by least squares first, then \\(G(i\\omega) = (\\alpha - i\\beta)/U\\).</p>`,
+      verify: () => { const t = 0.731; return nearR(U * abs(G) * Math.cos(w * t + arg(G)), a * Math.cos(w * t) + b * Math.sin(w * t), 1e-9); } };
+  });
+
+  reg("flt-rc", "The RC low-pass filter", "filters", () => {
+    const Rk = R.pick([1, 2, 5, 10]), Cu = R.pick([1, 10, 100, 0.5]), RC = Rk * 1e3 * Cu * 1e-6, wc = 1 / RC;
+    const w = wc * R.pick([0.5, 1, 2, 10, 20]), g = 1 / Math.sqrt(1 + (w / wc) ** 2);
+    return { q: `<p>A resistor \\(R = ${Rk}\\) kΩ in series with a capacitor \\(C = ${Cu}\\) µF is driven by a voltage \\(u\\); the output \\(y\\) is the capacitor voltage. Find the cutoff \\(\\omega_c\\) (rad/s), the gain \\(|G(i\\omega)|\\) at \\(\\omega = ${num(w)}\\), and the frequency above which \\(|G| &lt; 0.1\\).</p>`,
+      fields: [fld("ωc", wc), fld("|G(iω)|", g), fld("ω for |G| = 0.1", wc * Math.sqrt(99))],
+      sol: `<p>Voltage divider with impedances \\(R\\) and \\(\\frac{1}{Cs}\\): \\(G(s) = \\frac{1/Cs}{R + 1/Cs} = \\frac{1}{1 + RCs} = \\frac{1}{1 + s/\\omega_c}\\), \\(\\omega_c = \\frac{1}{RC} = \\frac{1}{${num(RC)}} = ${num(wc)}\\) rad/s. \\(|G(i\\omega)| = \\frac{1}{\\sqrt{1 + \\omega^2/\\omega_c^2}} = ${num(g)}\\), and the phase is \\(-\\arctan(\\omega/\\omega_c)\\). \\(|G|\\) decreases monotonically from 1, is \\(1/\\sqrt2\\) at \\(\\omega_c\\), and drops below 0.1 for \\(\\omega &gt; \\sqrt{99}\\,\\omega_c \\approx 10\\omega_c = ${num(wc * Math.sqrt(99))}\\). The impulse response is \\(g(t) = \\omega_ce^{-\\omega_ct}\\).</p>`,
+      verify: () => nearR(1 / Math.sqrt(1 + 99), 0.1) };
+  });
+
+  reg("flt-band", "Butterworth band-pass and band-stop; coefficients", "filters", () => {
+    const v = R.int(0, 2);
+    if (v === 2) {
+      if (Math.random() < 0.5) {
+        const n = R.int(2, 3), wc = R.pick([1, 2, 3, 5, 10]), d = CX.polyFromRoots(butterPoles(n, wc)).map(c => c.re);
+        return { q: `<p>Find the denominator \\(d(s) = s^${n} + d_1s^{${n - 1}} + \\cdots\\) of the order-${n} low-pass Butterworth filter with \\(\\omega_c = ${wc}\\). Enter \\(d_1\\) and the constant term.</p>`,
+          fields: [fld("d₁", d[1]), fld("constant", d[n])],
+          sol: `<p>${n === 2 ? `Poles \\(${wc}e^{\\pm i3\\pi/4}\\): \\(d(s) = s^2 + \\sqrt2\\,\\omega_cs + \\omega_c^2 = s^2 + ${num(d[1])}s + ${d[2]}\\).` : `Poles \\(-\\omega_c\\) and \\(\\omega_ce^{\\pm i2\\pi/3}\\): \\(d(s) = (s + \\omega_c)(s^2 + \\omega_cs + \\omega_c^2) = s^3 + 2\\omega_cs^2 + 2\\omega_c^2s + \\omega_c^3 = ${ptex(d.map(x => Math.round(x * 1e6) / 1e6))}\\).`} The constant term is \\(\\omega_c^n\\), the product of the pole magnitudes, which is also the numerator, so \\(G(0) = 1\\).</p>`,
+          verify: () => nearR(d[n], wc ** n, 1e-9) };
+      }
+      const n = R.pick([4, 5, 6]), wc = R.pick([1.5, 1.9, 2.5, 3]), c0 = wc ** n;
+      return { q: `<p>MATLAB returns a Butterworth low-pass filter \\(G(s) = \\dfrac{${num(c0, 5)}}{s^${n} + \\cdots + ${num(c0, 5)}}\\) of order ${n}. What is its cutoff \\(\\omega_c\\)?</p>`, fields: [fld("ωc", wc, "num", 2e-3)],
+        sol: `<p>The constant term of \\(d(s) = \\prod(s - \\lambda_k)\\) is \\(\\prod|\\lambda_k| = \\omega_c^n\\). So \\(\\omega_c = ${num(c0, 5)}^{1/${n}} = ${num(wc)}\\). (The slides' 6th-order example has constant \\(47.05\\), so \\(\\omega_c = 47.05^{1/6} \\approx 1.9\\).)</p>` };
+    }
+    const n = R.int(1, 3), [a, b] = R.pick([[1, 4], [2, 8], [1, 9], [10, 40], [3, 12]]), w = R.pick([a / 2, Math.sqrt(a * b), b * 2, a, (a + b) / 2]);
+    const x = (w * w - a * b) / (w * (b - a)), bp = v === 0;
+    const mag = bp ? 1 / Math.sqrt(1 + x ** (2 * n)) : (Math.abs(x) < 1e-12 ? 0 : 1 / Math.sqrt(1 + x ** (-2 * n)));
+    return { q: `<p>An order-${n} Butterworth ${bp ? "band-pass" : "band-stop"} filter for the band \\([${a}, ${b}]\\) rad/s is \\(G_1\\big(${bp ? "m(s)" : "1/m(s)"}\\big)\\), where \\(G_1\\) is the order-${n} low-pass with \\(\\omega_c = 1\\) and \\(m(s) = \\frac{s^2 + ab}{s(b - a)}\\). Find the center frequency and \\(|G(i\\omega)|\\) at \\(\\omega = ${num(w)}\\).</p>`,
+      fields: [fld("center ω", Math.sqrt(a * b)), fld("|G(iω)|", mag)],
+      sol: `<p>\\(m(i\\omega) = \\frac{ab - \\omega^2}{i\\omega(b-a)} = i\\,\\frac{\\omega^2 - ab}{\\omega(b - a)}\\), purely imaginary, so \\(|G_1(m(i\\omega))|^2 = \\frac{1}{1 + x^{2n}}\\) with \\(x = \\frac{\\omega^2 - ab}{\\omega(b-a)}\\)${bp ? "" : " for band-pass, and \\(\\frac{1}{1 + x^{-2n}}\\) for band-stop"}. The center is \\(\\sqrt{ab} = ${num(Math.sqrt(a * b))}\\) (\\(x = 0\\)); at \\(\\omega = a\\) and \\(b\\), \\(x = \\mp1\\) and the gain is \\(1/\\sqrt2\\). Here \\(x = ${num(x)}\\), so \\(|G| = ${num(mag)}\\). The ${bp ? "band-pass" : "band-stop"} filter has \\(2n = ${2 * n}\\) poles${bp ? " and an \\(n\\)-fold zero at \\(s = 0\\)" : " and zeros at \\(\\pm i\\sqrt{ab}\\)"}.</p>`,
+      verify: () => { if (!bp && Math.abs(x) < 1e-12) return mag === 0; const ps = butterPoles(n, 1), s = C(0, w), mm = CX.div(CX.add(mul(s, s), a * b), mul(s, b - a)), arg1 = bp ? mm : CX.div(1, mm);
+        const G1 = ps.reduce((g, p) => CX.div(g, CX.sub(arg1, p)), C(1)); return Math.abs(abs(G1) - mag) < 1e-8; } };
+  });
+
+  reg("ft-rv", "Densities, means and variances", "fourier-transform", () => {
+    const v = R.int(0, 2);
+    if (v === 0) { const a = R.int(-3, 1), b = a + R.int(1, 6), mu = (a + b) / 2, va = (b - a) ** 2 / 12;
+      return { q: `<p>\\(X\\) is uniform on \\([${a}, ${b}]\\): \\(p(x) = \\frac{1}{${b - a}}\\) there, 0 elsewhere. Find the mean, the variance and the standard deviation.</p>`, fields: [fld("mean", mu), fld("variance", va), fld("σ", Math.sqrt(va))],
+        sol: `<p>\\(\\mu = \\int xp\\,dx = \\frac{a+b}{2} = ${tex(mu)}\\), \\(\\sigma^2 = \\int(x - \\mu)^2p\\,dx = \\frac{(b-a)^2}{12} = ${tex(va)}\\), \\(\\sigma = ${num(Math.sqrt(va))}\\).</p>`,
+        verify: () => nearR(CX.integrate(x => (x - mu) ** 2 / (b - a), a, b, 400).re, va, 1e-8) }; }
+    if (v === 1) { const l = R.pick([0.5, 1, 2, 4]);
+      return { q: `<p>\\(X\\) has the exponential density \\(p(x) = ${tex(l)}e^{-${tex(l)}x}\\) for \\(x \\ge 0\\). Find the mean, variance and \\(P(X &gt; 1)\\).</p>`, fields: [fld("mean", 1 / l), fld("variance", 1 / (l * l)), fld("P(X > 1)", Math.exp(-l))],
+        sol: `<p>\\(\\mu = \\int_0^\\infty x\\lambda e^{-\\lambda x}dx = 1/\\lambda = ${tex(1 / l)}\\), \\(\\sigma^2 = 1/\\lambda^2 = ${tex(1 / (l * l))}\\), and \\(P(X &gt; 1) = \\int_1^\\infty\\lambda e^{-\\lambda x}dx = e^{-\\lambda} = ${num(Math.exp(-l))}\\).</p>`,
+        verify: () => nearR(CX.integrate(x => x * l * Math.exp(-l * x), 0, 60 / l, 6000).re, 1 / l, 1e-6) }; }
+    const s = R.pick([0.5, 1, 2]), m = R.int(-2, 2), c = 1 / (s * Math.sqrt(2 * PI));
+    return { q: `<p>For a density \\(p(x) = Ce^{-(x ${m < 0 ? "+" : "-"} ${Math.abs(m)})^2/${tex(2 * s * s)}}\\), find the constant \\(C\\) that makes \\(\\int p = 1\\), the mean and the standard deviation.</p>`, fields: [fld("C", c), fld("mean", m), fld("σ", s)],
+      sol: `<p>A Gaussian \\(\\frac{1}{\\sigma\\sqrt{2\\pi}}e^{-(x-\\mu)^2/2\\sigma^2}\\): \\(2\\sigma^2 = ${tex(2 * s * s)}\\) gives \\(\\sigma = ${tex(s)}\\), \\(\\mu = ${m}\\), \\(C = \\frac{1}{${tex(s)}\\sqrt{2\\pi}} = ${num(c)}\\). In the uncertainty principle, \\(|g|^2/\\|g\\|^2\\) and \\(|\\hat G|^2/(2\\pi\\|g\\|^2)\\) are densities like this, and \\(\\sigma_g\\), \\(\\sigma_G\\) are their standard deviations.</p>`,
+      verify: () => nearR(CX.integrate(x => c * Math.exp(-((x - m) ** 2) / (2 * s * s)), m - 12 * s, m + 12 * s, 2000).re, 1, 1e-7) };
   });
 })(typeof window !== "undefined" ? window : globalThis);

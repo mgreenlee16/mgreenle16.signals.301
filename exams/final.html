@@ -9,9 +9,9 @@
 <body data-root="../" data-section="exams">
 <main>
 <div class="prose">
-  <div class="eyebrow">Final · Chapter 5 and Chapters 8–11, plus Exams 1 and 2</div>
+  <div class="eyebrow">Final · Chapters 5–11, plus Exams 1 and 2</div>
   <h1>Final Exam Review</h1>
-  <p class="lead">The final adds state space (Chapter 5) and frequency response, Bode plots, filters and the Fourier transform (Chapters 8–11) to everything from Exams 1 and 2. This page covers the new material in depth and links to the earlier reviews. Its practice-exam generator can draw from the new topics only or from the whole course.</p>
+  <p class="lead">The final adds state space (Chapter 5), mass–spring–damper systems (Chapter 6), discrete-time systems and the Z transform (Chapter 7), and frequency response, Bode plots, filters and the Fourier transform (Chapters 8–11) to everything from Exams 1 and 2. This page covers the new material in depth and links to the earlier reviews. Its practice-exam generator can draw from the new topics only or from the whole course.</p>
   <div class="note"><b>Earlier material</b>Use the <a href="exam1.html">Exam 1 review</a> (complex numbers, inner products, Fourier series, DFT) and the <a href="exam2.html">Exam 2 review</a> (the Laplace transform chapter) for their checklists and formula sheets. If your instructor posts an official final scope, compare it with the checklist below.</div>
   <nav class="toc"><b>Contents</b><ol>
     <li><a href="#objectives">Learning objectives checklist</a></li>
@@ -43,21 +43,41 @@
     <li>Realize the minimum state space for a given transfer function.</li>
     <li>Know that state space realization is not unique.</li>
   </ul>
-  <h3>Sinusoid response and Bode plots <a href="../lessons/bode.html" style="font-size:.8rem">(Lesson 9)</a></h3>
+  <h3>Chapter 6 · Mass–spring–damper systems <a href="../lessons/msd.html" style="font-size:.8rem">(Lesson 9)</a></h3>
+  <ul class="checklist ck" data-ck="M">
+    <li>Write \(M\ddot q + \Phi\dot q + Kq = bu\) from Newton's laws for several masses, springs and dampers.</li>
+    <li>Take its Laplace transform; find the poles as the roots of \(\det[s^2M + s\Phi + K]\) and the transfer functions to \(q\), \(\dot q\), \(\ddot q\).</li>
+    <li>Decide whether a matrix is positive or strictly positive (eigenvalues of a self-adjoint matrix; Sylvester's criterion).</li>
+    <li>Use Theorem 8 (\(M, \Phi, K &gt; 0\)) and Theorem 10 (\(\Phi \ge 0\)) to decide stability.</li>
+    <li>Find the rest position \(q(\infty) = K^{-1}bu_0\) for a constant force, and \(x(\infty) = -A^{-1}Bu_0\), \(y(\infty) = G(0)u_0\) for a stable state-space system.</li>
+    <li>Convert to state space with \(A = \begin{bmatrix}0 &amp; I\\ -M^{-1}K &amp; -M^{-1}\Phi\end{bmatrix}\), \(B = \begin{bmatrix}0\\ M^{-1}b\end{bmatrix}\), and pick \(C, D\) for outputs \(q\), \(\dot q\), \(\ddot q\).</li>
+  </ul>
+  <h3>Chapter 7 · Discrete-time systems and the Z transform <a href="../lessons/z-transform.html" style="font-size:.8rem">(Lesson 10)</a></h3>
+  <ul class="checklist ck" data-ck="Z">
+    <li>Run a difference equation forward; find its impulse response.</li>
+    <li>Compute Z transforms with the pairs \(a^n \leftrightarrow \frac{z}{z-a}\), \(na^n \leftrightarrow \frac{az}{(z-a)^2}\) and the delay rule \(z^{-k}\).</li>
+    <li>Invert by partial fractions of \(X(z)/z\).</li>
+    <li>Find \(G(z)\) from a difference equation; test stability (poles inside the unit circle); find the DC gain \(G(1)\).</li>
+    <li>Find the steady state for \(\cos\theta n\) from \(G(e^{i\theta})\); map continuous poles by \(z = e^{pT}\).</li>
+  </ul>
+  <h3>Sinusoid response and Bode plots <a href="../lessons/bode.html" style="font-size:.8rem">(Lesson 11)</a></h3>
   <ul class="checklist ck" data-ck="B">
+    <li>Define BIBO stability, \(\int_0^\infty|g|\,dt &lt; \infty\), and relate it to the poles.</li>
     <li>Find the steady-state response of a stable \(G\) to constants, sinusoids and sums of sinusoids.</li>
+    <li>Compute \(G(0) = D - CA^{-1}B\) and \(G(i\omega) = C(i\omega I - A)^{-1}B + D\) from a state-space model, and estimate \(G(i\omega)\) from measured steady-state data.</li>
     <li>Explain why the steady state needs stability, and compute \(G(i\omega)\) factor by factor (magnitude and angle).</li>
     <li>Sketch magnitude and phase Bode plots from corner frequencies and slopes; convert gains to dB.</li>
     <li>Find \(\omega_n\), \(\zeta\), poles, the resonance frequency \(\omega_r\) and the peak gain of a second-order system.</li>
   </ul>
-  <h3>Filters <a href="../lessons/filters.html" style="font-size:.8rem">(Lesson 10)</a></h3>
+  <h3>Filters <a href="../lessons/filters.html" style="font-size:.8rem">(Lesson 12)</a></h3>
   <ul class="checklist ck" data-ck="F">
     <li>Describe ideal low-, high-, band-pass and band-stop filters and why they are not realizable.</li>
+    <li>Analyze the RC low-pass \(\frac{1}{1 + RCs}\): cutoff, gain and phase.</li>
     <li>Write the low-pass Butterworth filter, its poles and \(|G(i\omega)|^2 = 1/(1 + (\omega/\omega_c)^{2n})\).</li>
-    <li>Choose a Butterworth order for a required attenuation; build high-pass and band-pass filters by substitution.</li>
+    <li>Choose a Butterworth order for a required attenuation; build high-pass, band-pass and band-stop filters by substitution.</li>
     <li>Recognize all-pass filters (Blaschke products) and compute their phase.</li>
   </ul>
-  <h3>Fourier transform <a href="../lessons/fourier-transform.html" style="font-size:.8rem">(Lesson 11)</a></h3>
+  <h3>Fourier transform <a href="../lessons/fourier-transform.html" style="font-size:.8rem">(Lesson 13)</a></h3>
   <ul class="checklist ck" data-ck="X">
     <li>Compute Fourier transforms of pulses, one- and two-sided exponentials and Gaussians, and invert rational transforms.</li>
     <li>Use the shift, modulation, scaling, derivative and convolution properties and Parseval's identity.</li>
@@ -77,9 +97,17 @@
     $$G = \tfrac{c_0 + \cdots + c_{n-1}s^{n-1}}{a_0 + \cdots + a_{n-1}s^{n-1} + s^n} + D:\ A = \text{companion},\ B = e_n,\ C = [c_0\cdots c_{n-1}]$$
     $$\text{minimal}\iff n = \text{McMillan degree}\iff \text{eig}(A) = \text{poles}(G)$$
     $$\text{similar: } (TAT^{-1}, TB, CT^{-1}, D)\ \text{same } G$$</div>
+  <div><h4>Mass–spring–damper</h4>
+    $$M\ddot q + \Phi\dot q + Kq = bu,\quad \text{poles} = \text{roots of }\det[s^2M + s\Phi + K]$$
+    $$M, \Phi, K &gt; 0 \Rightarrow \text{stable},\quad q(\infty) = K^{-1}bu_0,\quad \det[sI - A] = \frac{\det[s^2M + s\Phi + K]}{\det M}$$
+    $$R &gt; 0 \iff R = R^*,\ \text{leading minors} &gt; 0;\quad x(\infty) = -A^{-1}Bu_0$$</div>
+  <div><h4>Z transform</h4>
+    $$X(z) = \textstyle\sum_{n\ge0}x[n]z^{-n},\quad a^n \to \frac{z}{z-a},\ na^n \to \frac{az}{(z-a)^2},\ x[n-k] \to z^{-k}X$$
+    $$\text{stable} \iff |\text{poles}| &lt; 1,\quad \text{DC gain } G(1),\quad y_{ss} = |G(e^{i\theta})|\cos(\theta n + \angle G),\quad z = e^{pT}$$</div>
   <div><h4>Steady state</h4>
     $$u = \gamma\cos(\omega t + \varphi)\Rightarrow y_{ss} = \gamma|G(i\omega)|\cos(\omega t + \varphi + \angle G(i\omega))$$
-    $$|i\omega + a| = \sqrt{\omega^2 + a^2},\quad \angle(i\omega + a) = \arctan(\omega/a)\ (a&gt;0)$$</div>
+    $$|i\omega + a| = \sqrt{\omega^2 + a^2},\quad \angle(i\omega + a) = \arctan(\omega/a)\ (a&gt;0)$$
+    $$\text{BIBO} \iff \textstyle\int_0^\infty|g| &lt; \infty,\quad G(0) = D - CA^{-1}B,\quad y_{ss} = \alpha\cos + \beta\sin \Rightarrow G(i\omega) = \frac{\alpha - i\beta}{U}$$</div>
   <div><h4>Bode</h4>
     $$\text{dB} = 20\log_{10}|G|,\quad \text{pole: } -20\text{ dB/dec},\ -\tfrac\pi2;\quad \text{zero: } +20,\ +\tfrac\pi2$$
     $$\text{slope at high } \omega = -20(\#p - \#z)\text{ dB/dec}$$</div>
@@ -88,7 +116,7 @@
     $$\omega_r = \omega_n\sqrt{1 - 2\zeta^2},\quad |G(i\omega_r)| = \frac{1}{2\zeta\sqrt{1-\zeta^2}},\quad |G(i\omega_n)| = \frac{1}{2\zeta}$$</div>
   <div><h4>Butterworth</h4>
     $$|G|^2 = \frac{1}{1 + (\omega/\omega_c)^{2n}},\quad \lambda_k = i\omega_ce^{i(\pi + 2\pi k)/2n}$$
-    $$\text{HP: } \tfrac{s^n}{d(s)},\quad \text{BP: } G_1\!\left(\tfrac{s^2 + ab}{s(b-a)}\right),\quad n \ge \tfrac{\log(10^{A/10} - 1)}{2\log(\omega_s/\omega_c)}$$</div>
+    $$\text{HP: } \tfrac{s^n}{d(s)},\quad \text{BP: } G_1\!\left(\tfrac{s^2 + ab}{s(b-a)}\right),\ \text{BS: } G_1\!\left(\tfrac{s(b-a)}{s^2 + ab}\right),\ \text{RC: } \tfrac{1}{1 + RCs},\quad n \ge \tfrac{\log(10^{A/10} - 1)}{2\log(\omega_s/\omega_c)}$$</div>
   <div><h4>Fourier transform</h4>
     $$\hat G = \int e^{-i\omega t}g\,dt,\quad g = \tfrac1{2\pi}\int e^{i\omega t}\hat G\,d\omega$$
     $$\text{pulse }[-\mu,\mu]\to\tfrac{2\sin\omega\mu}{\omega},\ e^{-a|t|}\to\tfrac{2a}{a^2+\omega^2},\ e^{-at^2}\to\sqrt{\tfrac\pi a}e^{-\omega^2/4a}$$
@@ -113,7 +141,7 @@
 </div>
 <div class="tabs">
   <div class="tablist"><span class="tab-title">Problems</span>
-    <button>0 · State space</button><button>1 · Steady state &amp; Bode</button><button>2 · Resonance</button><button>3 · Butterworth</button><button>4 · Fourier transform</button></div>
+    <button>0 · State space</button><button>1 · Steady state &amp; Bode</button><button>2 · Resonance</button><button>3 · Butterworth</button><button>4 · Fourier transform</button><button>5 · Mass–spring–damper</button><button>6 · Z transform</button></div>
   <div class="panel">
     <p>\(A = \begin{bmatrix}0 &amp; 1\\ -6 &amp; -5\end{bmatrix}\), \(B = \begin{bmatrix}0\\1\end{bmatrix}\), \(C = \begin{bmatrix}2 &amp; 1\end{bmatrix}\), \(D = 0\).</p>
     <p><b>(a)</b> Eigenvalues and stability. <b>(b)</b> \(G(s)\). <b>(c)</b> \(x(t)\) for \(u = 0\), \(x(0) = (1, 0)\). <b>(d)</b> \(G(0)\). <b>(e)</b> Is this realization minimal? Give a minimal one.</p>
@@ -151,6 +179,22 @@
     <p><b>(c)</b> \(\int|g|^2 = 2\int_0^\infty e^{-6t}dt = \tfrac13\), so the integral is \(2\pi\cdot\tfrac13 = \tfrac{2\pi}{3}\).</p>
     <p><b>(d)</b> \(F_s &gt; 600\) Hz. <b>(e)</b> Gaussians achieve equality: \(\sigma_g = \frac{1}{2\cdot4} = 0.125\) s.</p></details>
   </div>
+  <div class="panel">
+    <p>Masses \(m_1 = 1\), \(m_2 = 2\). Spring 3 joins \(m_1\) to the wall, spring 2 joins the masses, damper 1 acts on each mass (to the wall), and \(u\) pushes \(m_1\). <b>(a)</b> Write \(M, \Phi, K, b\). <b>(b)</b> Is the system stable? <b>(c)</b> Find \(q(\infty)\) for \(u = 4\). <b>(d)</b> Give the constant term of \(\det[sI - A]\).</p>
+    <details><summary>Solution</summary>
+    <p><b>(a)</b> \(M = \begin{bmatrix}1&amp;0\\0&amp;2\end{bmatrix}\), \(\Phi = I\), \(K = \begin{bmatrix}5&amp;-2\\-2&amp;2\end{bmatrix}\), \(b = (1, 0)\).</p>
+    <p><b>(b)</b> \(M, \Phi &gt; 0\) are clear. \(K\): \(5 &gt; 0\) and \(\det K = 6 &gt; 0\), so \(K &gt; 0\) by Sylvester. Theorem 8: stable.</p>
+    <p><b>(c)</b> \(q(\infty) = K^{-1}b\cdot4 = \frac16\begin{bmatrix}2&amp;2\\2&amp;5\end{bmatrix}\begin{bmatrix}4\\0\end{bmatrix} = \begin{bmatrix}4/3\\4/3\end{bmatrix}\). Mass 2 moves with mass 1 because nothing holds it except spring 2.</p>
+    <p><b>(d)</b> \(\det K/\det M = 6/2 = 3\).</p></details>
+  </div>
+  <div class="panel">
+    <p>\(y[n] - 0.6y[n-1] + 0.08y[n-2] = 2u[n]\). <b>(a)</b> Find \(G(z)\) and its poles. Is it stable? <b>(b)</b> Find \(h[n]\). <b>(c)</b> What does the step response settle to? <b>(d)</b> Find \(y_{ss}\) for \(u[n] = (-1)^n\).</p>
+    <details><summary>Solution</summary>
+    <p><b>(a)</b> \(G = \frac{2z^2}{z^2 - 0.6z + 0.08} = \frac{2z^2}{(z - 0.2)(z - 0.4)}\). Both poles are inside the unit circle: stable.</p>
+    <p><b>(b)</b> \(\frac{G}{z} = \frac{2z}{(z-0.2)(z-0.4)} = \frac{-2}{z - 0.2} + \frac{4}{z - 0.4}\), so \(h[n] = 4(0.4)^n - 2(0.2)^n\). Check: \(h[0] = 2\) ✓.</p>
+    <p><b>(c)</b> \(G(1) = \frac{2}{0.48} = 4.1\overline{6}\).</p>
+    <p><b>(d)</b> \((-1)^n = \cos\pi n\), and \(G(-1) = \frac{2}{1.68} = 1.190\) (real, positive), so \(y_{ss} = 1.190(-1)^n\).</p></details>
+  </div>
 </div>
 
 <div class="prose">
@@ -168,6 +212,7 @@
 <script src="../assets/js/gen-exam1.js"></script>
 <script src="../assets/js/gen-exam2.js"></script>
 <script src="../assets/js/gen-final.js"></script>
+<script src="../assets/js/gen-final2.js"></script>
 <script>
 (function () {
   document.querySelectorAll(".checklist.ck").forEach(ul => {

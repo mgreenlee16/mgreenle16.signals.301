@@ -9,7 +9,7 @@ const path = require("path");
 const js = f => path.join(__dirname, "..", "assets", "js", f);
 const katex = require(path.join(__dirname, "..", "assets", "vendor", "katex", "katex.min.js"));
 const QZ = require(js("quiz.js"));
-require(js("gen-exam1.js")); require(js("gen-exam2.js")); require(js("gen-final.js"));
+require(js("gen-exam1.js")); require(js("gen-exam2.js")); require(js("gen-final.js")); require(js("gen-final2.js"));
 
 const RUNS = +process.argv[2] || 200;
 const decode = s => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");

@@ -21,6 +21,7 @@
     <li><a href="#trunc">Truncation, convergence and Gibbs</a></li>
     <li><a href="#props">Properties: shift, modulation, derivative, integral</a></li>
     <li><a href="#window">Signals that do not fit the window</a></li>
+    <li><a href="#cesaro">Cesàro means and Fejér's theorem</a></li>
     <li><a href="#examples">Worked examples</a></li>
     <li><a href="#practice">Practice problems</a></li>
     <li><a href="#summary">Key equations</a></li>
@@ -153,7 +154,13 @@
   </div>
 </section>
 
-<div class="prose"><h2 id="examples"><span class="sec">Section 3.9</span>Worked examples</h2></div>
+<div class="prose">
+  <h2 id="cesaro"><span class="sec">Section 3.9</span>Cesàro means and Fejér's theorem</h2>
+  <p>The partial sums \(p_n\) can converge badly: Gibbs overshoot at jumps, and for some continuous \(f\) they do not converge at all. Averaging them fixes this. The <b class="term">Cesàro mean</b> is</p>
+  $$\sigma_N = \frac{1}{N+1}\sum_{n=0}^{N}p_n = \sum_{|k|\le N}\Big(1 - \frac{|k|}{N+1}\Big)a_ke^{-ik\omega_0t}.$$
+  <p>Harmonic \(k\) appears in \(N + 1 - |k|\) of the \(N + 1\) partial sums, so it gets the triangular weight \(1 - \frac{|k|}{N+1}\). <b>Fejér's theorem:</b> if \(f\) is continuous and periodic, \(\sigma_N \to f\) uniformly. The weights form the Fejér kernel, which is nonnegative, so \(\sigma_N\) stays between \(\min f\) and \(\max f\) and never overshoots. The idea already works for numbers: \(1 - 1 + 1 - \cdots\) has partial sums \(1, 0, 1, 0, \dots\) that never converge, but their averages tend to \(\tfrac12\).</p>
+</div>
+<div class="prose"><h2 id="examples"><span class="sec">Section 3.10</span>Worked examples</h2></div>
 <div class="tabs">
   <div class="tablist"><span class="tab-title">Worked examples</span>
     <button>Ex 3.1 · Square wave</button><button>Ex 3.2 · Read off aₖ</button><button>Ex 3.3 · Triangle, Parseval, error</button><button>Ex 3.4 · Properties</button><button>Ex 3.5 · Squaring a signal</button><button>Ex 3.6 · Convergence</button></div>
@@ -197,7 +204,7 @@
   </div>
 </div>
 
-<div class="prose"><h2 id="practice"><span class="sec">Section 3.10</span>Practice problems</h2></div>
+<div class="prose"><h2 id="practice"><span class="sec">Section 3.11</span>Practice problems</h2></div>
 <div id="qz"></div>
 
 <div class="prose"><h2 id="summary"><span class="sec">Summary</span>Key equations</h2></div>
@@ -313,7 +320,7 @@
     UI.live("#lab4", Math.abs(bf - Math.round(bf)) < 1e-9 ? "no leakage" : "leakage");
   });
 
-  QZ.mount("#qz", { topics: ["fs-trig", "fs-identity", "fs-period", "fs-wave", "fs-props", "fs-concepts"], title: "Fourier series: problem generator" });
+  QZ.mount("#qz", { topics: ["fs-trig", "fs-identity", "fs-period", "fs-wave", "fs-props", "fs-concepts", "fs-cesaro"], title: "Fourier series: problem generator" });
 })();
 </script>
 </body>
