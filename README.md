@@ -10,9 +10,10 @@ Live site (once GitHub Pages is enabled): `https://mgreenlee16.github.io/mgreenl
 | --- | --- | --- |
 | Exam 1 | `complex`, `inner-products`, `fourier-series`, `dft` | `exams/exam1.html` |
 | Exam 2 (Laplace chapter) | `laplace`, `inverse-laplace`, `transfer-functions` | `exams/exam2.html`, `exams/exam2-practice.html` (posted practice exams, worked) |
-| Final | `state-space`, `msd`, `z-transform`, `bode`, `filters`, `fourier-transform` | `exams/final.html` (new material or cumulative) |
+| Final (official scope, Ch 1–7) | `state-space` (Ch 5), `msd` (Ch 6), `bode`, `filters` (Ch 7, filtering theory) | `exams/final.html` (new material or cumulative) |
+| Extras (beyond the exam scope) | `z-transform`, `fourier-transform` | generator topics have `exam: 4` and are left out of the Final practice exam |
 
-Each lesson has prose in the course notation, live interactive figures (34 in all), worked examples, and a problem generator. Altogether there are 90 generator topics, each producing endless exam-style problems with checked answers and worked solutions.
+Each lesson has prose in the course notation, live interactive figures (34 in all), worked examples, and a problem generator. Altogether there are 91 generator topics, each producing endless exam-style problems with checked answers and worked solutions.
 
 - `practice.html`: every generator in one drill, filtered by exam, with per-topic accuracy.
 - `tools/`: `complex` (complex calculator), `fourier` (Fourier series of any piecewise f(t)), `dft` (MATLAB-style fft/ifft), `laplace` (partial fractions like MATLAB's `residue`, inverse Laplace), `system` (transfer-function analyzer: poles, stability, step/impulse responses, Bode plot, steady-state output).

@@ -9,7 +9,7 @@
 <body data-root="../" data-section="lessons" data-lesson="msd">
 <main>
 <div class="prose">
-  <div class="eyebrow">Lesson 9 · Final (Chapter 6)</div>
+  <div class="eyebrow">Lesson 9 · Final (Chapter 6: Mass–spring–damper systems)</div>
   <h1>Mass–Spring–Damper Systems &amp; Positive Matrices</h1>
   <p class="lead">Many masses joined by springs and dampers obey one matrix equation, \(M\ddot q + \Phi\dot q + Kq = bu\). This lesson takes its Laplace transform, defines stability, and shows why positive matrices guarantee it (Sylvester's criterion and Theorems 8 and 10). It then finds where the masses come to rest under a constant force and converts the equation to state space, following the Mass–Spring–Damper slides.</p>
   <nav class="toc"><b>Contents</b><ol>
@@ -219,7 +219,7 @@
       ["q(∞) = K⁻¹b", stable && qinf ? `(${num(qinf[0], 3)}, ${num(qinf[1], 3)})` : "no limit"]]);
     UI.live("#lab2", stable ? "stable" : "not stable");
   });
-  QZ.mount("#qz", { topics: ["msd-pos", "msd-build", "msd-det", "msd-thm10", "msd-final", "msd-ss"], title: "Mass–spring–damper: problem generator" });
+  QZ.mount("#qz", { topics: ["msd-pos", "msd-build", "msd-tf", "msd-det", "msd-thm10", "msd-final", "msd-ss"], title: "Mass–spring–damper: problem generator" });
 })();
 </script>
 </body>

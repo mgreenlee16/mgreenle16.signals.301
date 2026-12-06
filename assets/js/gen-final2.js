@@ -3,7 +3,7 @@
  *   Chapter 6  mass–spring–damper systems Mq̈ + Φq̇ + Kq = bu, positive matrices, Sylvester's
  *              criterion, stability (Theorems 8 and 10), q(∞) = K⁻¹bu₀, the block state-space form;
  *   Chapter 5  rotation matrices e^{At} for A = [0 −ω; ω 0];
- *   Chapter 7  discrete-time systems and the Z transform, X(z) = Σ_{n≥0} x[n] z^{-n}.
+ *   extras     discrete-time systems and the Z transform (beyond the exam scope; exam 4).
  */
 (function (root) {
   "use strict";
@@ -14,7 +14,7 @@
   const { lin, ptex, fld, mc, fr } = root.GH;
   const R = QZ.R, PI = Math.PI;
   const GROUP = { msd: "Mass–spring–damper", "z-transform": "Discrete time & Z transform", "state-space": "State space" };
-  const reg = (id, title, lesson, gen) => QZ.register(id, { title, exam: 3, group: GROUP[lesson], lesson }, gen);
+  const reg = (id, title, lesson, gen) => QZ.register(id, { title, exam: lesson === "z-transform" ? 4 : 3, group: GROUP[lesson], lesson }, gen); // exam 4 = extras beyond the official scope
   const nearR = (a, b, tol = 1e-7) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
   const mat = M => `\\begin{bmatrix}${M.map(r => r.map(x => tex(x)).join("&")).join("\\\\")}\\end{bmatrix}`;
   const vec = v => mat(v.map(x => [x]));
@@ -164,6 +164,21 @@
         const s = C(0.3, 0.7), sIA = A.map((r, i) => r.map((a, j) => CX.sub(i === j ? s : C(0), a)));
         return CX.near(CX.scale(cdet(sIA), m[0] * m[1]), CX.polyval(d, s), 1e-9);
       } };
+  });
+
+  reg("msd-tf", "Transfer functions of a mass–spring–damper", "msd", () => {
+    const { m, M, K, P } = chain2({ damped: true }), j = R.int(0, 1), i = R.int(0, 1);
+    const e = (a, b) => [M[a][b], P[a][b], K[a][b]];
+    const d = detPoly2(M, P, K);
+    // Q = adj(Z) b / det Z,  adj = [[z22, −z12], [−z21, z11]]
+    const adj = [[e(1, 1), e(0, 1).map(x => -x)], [e(1, 0).map(x => -x), e(0, 0)]], N = adj[i][j];
+    const g0 = N[2] / d[4];
+    return { q: `<p>\\(M = ${mat(M)}\\), \\(\\Phi = ${mat(P)}\\), \\(K = ${mat(K)}\\), and the force \\(u\\) acts on mass ${j + 1}. Write \\(\\frac{Q_${i + 1}(s)}{U(s)} = \\frac{n_2s^2 + n_1s + n_0}{\\det[s^2M + s\\Phi + K]}\\). Enter \\(n_2, n_1, n_0\\) and the DC gain \\(G(0)\\).</p>`,
+      fields: [fld("n₂", N[0]), fld("n₁", N[1]), fld("n₀", N[2]), fld("G(0)", g0)],
+      sol: `<p>With zero initial conditions \\(Q(s) = (s^2M + s\\Phi + K)^{-1}bU(s)\\) and \\(Z^{-1} = \\frac{\\operatorname{adj}Z}{\\det Z}\\). For a \\(2\\times2\\) matrix \\(\\operatorname{adj}\\begin{bmatrix}z_{11}&z_{12}\\\\z_{21}&z_{22}\\end{bmatrix} = \\begin{bmatrix}z_{22}&-z_{12}\\\\-z_{21}&z_{11}\\end{bmatrix}\\). With \\(b = e_${j + 1}\\), \\(Q_${i + 1}/U\\) is entry \\((${i + 1}, ${j + 1})\\) of the adjugate over the determinant:</p>$$\\frac{Q_${i + 1}}{U} = \\frac{${ptex(N)}}{${ptex(d)}}.$$<p>${i === j ? "The force acts on this mass, so the numerator is the other diagonal entry and has degree 2." : "The force reaches this mass only through the coupling spring and damper, so the numerator has degree 1."} \\(G(0) = ${tex(N[2])}/${tex(d[4])} = ${tex(g0)}\\) = entry \\((${i + 1}, ${j + 1})\\) of \\(K^{-1}\\), the static deflection per unit force. The state-space form (Section 9.6) gives the same \\(G\\) as \\([I\\ 0](sI - A)^{-1}B\\).</p>`,
+      verify: () => { const s0 = C(0.4, 0.9), Z = [[0, 1].map(b => CX.polyval(e(0, b), s0)), [0, 1].map(b => CX.polyval(e(1, b), s0))];
+        const dz = CX.sub(CX.mul(Z[0][0], Z[1][1]), CX.mul(Z[0][1], Z[1][0])), inv = [[Z[1][1], CX.neg(Z[0][1])], [CX.neg(Z[1][0]), Z[0][0]]].map(r => r.map(z => CX.div(z, dz)));
+        return CX.near(inv[i][j], CX.div(CX.polyval(N, s0), CX.polyval(d, s0)), 1e-9) && nearR(g0, inv2(K)[i][j], 1e-9); } };
   });
 
   reg("msd-thm10", "Stability with a semidefinite damper (Theorem 10)", "msd", () => {

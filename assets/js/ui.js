@@ -37,23 +37,24 @@
     { slug: "transfer-functions", n: 7, exam: 2, title: "Transfer Functions, Circuits & Stability",
       blurb: "Transfer functions and impulse responses, RLC circuits and impedance, stability, the final value theorem, and the mass–spring–damper.",
       tags: ["3 interactives", "worked examples", "problem generator"] },
-    { part: "Final · State space, mass–spring–damper systems, discrete time, frequency response, filters and the Fourier transform (plus everything before)", exam: 3 },
+    { part: "Final · State space, mass–spring–damper systems and filtering theory (Chapters 5–7, plus everything before)", exam: 3 },
     { slug: "state-space", n: 8, exam: 3, title: "State Space",
       blurb: "ẋ = Ax + Bu, y = Cx + Du; the matrix exponential, eigenvalues and stability, G(s) = C(sI − A)⁻¹B + D, and writing ODEs in state-space form.",
       tags: ["2 interactives", "worked examples", "problem generator"] },
     { slug: "msd", n: 9, exam: 3, title: "Mass–Spring–Damper Systems & Positive Matrices",
       blurb: "Mq̈ + Φq̇ + Kq = bu from Newton's laws, its Laplace transform and poles, positive matrices and Sylvester's criterion, Theorems 8 and 10 on stability, q(∞) = K⁻¹bu₀, and the block state-space form.",
       tags: ["2 interactives", "worked examples", "problem generator"] },
-    { slug: "z-transform", n: 10, exam: 3, title: "Discrete-Time Systems & the Z Transform",
-      blurb: "Difference equations, the Z transform and its pairs, partial fractions on X(z)/z, G(z), poles inside the unit circle, DC gain, frequency response on the unit circle, and sampling z = e^{sT}.",
-      tags: ["1 interactive", "worked examples", "problem generator"] },
-    { slug: "bode", n: 11, exam: 3, title: "Sinusoid Response & Bode Plots",
+    { slug: "bode", n: 10, exam: 3, title: "Sinusoid Response & Bode Plots",
       blurb: "BIBO stability, steady-state response |G(iω)|cos(ωt + φ), G(iω) from state space or measured data, Bode plots by hand in time-constant form, natural frequency, damping ratio and resonance.",
       tags: ["3 interactives", "worked examples", "problem generator"] },
-    { slug: "filters", n: 12, exam: 3, title: "Filters: Ideal, Butterworth & All-Pass",
+    { slug: "filters", n: 11, exam: 3, title: "Filters: Ideal, Butterworth & All-Pass",
       blurb: "Ideal low-, high-, band-pass and band-stop filters, the RC low-pass, Butterworth low-, high-, band-pass and band-stop filters and their poles, choosing the order, and all-pass Blaschke products.",
       tags: ["3 interactives", "worked examples", "problem generator"] },
-    { slug: "fourier-transform", n: 13, exam: 3, title: "The Fourier Transform & Uncertainty",
+    { part: "Extras · beyond the official exam scope (Z transform, Fourier transform); not on the Final", exam: 4 },
+    { slug: "z-transform", n: 12, exam: 4, title: "Discrete-Time Systems & the Z Transform",
+      blurb: "Difference equations, the Z transform and its pairs, partial fractions on X(z)/z, G(z), poles inside the unit circle, DC gain, frequency response on the unit circle, and sampling z = e^{sT}.",
+      tags: ["1 interactive", "worked examples", "problem generator"] },
+    { slug: "fourier-transform", n: 13, exam: 4, title: "The Fourier Transform & Uncertainty",
       blurb: "Definition and inverse, pairs and properties, the link to the Laplace transform, Parseval, ideal filters in time, Nyquist sampling, and σ_g σ_G ≥ ½.",
       tags: ["2 interactives", "worked examples", "problem generator"] },
   ];
@@ -68,7 +69,7 @@
     { slug: "exam1", n: 1, title: "Exam 1 Review", blurb: "Learning objectives checklist, formula sheet, exam-style worked problems and a timed practice exam generator for Chapters 1–3." },
     { slug: "exam2", n: 2, title: "Exam 2 Review", blurb: "The Laplace transform chapter, matching the official learning objectives: checklist, Laplace table and formula sheet, exam-style problems and a practice exam generator. Covers Laplace transforms, partial fractions, ODEs, LTI systems and transfer functions, circuits, mass–spring–damper systems and the final value theorem." },
     { slug: "exam2-practice", n: 2, title: "Exam 2 Practice Exams, Worked", blurb: "Every problem from the two posted Exam 2 practice exams (Fall 2025 and Practice), with full solutions, crib-sheet advice, the exam\u2019s Laplace table, and a mock-exam generator built from the same problem types." },
-    { slug: "final", n: 3, title: "Final Exam Review", blurb: "Objectives, formula sheet, exam-style problems and a cumulative practice exam generator. New material: state space, frequency response, Bode plots, filters and the Fourier transform, plus everything from Exams 1 and 2." },
+    { slug: "final", n: 3, title: "Final Exam Review", blurb: "Objectives, formula sheet, exam-style problems and a cumulative practice exam generator. Matches the official exam scope, Chapters 1–7: the new material is state space, mass–spring–damper systems and filtering theory (frequency response and filters), plus everything from Exams 1 and 2." },
   ];
   const GLYPH = {
     complex: '<line x1="90" y1="4" x2="90" y2="60" class="axisl"/><line x1="30" y1="32" x2="150" y2="32" class="axisl"/><circle cx="90" cy="32" r="22" class="fan"/><line x1="90" y1="32" x2="122" y2="12" class="sig2"/><circle cx="122" cy="12" r="3.5" class="accfill"/><line x1="90" y1="32" x2="122" y2="52" class="sig1 dashl"/><text x="126" y="12" class="small">z</text><text x="126" y="58" class="small">z̄</text>',
@@ -156,7 +157,7 @@
     if (i < 0) return;
     const prev = list[i - 1];
     let next = list[i + 1];
-    if (next && next.exam !== list[i].exam) next = { review: `exam${list[i].exam}` };
+    if (next && next.exam !== list[i].exam) next = { review: list[i].exam >= 3 ? "final" : `exam${list[i].exam}` };
     const nav = document.createElement("nav");
     nav.className = "pager";
     nav.innerHTML = `<span>${prev ? `<a href="${prev.slug}.html">← ${prev.n}. ${prev.title}</a>` : `<a href="${ROOT}index.html#lessons">← All lessons</a>`}</span>

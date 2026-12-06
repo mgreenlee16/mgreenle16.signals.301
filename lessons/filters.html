@@ -9,7 +9,7 @@
 <body data-root="../" data-section="lessons" data-lesson="filters">
 <main>
 <div class="prose">
-  <div class="eyebrow">Lesson 12 · Final</div>
+  <div class="eyebrow">Lesson 11 · Final (Chapter 7: Filtering theory · filters)</div>
   <h1>Filters: Ideal, Butterworth &amp; All-Pass</h1>
   <p class="lead">A filter is a system designed for its frequency response: pass some frequencies, block others. This lesson defines the ideal low-, high-, band-pass and band-stop filters and explains why they cannot be built. It then constructs the Butterworth filters that approximate them, shows how to choose the order and transform a low-pass design into the other types, and closes with all-pass filters, which change only the phase.</p>
   <nav class="toc"><b>Contents</b><ol>
@@ -25,18 +25,18 @@
     <li><a href="#practice">Practice problems</a></li>
   </ol></nav>
 
-  <h2 id="ideal"><span class="sec">Section 12.1</span>Ideal filters</h2>
+  <h2 id="ideal"><span class="sec">Section 11.1</span>Ideal filters</h2>
   <p>An <b class="term">ideal low-pass filter</b> with cutoff \(\omega_c\) has \(G(i\omega) = 1\) for \(|\omega| &lt; \omega_c\) and \(0\) for \(|\omega| &gt; \omega_c\). An input \(u = \sum a_ke^{i\omega_kt}\) then has steady-state output \(\sum_{|\omega_k|&lt;\omega_c}a_ke^{i\omega_kt}\): the low frequencies pass untouched and the rest vanish. The <b>ideal high-pass</b> filter keeps \(|\omega| &gt; \omega_c\), the <b>band-pass</b> filter keeps \(a &lt; |\omega| &lt; b\), and the <b>band-stop</b> filter removes that band.</p>
   <p>Ideal filters are not rational functions, so they have no finite-dimensional realization. Lesson 13 shows that the ideal low-pass impulse response is \(\frac{\sin\omega_ct}{\pi t}\), which is nonzero for \(t &lt; 0\): the filter would have to respond before the input arrives. Real filters trade sharpness for causality. A first-order low-pass \(\frac{\omega_c}{s + \omega_c}\) is the crudest approximation, the system \(\dot y = -\omega_cy + \omega_cu\).</p>
 
-  <h2 id="lp"><span class="sec">Section 12.2</span>Low-pass Butterworth filters</h2>
+  <h2 id="lp"><span class="sec">Section 11.2</span>Low-pass Butterworth filters</h2>
   <p>The \(n\)-th order <b class="term">low-pass Butterworth filter</b> with cutoff \(\omega_c\) is</p>
   $$G(s) = \frac{\omega_c^n}{d(s)},\qquad d(s) = \prod_{k=0}^{n-1}\big(s - \lambda_k\big),\qquad \lambda_k = i\omega_ce^{i(\pi + 2\pi k)/2n}.$$
   <p>The poles are the left half of \(2n\) equally spaced points on the circle of radius \(\omega_c\). They start at angle \(\pi/2 + \pi/2n\) and are spaced \(\pi/n\) apart, so the filter is stable. Its magnitude is <b>maximally flat</b>:</p>
   $$|G(i\omega)|^2 = \frac{1}{1 + (\omega/\omega_c)^{2n}},\qquad |G(0)| = 1,\qquad |G(i\omega_c)| = \tfrac{1}{\sqrt2}\ (-3\text{ dB}).$$
   <p>Above the cutoff the magnitude falls at \(-20n\) dB/decade. Orders 1 and 2 are \(\frac{\omega_c}{s + \omega_c}\) and \(\frac{\omega_c^2}{s^2 + \sqrt2\omega_cs + \omega_c^2}\), the latter a second-order system with \(\zeta = 1/\sqrt2\), the largest damping with no resonance peak. MATLAB: <code>[num,den] = butter(n,wc,'s')</code>.</p>
 
-  <h2 id="order"><span class="sec">Section 12.3</span>Choosing the order</h2>
+  <h2 id="order"><span class="sec">Section 11.3</span>Choosing the order</h2>
   <p>To attenuate a frequency \(\omega_s &gt; \omega_c\) by at least \(A\) dB, require \(10\log_{10}\big(1 + (\omega_s/\omega_c)^{2n}\big) \ge A\):</p>
   $$n \ge \frac{\log_{10}\big(10^{A/10} - 1\big)}{2\log_{10}(\omega_s/\omega_c)},$$
   <p>rounded up. Higher order gives a sharper edge, but costs more poles (more circuitry or computation) and more phase lag near the cutoff.</p>
@@ -59,7 +59,7 @@
 </section>
 
 <div class="prose">
-  <h2 id="hp"><span class="sec">Section 12.4</span>High-pass, band-pass and band-stop</h2>
+  <h2 id="hp"><span class="sec">Section 11.4</span>High-pass, band-pass and band-stop</h2>
   <p>Every Butterworth filter comes from the unit-cutoff low-pass \(G_1(s)\) by substituting a function of \(s\):</p>
   <ul>
     <li><b>Low-pass, cutoff \(\omega_c\):</b> \(G_1(s/\omega_c)\).</li>
@@ -89,10 +89,10 @@
 </section>
 
 <div class="prose">
-  <h2 id="use"><span class="sec">Section 12.5</span>Filtering a signal</h2>
-  <p>By Section 11.2, a stable filter driven by \(u = \sum\gamma_k\cos(\omega_kt)\) settles to \(y_{ss} = \sum\gamma_k|G(i\omega_k)|\cos(\omega_kt + \phi(\omega_k))\). Designing a filter means making \(|G(i\omega_k)| \approx 1\) for the components you want and \(\approx 0\) for the rest. Check the actual gains: a second-order low-pass with \(\omega_c = 3\) passes \(\cos t\) at gain 0.994, \(\cos10t\) at 0.09 and \(\cos100t\) at 0.0009. The pass-band phase shifts are not zero, so the waveform is slightly delayed.</p>
+  <h2 id="use"><span class="sec">Section 11.5</span>Filtering a signal</h2>
+  <p>By Section 10.2, a stable filter driven by \(u = \sum\gamma_k\cos(\omega_kt)\) settles to \(y_{ss} = \sum\gamma_k|G(i\omega_k)|\cos(\omega_kt + \phi(\omega_k))\). Designing a filter means making \(|G(i\omega_k)| \approx 1\) for the components you want and \(\approx 0\) for the rest. Check the actual gains: a second-order low-pass with \(\omega_c = 3\) passes \(\cos t\) at gain 0.994, \(\cos10t\) at 0.09 and \(\cos100t\) at 0.0009. The pass-band phase shifts are not zero, so the waveform is slightly delayed.</p>
 
-  <h2 id="allpass"><span class="sec">Section 12.6</span>All-pass filters</h2>
+  <h2 id="allpass"><span class="sec">Section 11.6</span>All-pass filters</h2>
   <p><b>Phase correction (HW11 P2).</b> A low-pass filter delays the component you keep by \(\theta = \angle G(i\omega_1)\). An all-pass \(B = \left(\frac{a - s}{a + s}\right)^m\) has \(B(0) = 1\) and adds lag \(-2m\arctan(\omega/a)\). It cannot add lead, but it can add lag until the total is a full \(-2\pi\), which looks the same as zero phase at \(\omega_1\). Solve \(-2m\arctan(\omega_1/a) = -2\pi - \theta\) for \(a\).</p>
   <p>An <b class="term">all-pass filter</b> is a stable \(G\) with \(|G(i\omega)| = 1\) at every frequency. The building blocks are <b>Blaschke products</b></p>
   $$B(s) = \gamma\prod_{j=1}^{n}\frac{s + \lambda_j}{s - \lambda_j} = \pm\frac{d(-s)}{d(s)},\qquad \Re\lambda_j &lt; 0,\ \gamma = \pm1,$$
@@ -113,20 +113,20 @@
 </section>
 
 <div class="prose">
-  <h2 id="rc"><span class="sec">Section 12.7</span>The RC low-pass and why ideal filters cannot be built</h2>
+  <h2 id="rc"><span class="sec">Section 11.7</span>The RC low-pass and why ideal filters cannot be built</h2>
   <p>A resistor \(R\) in series with a capacitor \(C\), with output taken across the capacitor, is a voltage divider: \(G(s) = \frac{1/Cs}{R + 1/Cs} = \frac{1}{1 + RCs} = \frac{1}{1 + s/\omega_c}\) with \(\omega_c = \frac{1}{RC}\). Its impulse response is \(\omega_ce^{-\omega_ct}\), and</p>
   $$|G(i\omega)| = \frac{1}{\sqrt{1 + \omega^2/\omega_c^2}},\qquad \phi = -\arctan(\omega/\omega_c),\qquad \frac{d|G|}{d\omega} = \frac{-\omega/\omega_c^2}{(1 + \omega^2/\omega_c^2)^{3/2}} &lt; 0.$$
   <p>So \(|G|\) falls monotonically from \(G(0) = 1\). It keeps at least 70.7% of the amplitude for \(|\omega| \le \omega_c\) and less than 10% for \(|\omega| &gt; 10\omega_c\) (exactly \(\sqrt{99}\,\omega_c\)). Raising \(\omega_c\) (smaller \(RC\)) passes more frequencies.</p>
   <p><b>Ideal filters are impossible.</b> A Laplace transform is analytic where it converges. If \(G(i\omega)\) were zero on a whole interval of the imaginary axis, \(G\) would vanish on a line and hence everywhere, so the ideal low-, high-, band-pass and band-stop filters have no inverse Laplace transform. A circuit of resistors, capacitors and op-amps can realize any stable proper rational \(G\). Filter design therefore means choosing such a \(G\) close to the ideal shape. Note also that the ideal high-pass is \(1 - G_{\text{LP}}\) and the ideal band-stop is \(1 - G_{\text{BP}}\).</p>
-  <h2 id="tri"><span class="sec">Section 12.8</span>Example: filtering a triangle wave (Butterworth slides)</h2>
+  <h2 id="tri"><span class="sec">Section 11.8</span>Example: filtering a triangle wave (Butterworth slides)</h2>
   <p>The triangle wave \(u = t/\pi\) on \([0, \pi]\) and \((2\pi - t)/\pi\) on \([\pi, 2\pi]\), extended with period \(2\pi\), has \(a_0 = \tfrac12\), \(a_k = \frac{e^{i\pi k} - 1}{\pi^2k^2}\), so only odd harmonics appear:</p>
   $$u(t) = \frac12 - \frac{4}{\pi^2}\Big(\cos t + \frac{\cos3t}{9} + \frac{\cos5t}{25} + \cdots\Big).$$
-  <p>The slides' sixth-order Butterworth filter \(G(s) = \frac{47.05}{s^6 + 7.341s^5 + 26.95s^4 + 62.7s^3 + 97.27s^2 + 95.67s + 47.05}\) has \(\omega_c = 47.05^{1/6} \approx 1.9\). It passes DC (gain 1) and the fundamental (gain \(1/\sqrt{1 + (1/1.9)^{12}} \approx 0.9998\)), and cuts the third harmonic to \(1/\sqrt{1 + (3/1.9)^{12}} \approx 0.064\). The output is nearly \(\frac12 - \frac{4}{\pi^2}\cos(t + \phi_1)\): a delayed sinusoid. The delay \(\phi_1\) can be cancelled by cascading an all-pass filter (Section 12.6), which is the slides' "all-pass filter to eliminate phase shift".</p>
+  <p>The slides' sixth-order Butterworth filter \(G(s) = \frac{47.05}{s^6 + 7.341s^5 + 26.95s^4 + 62.7s^3 + 97.27s^2 + 95.67s + 47.05}\) has \(\omega_c = 47.05^{1/6} \approx 1.9\). It passes DC (gain 1) and the fundamental (gain \(1/\sqrt{1 + (1/1.9)^{12}} \approx 0.9998\)), and cuts the third harmonic to \(1/\sqrt{1 + (3/1.9)^{12}} \approx 0.064\). The output is nearly \(\frac12 - \frac{4}{\pi^2}\cos(t + \phi_1)\): a delayed sinusoid. The delay \(\phi_1\) can be cancelled by cascading an all-pass filter (Section 11.6), which is the slides' "all-pass filter to eliminate phase shift".</p>
 </div>
-<div class="prose"><h2 id="examples"><span class="sec">Section 12.9</span>Worked examples</h2></div>
+<div class="prose"><h2 id="examples"><span class="sec">Section 11.9</span>Worked examples</h2></div>
 <div class="tabs">
   <div class="tablist"><span class="tab-title">Worked examples</span>
-    <button>Ex 12.1 · Third-order Butterworth</button><button>Ex 12.2 · Choose the order</button><button>Ex 12.3 · High-pass</button><button>Ex 12.4 · Ideal filter</button><button>Ex 12.5 · All-pass phase</button></div>
+    <button>Ex 11.1 · Third-order Butterworth</button><button>Ex 11.2 · Choose the order</button><button>Ex 11.3 · High-pass</button><button>Ex 11.4 · Ideal filter</button><button>Ex 11.5 · All-pass phase</button></div>
   <div class="panel">
     <p>Find the poles and transfer function of the third-order low-pass Butterworth filter with \(\omega_c = 2\).</p>
     <details><summary>Solution</summary>
@@ -156,7 +156,7 @@
   </div>
 </div>
 
-<div class="prose"><h2 id="practice"><span class="sec">Section 12.10</span>Practice problems</h2></div>
+<div class="prose"><h2 id="practice"><span class="sec">Section 11.10</span>Practice problems</h2></div>
 <div id="qz"></div>
 </main>
 <script src="../assets/js/cx.js"></script>

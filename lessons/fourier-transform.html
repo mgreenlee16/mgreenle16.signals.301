@@ -9,9 +9,10 @@
 <body data-root="../" data-section="lessons" data-lesson="fourier-transform">
 <main>
 <div class="prose">
-  <div class="eyebrow">Lesson 13 · Final</div>
+  <div class="eyebrow">Lesson 13 · Extra (beyond the official exam scope)</div>
   <h1>The Fourier Transform &amp; Uncertainty</h1>
   <p class="lead">A Fourier series breaks a periodic signal into harmonics \(k\omega_0\). Let the period grow without bound and the harmonics merge into a continuum: every signal on the whole real line becomes an integral of sinusoids. This lesson defines the Fourier transform and its inverse, works out the standard pairs and properties, connects it to the Laplace transform and to filtering, derives the Nyquist sampling rate, and proves that no signal can be sharply concentrated in both time and frequency.</p>
+  <div class="note"><b>Not on the exams</b>The official exam scope (Chapters 1–7) does not include this lesson. It is kept as background; its problems are grouped under Extras on the Practice page and are left out of the Final practice exam.</div>
   <nav class="toc"><b>Contents</b><ol>
     <li><a href="#def">Definition and inverse</a></li>
     <li><a href="#pairs">Standard pairs</a></li>
@@ -55,9 +56,9 @@
   <p>If \(g = 0\) for \(t &lt; 0\) and its Laplace transform \(G\) is stable, then \(\hat G(\omega) = G(i\omega)\): the Fourier transform is the Laplace transform on the imaginary axis. To invert a rational \(\hat G(\omega)\), write it in terms of \(s = i\omega\) and expand in partial fractions. Poles in the left half-plane give terms \(e^{\lambda t}1_+(t)\) that live in \(t \ge 0\). Poles in the right half-plane give terms \(-e^{\lambda t}1_+(-t)\) that live in \(t \le 0\), since \(\mathcal F\{-e^{\lambda t}1_+(-t)\} = \frac{1}{i\omega - \lambda}\) when \(\Re\lambda &gt; 0\). For example \(\frac{2a}{a^2+\omega^2} = \frac{1}{a + i\omega} + \frac{1}{a - i\omega}\) gives \(e^{-at}\) for \(t&gt;0\) plus \(e^{at}\) for \(t&lt;0\), which is \(e^{-a|t|}\).</p>
 
   <h2 id="filters"><span class="sec">Section 13.5</span>Transfer functions and ideal filters</h2>
-  <p>For a stable system \(y = g\ast u\), so \(\hat Y(\omega) = G(i\omega)\hat U(\omega)\). Each frequency component of the input is multiplied by the frequency response, which is the steady-state rule of Lesson 11 applied to every \(\omega\) at once. The ideal low-pass filter (\(\hat G = 1\) on \(|\omega| &lt; \omega_c\)) has impulse response</p>
+  <p>For a stable system \(y = g\ast u\), so \(\hat Y(\omega) = G(i\omega)\hat U(\omega)\). Each frequency component of the input is multiplied by the frequency response, which is the steady-state rule of Lesson 10 applied to every \(\omega\) at once. The ideal low-pass filter (\(\hat G = 1\) on \(|\omega| &lt; \omega_c\)) has impulse response</p>
   $$g(t) = \frac1{2\pi}\int_{-\omega_c}^{\omega_c}e^{i\omega t}d\omega = \frac{\sin\omega_ct}{\pi t},$$
-  <p>which is nonzero for \(t &lt; 0\). The filter would respond before it is excited, so it is not causal and cannot be built. Butterworth filters (Lesson 12) are the practical approximation.</p>
+  <p>which is nonzero for \(t &lt; 0\). The filter would respond before it is excited, so it is not causal and cannot be built. Butterworth filters (Lesson 11) are the practical approximation.</p>
 
   <h2 id="nyquist"><span class="sec">Section 13.6</span>The Nyquist sampling rate</h2>
   <p>A signal is <b>band-limited</b> if \(\hat G(\omega) = 0\) for \(|\omega| &gt; \omega_{\max}\). Sample it every \(T\) seconds. If</p>

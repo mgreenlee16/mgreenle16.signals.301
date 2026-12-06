@@ -9,9 +9,10 @@
 <body data-root="../" data-section="lessons" data-lesson="z-transform">
 <main>
 <div class="prose">
-  <div class="eyebrow">Lesson 10 · Final (Chapter 7)</div>
+  <div class="eyebrow">Lesson 12 · Extra (beyond the official exam scope)</div>
   <h1>Discrete-Time Systems &amp; the Z Transform</h1>
-  <p class="lead">Computers process samples \(x[0], x[1], x[2], \dots\), not continuous signals. A discrete-time system is a difference equation, and the Z transform does for it what the Laplace transform does for an ODE: it turns delays into multiplication, gives a transfer function \(G(z)\), and moves stability to the poles, which must now lie inside the unit circle. Every result from Lessons 5–7 and 11 has a discrete twin, and this lesson lists them side by side.</p>
+  <p class="lead">Computers process samples \(x[0], x[1], x[2], \dots\), not continuous signals. A discrete-time system is a difference equation, and the Z transform does for it what the Laplace transform does for an ODE: it turns delays into multiplication, gives a transfer function \(G(z)\), and moves stability to the poles, which must now lie inside the unit circle. Every result from Lessons 5–7 and 10 has a discrete twin, and this lesson lists them side by side.</p>
+  <div class="note"><b>Not on the exams</b>The official exam scope (Chapters 1–7) does not include this lesson. It is kept as background; its problems are grouped under Extras on the Practice page and are left out of the Final practice exam.</div>
   <div class="note"><b>Convention</b>This page uses \(X(z) = \sum_{n\ge0}x[n]z^{-n}\), the convention MATLAB uses (<code>filter</code>, <code>tf(num,den,T)</code>). Some texts write \(\sum x[n]z^n\) instead. To convert, replace \(z\) by \(1/z\): the condition "poles inside the unit circle" then becomes "poles outside". Check which one your notes use before the Final.</div>
   <nav class="toc"><b>Contents</b><ol>
     <li><a href="#sys">Discrete-time signals and difference equations</a></li>
@@ -23,12 +24,12 @@
     <li><a href="#practice">Practice problems</a></li>
   </ol></nav>
 
-  <h2 id="sys"><span class="sec">Section 10.1</span>Discrete-time signals and difference equations</h2>
+  <h2 id="sys"><span class="sec">Section 12.1</span>Discrete-time signals and difference equations</h2>
   <p>A discrete-time signal is a sequence \(x[n]\), \(n = 0, 1, 2, \dots\). Often it is a sampled continuous signal, \(x[n] = g(nT)\). A linear time-invariant discrete system is described by a <b class="term">difference equation</b>, for example</p>
   $$y[n] - a_1y[n-1] - a_2y[n-2] = b_0u[n] + b_1u[n-1].$$
   <p>It can be solved by simply running it forward: \(y[n] = a_1y[n-1] + a_2y[n-2] + b_0u[n] + b_1u[n-1]\). That is how a computer implements a digital filter. The response to the unit impulse \(\delta[n]\) (1 at \(n = 0\), 0 elsewhere) is the <b>impulse response</b> \(h[n]\). The output for any input is the discrete convolution \(y[n] = \sum_{k=0}^{n}h[k]u[n-k]\).</p>
 
-  <h2 id="def"><span class="sec">Section 10.2</span>The Z transform and its pairs</h2>
+  <h2 id="def"><span class="sec">Section 12.2</span>The Z transform and its pairs</h2>
   $$X(z) = \mathcal Z\{x\}(z) = \sum_{n=0}^{\infty}x[n]z^{-n},$$
   <p>converging for \(|z| &gt; \rho\) (outside a circle) when \(|x[n]| \le M\rho^n\). The basic pair is a geometric series:</p>
   $$a^n \;\longleftrightarrow\; \sum_n (a/z)^n = \frac{1}{1 - az^{-1}} = \frac{z}{z - a},\qquad |z| &gt; |a|.$$
@@ -42,12 +43,12 @@
   </tbody></table></div>
   <p><b>Properties.</b> The transform is linear. A delay gives \(x[n-k] \leftrightarrow z^{-k}X(z)\) (for \(x = 0\) before 0), the twin of \(e^{-sT}\). An advance gives \(x[n+1] \leftrightarrow zX(z) - zx[0]\), the twin of \(sX - x(0)\). Also \(a^nx[n] \leftrightarrow X(z/a)\), \(nx[n] \leftrightarrow -zX'(z)\), and convolution \(\sum_k h[k]u[n-k] \leftrightarrow H(z)U(z)\). The initial value is \(x[0] = \lim_{z\to\infty}X(z)\), and the final value is \(\lim_n x[n] = \lim_{z\to1}(z-1)X(z)\) when the limit exists.</p>
 
-  <h2 id="inv"><span class="sec">Section 10.3</span>Inverting by partial fractions</h2>
+  <h2 id="inv"><span class="sec">Section 12.3</span>Inverting by partial fractions</h2>
   <p>Because the basic pair is \(\frac{z}{z-a}\) (with a factor \(z\) on top), expand \(\dfrac{X(z)}{z}\), not \(X(z)\):</p>
   $$X(z) = \frac{z}{(z - \tfrac12)(z + \tfrac14)} \;\Rightarrow\; \frac{X}{z} = \frac{4/3}{z - \tfrac12} - \frac{4/3}{z + \tfrac14} \;\Rightarrow\; x[n] = \tfrac43\Big(\tfrac12\Big)^n - \tfrac43\Big(-\tfrac14\Big)^n.$$
   <p>Cover-up, complex pairs and repeated poles work exactly as in Lesson 6. A quick check is long division in powers of \(z^{-1}\), which gives \(x[0], x[1], \dots\) directly: here \(x[0] = 0\), \(x[1] = 1\), \(x[2] = \tfrac14\). (MATLAB: <code>residuez</code>, or <code>filter(num,den,[1 zeros(1,N)])</code>.)</p>
 
-  <h2 id="tf"><span class="sec">Section 10.4</span>Transfer functions and stability</h2>
+  <h2 id="tf"><span class="sec">Section 12.4</span>Transfer functions and stability</h2>
   <p>Transform the difference equation with zero initial conditions, using \(y[n-k] \leftrightarrow z^{-k}Y\):</p>
   $$G(z) = \frac{Y(z)}{U(z)} = \frac{b_0 + b_1z^{-1}}{1 - a_1z^{-1} - a_2z^{-2}} = \frac{b_0z^2 + b_1z}{z^2 - a_1z - a_2},\qquad G = \mathcal Z\{h\}.$$
   <p>A pole \(a\) contributes \(a^n\) to \(h[n]\). It decays iff \(|a| &lt; 1\), oscillates in sign if \(a &lt; 0\), and a complex pair \(re^{\pm i\theta}\) gives \(r^n\cos(\theta n + \varphi)\).</p>
@@ -77,17 +78,17 @@
 </section>
 
 <div class="prose">
-  <h2 id="freq"><span class="sec">Section 10.5</span>Frequency response and sampling</h2>
+  <h2 id="freq"><span class="sec">Section 12.5</span>Frequency response and sampling</h2>
   <p>If \(G\) is stable and \(u[n] = e^{i\theta n}\), then \(y[n] \to G(e^{i\theta})e^{i\theta n}\). So \(u[n] = \gamma\cos(\theta n + \varphi)\) gives</p>
   $$y_{ss}[n] = \gamma|G(e^{i\theta})|\cos\big(\theta n + \varphi + \angle G(e^{i\theta})\big),$$
-  <p>which is Lesson 11's rule with \(G(i\omega)\) replaced by \(G\) on the unit circle. Discrete frequencies \(\theta\) (radians per sample) repeat every \(2\pi\), and \(\theta = \pi\), the alternating sequence \((-1)^n\), is the highest. Evaluating \(X(e^{i\theta})\) at \(\theta = 2\pi k/N\) for a length-\(N\) sequence gives the DFT of Lesson 4.</p>
+  <p>which is Lesson 10's rule with \(G(i\omega)\) replaced by \(G\) on the unit circle. Discrete frequencies \(\theta\) (radians per sample) repeat every \(2\pi\), and \(\theta = \pi\), the alternating sequence \((-1)^n\), is the highest. Evaluating \(X(e^{i\theta})\) at \(\theta = 2\pi k/N\) for a length-\(N\) sequence gives the DFT of Lesson 4.</p>
   <p><b>Sampling.</b> With \(x[n] = g(nT)\), a continuous pole \(p\) becomes the discrete pole \(e^{pT}\), because \(e^{pnT} = (e^{pT})^n\). The map \(z = e^{sT}\) sends the left half-plane into the unit disk, the imaginary axis onto the unit circle, and \(\omega\) to \(\theta = \omega T\). Frequencies above the Nyquist rate \(\pi/T\) fold back (aliasing, Lesson 13).</p>
 </div>
 
-<div class="prose"><h2 id="examples"><span class="sec">Section 10.6</span>Worked examples</h2></div>
+<div class="prose"><h2 id="examples"><span class="sec">Section 12.6</span>Worked examples</h2></div>
 <div class="tabs">
   <div class="tablist"><span class="tab-title">Worked examples</span>
-    <button>Ex 10.1 · Run the recursion</button><button>Ex 10.2 · G(z) and stability</button><button>Ex 10.3 · Step response</button><button>Ex 10.4 · Sinusoid</button></div>
+    <button>Ex 12.1 · Run the recursion</button><button>Ex 12.2 · G(z) and stability</button><button>Ex 12.3 · Step response</button><button>Ex 12.4 · Sinusoid</button></div>
   <div class="panel">
     <p>\(y[n] = 0.5y[n-1] + u[n]\), \(y[-1] = 0\), \(u = 1\) for \(n \ge 0\). Find \(y[0], y[1], y[2]\) and \(y[n]\).</p>
     <details><summary>Solution</summary>
@@ -109,7 +110,7 @@
     <p>\(G(e^{i\pi/2}) = \frac{i}{i - 0.5} = \frac{i(-0.5 - i)}{1.25} = 0.8 - 0.4i\), so \(|G| = 0.894\) and \(\angle G = -0.4636\). Then \(y_{ss} = 0.894\cos(\pi n/2 - 0.4636)\).</p></details>
   </div>
 </div>
-<div class="prose"><h2 id="practice"><span class="sec">Section 10.7</span>Practice problems</h2></div>
+<div class="prose"><h2 id="practice"><span class="sec">Section 12.7</span>Practice problems</h2></div>
 <div id="qz"></div>
 </main>
 <script src="../assets/js/cx.js"></script>

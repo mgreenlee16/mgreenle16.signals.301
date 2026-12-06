@@ -9,7 +9,7 @@
 <body data-root="../" data-section="lessons" data-lesson="bode">
 <main>
 <div class="prose">
-  <div class="eyebrow">Lesson 11 · Final</div>
+  <div class="eyebrow">Lesson 10 · Final (Chapter 7: Filtering theory · frequency response)</div>
   <h1>Sinusoid Response &amp; Bode Plots</h1>
   <p class="lead">Drive a stable system with a sinusoid and, once the transient dies out, the output is a sinusoid at the same frequency, scaled by \(|G(i\omega)|\) and shifted by \(\angle G(i\omega)\). The function \(G(i\omega)\) is the system's frequency response, and the Bode plot is how engineers draw it. This lesson covers the steady-state response, sketching Bode plots from straight-line asymptotes, natural frequency and damping ratio, and resonance.</p>
   <nav class="toc"><b>Contents</b><ol>
@@ -27,7 +27,7 @@
     <li><a href="#practice">Practice problems</a></li>
   </ol></nav>
 
-  <h2 id="ss"><span class="sec">Section 11.1</span>The steady-state response</h2>
+  <h2 id="ss"><span class="sec">Section 10.1</span>The steady-state response</h2>
   <p>Let \(G\) be stable, so all its poles have \(\Re\lambda &lt; 0\), and apply \(u(t) = e^{i\omega t}\). Then \(Y(s) = \frac{G(s)}{s - i\omega} = \frac{G(i\omega)}{s - i\omega} + (\text{terms at the poles of } G)\). The pole terms decay, leaving the <b class="term">steady-state response</b> \(y_{ss}(t) = G(i\omega)e^{i\omega t}\). Taking real and imaginary parts, with \(G(i\omega) = |G(i\omega)|e^{i\phi(\omega)}\):</p>
   $$u = \gamma\cos(\omega t + \varphi)\;\Rightarrow\; y_{ss} = \gamma|G(i\omega)|\cos\big(\omega t + \varphi + \phi(\omega)\big),$$
   $$u = \gamma\sin(\omega t + \varphi)\;\Rightarrow\; y_{ss} = \gamma|G(i\omega)|\sin\big(\omega t + \varphi + \phi(\omega)\big).$$
@@ -49,15 +49,15 @@
 </section>
 
 <div class="prose">
-  <h2 id="sum"><span class="sec">Section 11.2</span>Sums of sinusoids and periodic inputs</h2>
+  <h2 id="sum"><span class="sec">Section 10.2</span>Sums of sinusoids and periodic inputs</h2>
   <p>By linearity, each frequency passes through on its own:</p>
   $$u = a + \sum_k\big(\alpha_k\cos(\omega_kt + \varphi_k) + \beta_k\sin(\omega_kt + \varphi_k)\big)\;\Rightarrow\; y_{ss} = G(0)a + \sum_k|G(i\omega_k)|\big(\alpha_k\cos(\omega_kt + \varphi_k + \phi_k) + \beta_k\sin(\omega_kt + \varphi_k + \phi_k)\big).$$
   <p>A periodic input is a Fourier series \(u = \sum a_ke^{-ik\omega_0t}\), so the steady-state output is the Fourier series \(\sum a_kG(-ik\omega_0)e^{-ik\omega_0t}\) (the notes' sign convention puts \(-ik\omega_0\) in \(G\)). A square wave through a low-pass system loses its high harmonics and comes out rounded. Conversely, measuring the steady-state amplitude and phase at several frequencies recovers \(G(i\omega_k)\) experimentally. Section 8.2 of the notes fits \(m, c, k\) of a mass–spring–damper this way by least squares.</p>
 
-  <h2 id="bode"><span class="sec">Section 11.3</span>Bode plots</h2>
+  <h2 id="bode"><span class="sec">Section 10.3</span>Bode plots</h2>
   <p>The <b class="term">Bode plot</b> of \(G\) is two graphs against \(\log_{10}\omega\): the <b>magnitude</b> \(20\log_{10}|G(i\omega)|\) in decibels (dB), and the <b>phase</b> \(\angle G(i\omega)\). Logarithms turn products into sums, so the Bode plot of a product is the sum of the factors' plots. A factor of 10 in gain is \(+20\) dB, a factor of \(\sqrt2\) is about 3 dB, and a <b>decade</b> is a factor of 10 in frequency. In MATLAB: <code>bode(tf(num,den))</code>.</p>
 
-  <h2 id="factors"><span class="sec">Section 11.4</span>Building a Bode plot from its factors</h2>
+  <h2 id="factors"><span class="sec">Section 10.4</span>Building a Bode plot from its factors</h2>
   <table class="data text"><thead><tr><th>Factor</th><th>Magnitude</th><th>Phase</th></tr></thead><tbody>
     <tr><td>constant \(K\)</td><td>\(20\log|K|\), flat</td><td>0 (or \(\pi\) if \(K &lt; 0\))</td></tr>
     <tr><td>\(s\) (zero at 0)</td><td>line of slope \(+20\) dB/decade through 0 dB at \(\omega = 1\)</td><td>\(+\pi/2\)</td></tr>
@@ -91,12 +91,12 @@
 </section>
 
 <div class="prose">
-  <h2 id="second"><span class="sec">Section 11.5</span>Natural frequency and damping ratio</h2>
+  <h2 id="second"><span class="sec">Section 10.5</span>Natural frequency and damping ratio</h2>
   <p>A pair of complex poles is written in standard form</p>
   $$G(s) = \frac{\omega_n^2}{s^2 + 2\zeta\omega_ns + \omega_n^2},\qquad \lambda = -\zeta\omega_n \pm i\omega_n\sqrt{1 - \zeta^2},\qquad |\lambda| = \omega_n,$$
   <p>with <b class="term">natural frequency</b> \(\omega_n\) and <b class="term">damping ratio</b> \(\zeta\), stable when \(\zeta &gt; 0\). Setting \(\zeta = \cos\theta\) puts the poles at \(-\omega_ne^{\mp i\theta}\): the angle from the negative real axis measures how lightly damped the system is. To read \(\omega_n, \zeta\) from \(s^2 + bs + c\): \(\omega_n = \sqrt c\) and \(\zeta = b/(2\sqrt c)\). On the Bode plot the magnitude is about 0 dB well below \(\omega_n\), equals \(-20\log_{10}(2\zeta)\) at \(\omega_n\) (a peak of \(+34\) dB when \(\zeta = 0.01\)), and falls at \(-40\) dB/decade above. The phase passes \(-\pi/2\) at \(\omega_n\), and the smaller \(\zeta\), the more sharply it drops.</p>
 
-  <h2 id="res"><span class="sec">Section 11.6</span>Resonance</h2>
+  <h2 id="res"><span class="sec">Section 10.6</span>Resonance</h2>
   <p>The <b class="term">resonance frequency</b> \(\omega_r\) maximizes \(|G(i\omega)|\). For the standard second-order system, minimizing \(|\omega_n^2 - \omega^2 + 2i\zeta\omega_n\omega|^2 = (\omega^2 - \omega_n^2(1-2\zeta^2))^2 + 4\omega_n^4\zeta^2(1-\zeta^2)\) gives</p>
   $$\omega_r = \omega_n\sqrt{1 - 2\zeta^2},\qquad |G(i\omega_r)| = \frac{1}{2\zeta\sqrt{1-\zeta^2}}\qquad\left(0 &lt; \zeta \le \tfrac{1}{\sqrt2}\right).$$
   <p>For \(\zeta &gt; 1/\sqrt2\) the maximum is at \(\omega = 0\) and there is no resonance peak. \(\omega_r\) is slightly below \(\omega_n\), and close to it for small \(\zeta\). Lightly damped structures driven near \(\omega_r\) respond with huge amplitude. The notes' bus-suspension and mass–spring examples show how adding a tuned mass with \(k_2 = m_2\omega^2\) can cancel the steady-state response to a disturbance at frequency \(\omega\) entirely.</p>
@@ -116,32 +116,32 @@
 </section>
 
 <div class="prose">
-  <h2 id="bibo"><span class="sec">Section 11.7</span>BIBO stability and real impulse responses</h2>
+  <h2 id="bibo"><span class="sec">Section 10.7</span>BIBO stability and real impulse responses</h2>
   <p>A transfer function \(G\) with impulse response \(g\) is <b class="term">bounded-input bounded-output (BIBO) stable</b> if every input with \(|u(t)| \le \gamma\) produces an output with \(|y(t)| \le \gamma_1 &lt; \infty\). This holds if and only if</p>
   $$\int_0^\infty|g(t)|\,dt &lt; \infty,\qquad\text{because}\qquad |y(t)| = \Big|\int_0^tg(\sigma)u(t-\sigma)d\sigma\Big| \le \gamma\int_0^\infty|g(\sigma)|d\sigma = \gamma_1.$$
   <p>For a proper rational \(G\) this means every pole is in the open left half-plane. \(\frac1s\) fails (the bounded input \(u = 1\) gives a ramp), and so does \(\frac{1}{s^2+1}\) (the bounded input \(\cos t\) gives \(\tfrac12t\sin t\)). The steady-state formulas of this lesson assume BIBO stability.</p>
   <p><b>Constant input.</b> \(u = \gamma = \gamma e^{i0t}\) gives \(y_{ss} = \gamma G(0)\). Example: \(G(s) = \frac{20(s-1)}{(s+2)(s^2+2s+5)}\) has \(G(0) = \frac{-20}{10} = -2\), so \(u = 1\) gives \(y_{ss} = -2\) and \(u = -3\) gives \(y_{ss} = 6\).</p>
   <p><b>Real \(g\).</b> When \(g\) is real, \(G(-i\omega) = \overline{G(i\omega)}\). So \(|G(i\omega)|\) is even and the phase \(\phi(i\omega)\) is odd, which is why Bode plots show only \(\omega &gt; 0\). The same reasoning gives the sine rule \(u = \gamma\sin(\omega t + \varphi) \Rightarrow y_{ss} = \gamma|G(i\omega)|\sin(\omega t + \varphi + \phi(i\omega))\).</p>
-  <h2 id="ssg"><span class="sec">Section 11.8</span>G(0) and G(iω) from a state-space model</h2>
+  <h2 id="ssg"><span class="sec">Section 10.8</span>G(0) and G(iω) from a state-space model</h2>
   <p>If \(\{A, B, C, D\}\) is a stable realization of \(G(s) = C(sI - A)^{-1}B + D\), the steady state needs no symbolic \(G(s)\) at all:</p>
   $$G(0) = D - CA^{-1}B,\qquad G(i\omega) = C(i\omega I - A)^{-1}B + D.$$
   <p>In MATLAB: <code>-C*inv(A)*B + D</code> and <code>C*inv(1i*w*eye(n) - A)*B + D</code>. Slide example: \(G(s) = \frac{20s + 4}{s^3 + 4s^2 + 9s + 10}\) has poles \(-2, -1 \pm 2i\) (stable). With \(u = 3 + 4\cos2t\): \(G(0) = 0.4\), and \(G(2i) = \frac{4 + 40i}{-6 + 10i} = 2.7647 - 2.0588i\), so \(|G(2i)| = 3.4471\) and \(\angle G(2i) = -0.6401\). Therefore</p>
   $$y_{ss}(t) = 1.2 + 13.7883\cos(2t - 0.6401).$$
   <p>MATLAB's <code>lsim</code> plots \(u\) and \(y\) together and shows the transient dying into this.</p>
-  <h2 id="est"><span class="sec">Section 11.9</span>Measuring G(iω) from steady-state data</h2>
+  <h2 id="est"><span class="sec">Section 10.9</span>Measuring G(iω) from steady-state data</h2>
   <p>The steady-state rule can be run backwards to <em>measure</em> a frequency response. Drive the system with \(u = U\cos\omega t\), wait for the transient to die, and fit \(y \approx \alpha\cos\omega t + \beta\sin\omega t\). Since \(U|G|\cos(\omega t + \phi) = U|G|\cos\phi\cos\omega t - U|G|\sin\phi\sin\omega t\),</p>
   $$G(i\omega) = \frac{\alpha - i\beta}{U}.$$
   <p>With noisy samples, \(\alpha\) and \(\beta\) come from least squares (Lesson 4): over whole periods, \(\alpha = \frac{2}{N}\sum y_j\cos\omega t_j\) and \(\beta = \frac2N\sum y_j\sin\omega t_j\). Repeating this at many frequencies gives a measured Bode plot, from which poles and zeros can be read.</p>
-  <h2 id="tc"><span class="sec">Section 11.10</span>Time-constant form and slope bookkeeping</h2>
+  <h2 id="tc"><span class="sec">Section 10.10</span>Time-constant form and slope bookkeeping</h2>
   <p>For sketching, write every real factor as \(1 + s/\alpha\) (<b>time-constant form</b>), so each factor is 1 at low frequency. Example: \(G(s) = \frac{-10(1 - s/4)}{(1 + s/2)(1 + s/3)}\) has \(G(0) = -10\) and</p>
   $$|G(i\omega)| = 10\frac{\sqrt{1 + \omega^2/16}}{\sqrt{(1 + \omega^2/4)(1 + \omega^2/9)}},\qquad \phi = \pi - \arctan\tfrac\omega4 - \arctan\tfrac\omega2 - \arctan\tfrac\omega3.$$
   <p>So \(u = -2 + 6\cos5t\) gives \(y_{ss} = 20 + 18.35\cos(5t + 0.025)\). The right-half-plane zero adds \(+20\) dB/decade like any zero, but its phase goes the other way.</p>
   <p><b>Slopes.</b> Each numerator factor \(1 + s/\alpha\) adds \(+20\) dB/decade once \(\omega &gt; |\alpha|\), and each denominator factor subtracts 20. For \(G = \frac{1 + s}{(1 + s/10)(1 + s/100)}\) the slope is \(0\) below 1, \(+20\) on \([1, 10]\), \(0\) on \([10, 100]\) and \(-20\) above 100. For \(G = \frac{s^2}{(1+s)^2(1 + s/10)^2}\) it is \(+40\) (double zero at 0), then \(0\) on \([1, 10]\), then \(-40\): a crude band-pass filter. Complex poles make sharper ones.</p>
 </div>
-<div class="prose"><h2 id="examples"><span class="sec">Section 11.11</span>Worked examples</h2></div>
+<div class="prose"><h2 id="examples"><span class="sec">Section 10.11</span>Worked examples</h2></div>
 <div class="tabs">
   <div class="tablist"><span class="tab-title">Worked examples</span>
-    <button>Ex 11.1 · Steady state</button><button>Ex 11.2 · Sum of sinusoids</button><button>Ex 11.3 · Sketch a Bode plot</button><button>Ex 11.4 · ωn, ζ, resonance</button><button>Ex 11.5 · No steady state</button></div>
+    <button>Ex 10.1 · Steady state</button><button>Ex 10.2 · Sum of sinusoids</button><button>Ex 10.3 · Sketch a Bode plot</button><button>Ex 10.4 · ωn, ζ, resonance</button><button>Ex 10.5 · No steady state</button></div>
   <div class="panel">
     <p>\(G(s) = \frac{4}{s+2}\), \(u(t) = 3\cos(2t)\). Find \(y_{ss}\).</p>
     <details><summary>Solution</summary>
@@ -170,7 +170,7 @@
   </div>
 </div>
 
-<div class="prose"><h2 id="practice"><span class="sec">Section 11.12</span>Practice problems</h2></div>
+<div class="prose"><h2 id="practice"><span class="sec">Section 10.12</span>Practice problems</h2></div>
 <div id="qz"></div>
 </main>
 <script src="../assets/js/cx.js"></script>
