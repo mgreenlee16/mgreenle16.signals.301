@@ -12,7 +12,7 @@
   <div class="eyebrow">Lesson 12 · Extra (beyond the official exam scope)</div>
   <h1>Discrete-Time Systems &amp; the Z Transform</h1>
   <p class="lead">Computers process samples \(x[0], x[1], x[2], \dots\), not continuous signals. A discrete-time system is a difference equation, and the Z transform does for it what the Laplace transform does for an ODE: it turns delays into multiplication, gives a transfer function \(G(z)\), and moves stability to the poles, which must now lie inside the unit circle. Every result from Lessons 5–7 and 10 has a discrete twin, and this lesson lists them side by side.</p>
-  <div class="note"><b>Not on the exams</b>The official exam scope (Chapters 1–7) does not include this lesson. It is kept as background; its problems are grouped under Extras on the Practice page and are left out of the Final practice exam.</div>
+  <div class="note"><b>Not on the exams</b>The Final covers Chapters 1–6 and does not include this lesson. It is kept as background; its problems are grouped under Extras on the Practice page and are left out of the Final practice exam.</div>
   <div class="note"><b>Convention</b>This page uses \(X(z) = \sum_{n\ge0}x[n]z^{-n}\), the convention MATLAB uses (<code>filter</code>, <code>tf(num,den,T)</code>). Some texts write \(\sum x[n]z^n\) instead. To convert, replace \(z\) by \(1/z\): the condition "poles inside the unit circle" then becomes "poles outside". Check which one your notes use before the Final.</div>
   <nav class="toc"><b>Contents</b><ol>
     <li><a href="#sys">Discrete-time signals and difference equations</a></li>

@@ -13,8 +13,8 @@
   const { C, abs, arg, tex, num } = CX;
   const { lin, ptex, fld, mc, fr } = root.GH;
   const R = QZ.R, PI = Math.PI;
-  const GROUP = { msd: "Mass–spring–damper", "z-transform": "Discrete time & Z transform", "state-space": "State space" };
-  const reg = (id, title, lesson, gen) => QZ.register(id, { title, exam: lesson === "z-transform" ? 4 : 3, group: GROUP[lesson], lesson }, gen); // exam 4 = extras beyond the official scope
+  const GROUP = { msd: "Mass–spring–damper", "z-transform": "Discrete time & Z transform", "state-space": "State space", bode: "Sinusoid response & Bode", filters: "Filters" };
+  const reg = (id, title, lesson, gen) => QZ.register(id, { title, exam: ["z-transform", "bode", "filters"].includes(lesson) ? 4 : 3, group: GROUP[lesson], lesson }, gen); // exam 4 = extras beyond the official scope
   const nearR = (a, b, tol = 1e-7) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
   const mat = M => `\\begin{bmatrix}${M.map(r => r.map(x => tex(x)).join("&")).join("\\\\")}\\end{bmatrix}`;
   const vec = v => mat(v.map(x => [x]));
@@ -288,5 +288,69 @@
       fields: [fld("M", A * abs(Gw)), fld("φ (rad)", arg(Gw), "ang")],
       sol: `<p>For \\(u[n] = e^{i\\theta n}\\), a stable system settles to \\(G(e^{i\\theta})e^{i\\theta n}\\): the frequency response is \\(G\\) on the unit circle, just as \\(G(i\\omega)\\) is \\(G\\) on the imaginary axis. With \\(G(z) = \\frac{${ptex(S.n, "z")}}{${ptex(S.d, "z")}}\\) and \\(z = e^{i${thT}} = ${CX.str(CX.polar(1, th), 4)}\\): \\(G = ${CX.str(Gw, 4)}\\). So \\(M = ${A}\\cdot${num(abs(Gw))} = ${num(A * abs(Gw))}\\) and \\(\\phi = ${num(arg(Gw))}\\) rad. Discrete frequencies repeat every \\(2\\pi\\), and \\(\\theta = \\pi\\) (alternating \\(\\pm1\\)) is the highest.</p>`,
       verify: () => { let y1 = 0, y2 = 0, u1 = 0, y = 0, N = 2000; for (let k = 0; k <= N; k++) { const u = A * Math.cos(th * k); y = S.c1 * y1 - S.c2 * y2 + S.b0 * u + S.b1 * u1; y2 = y1; y1 = y; u1 = u; } return nearR(y, A * abs(Gw) * Math.cos(th * N + arg(Gw)), 1e-6); } };
+  });
+
+  // ======================= FINAL REVIEW-SESSION TYPES =======================
+  // All-pass design: pick a so that (a − s)/(a + s) shifts a sinusoid by a given phase and keeps DC.
+  reg("rv-allpass", "Designing an all-pass filter for a phase shift", "filters", () => {
+    const w = R.pick([1, 2, 3, 4, 5]), A0 = R.int(1, 6), B = R.nz(-5, 5), lag = R.pick([PI / 2, PI / 2, PI / 3, 2 * PI / 3]), isSin = Math.random() < 0.6;
+    const a = w / Math.tan(lag / 2), wt = w === 1 ? "t" : `${w}t`, lagT = { [PI / 2]: "\\pi/2", [PI / 3]: "\\pi/3", [2 * PI / 3]: "2\\pi/3" }[lag];
+    const uT = `${A0} ${B < 0 ? "-" : "+"} ${Math.abs(B) === 1 ? "" : Math.abs(B)}\\${isSin ? "sin" : "cos"}(${wt})`;
+    let yT;
+    if (lag === PI / 2) { // sin(x − π/2) = −cos x, cos(x − π/2) = sin x
+      const c = isSin ? -B : B; yT = `${A0} ${c < 0 ? "-" : "+"} ${Math.abs(c) === 1 ? "" : Math.abs(c)}\\${isSin ? "cos" : "sin"}(${wt})`;
+    } else yT = `${A0} ${B < 0 ? "-" : "+"} ${Math.abs(B) === 1 ? "" : Math.abs(B)}\\${isSin ? "sin" : "cos"}(${wt} - ${lagT})`;
+    return { q: `<p>The input is \\(u(t) = ${uT}\\). Find an all-pass filter \\(B(s) = \\dfrac{a - s}{a + s}\\) (\\(a &gt; 0\\)) whose steady-state response is \\(y_{ss}(t) = ${yT}\\). Enter \\(a\\).</p>`,
+      fields: [fld("a", a)],
+      sol: `<p>An all-pass filter has \\(|B(i\\omega)| = 1\\) at every frequency, so it only shifts phase. The DC term must pass unchanged, so we need \\(B(0) = 1\\). That rules out \\(\\frac{s - a}{s + a}\\), which has \\(B(0) = -1\\) and would flip the sign of the constant ${A0}.</p><p>${lag === PI / 2 ? `Rewrite the target: ${isSin ? "\\(\\sin(x - \\pi/2) = -\\cos x\\)" : "\\(\\cos(x - \\pi/2) = \\sin x\\)"}, so \\(y_{ss}\\) is the input sinusoid delayed by \\(\\pi/2\\). ` : ""}By \\(y_{ss} = |B(i\\omega)|\\,(\\cdot)(\\omega t + \\angle B(i\\omega))\\) we need \\(\\angle B(i${w}) = -${lagT}\\).</p><p>For \\(B = \\frac{a - s}{a + s}\\), the numerator angle is \\(-\\arctan(\\omega/a)\\) and the denominator angle is \\(+\\arctan(\\omega/a)\\), so \\(\\angle B(i\\omega) = -2\\arctan(\\omega/a)\\). Set \\(2\\arctan(${w}/a) = ${lagT}\\): \\(${w}/a = \\tan(${lag === PI / 2 ? "\\pi/4" : lag === PI / 3 ? "\\pi/6" : "\\pi/3"})\\), so</p>$$a = ${lag === PI / 2 ? w : lag === PI / 3 ? `${w}\\sqrt3` : `${w}/\\sqrt3`} \\approx ${num(a)},\\qquad B(s) = \\frac{${num(a)} - s}{${num(a)} + s}.$$`,
+      verify: () => { const Bw = CX.div(C(a, -w), C(a, w)); return nearR(abs(Bw), 1) && nearR(CX.wrap(arg(Bw) + lag), 0, 1e-9); } };
+  });
+
+  // Reading a second-order Bode plot: ωn from the corner, ζ from the resonant peak, and the asymptotic response.
+  reg("rv-bode-read", "Reading a second-order Bode plot", "bode", () => {
+    const wn = R.pick([2, 5, 10, 20, 50]), zeta = R.pick([0.01, 0.02, 0.025, 0.05, 0.1]);
+    const peak = 1 / (2 * zeta * Math.sqrt(1 - zeta * zeta)), P = Math.round(200 * Math.log10(peak)) / 10;
+    const r = R.pick([0.05, 0.2, 0.5, 2, 5, 11, 20]), w = wn * r, U = R.int(1, 6);
+    const mag = r <= 1 ? 1 : 1 / (r * r);
+    const phDeg = r <= 0.1 ? 0 : r >= 10 ? -180 : -90 * (1 + Math.log10(r));
+    return { q: `<p>The Bode magnitude of \\(G(s) = \\dfrac{\\omega_n^2}{s^2 + 2\\zeta\\omega_ns + \\omega_n^2}\\) is flat at 0 dB at low frequency. Its straight-line asymptotes meet at \\(\\omega = ${wn}\\) rad/s, after which they fall at \\(-40\\) dB/decade, and the true curve has a sharp resonant peak of \\(${P}\\) dB. (i) Find \\(\\omega_n\\) and \\(\\zeta\\). (ii) Using the <b>asymptotic</b> plot (magnitude and the straight-line phase from \\(0^\\circ\\) at \\(\\omega_n/10\\) to \\(-180^\\circ\\) at \\(10\\omega_n\\)), find the steady-state output for \\(u = ${U}\\cos(${num(w)}t)\\) in the form \\(M\\cos(${num(w)}t + \\phi)\\).</p>`,
+      fields: [fld("ωn", wn), fld("ζ", zeta, "num", 2e-3), fld("M", U * mag, "num", 0.01 * Math.min(1, U * mag)), fld("φ (degrees)", phDeg, "num", 0.01)],
+      sol: `<p>(i) The asymptotes of a second-order factor break at \\(\\omega_n\\), so \\(\\omega_n = ${wn}\\) rad/s. For small \\(\\zeta\\) the peak is \\(|G(i\\omega_r)| = \\frac{1}{2\\zeta\\sqrt{1 - \\zeta^2}} \\approx \\frac{1}{2\\zeta}\\). \\(${P}\\) dB is a gain of \\(10^{${P}/20} \\approx ${num(10 ** (P / 20))}\\), so \\(\\zeta \\approx \\frac{1}{2\\cdot${num(10 ** (P / 20))}} \\approx ${num(1 / (2 * 10 ** (P / 20)))}\\), i.e. \\(\\zeta = ${zeta}\\) and \\(G(s) = \\frac{${wn * wn}}{s^2 + ${num(2 * zeta * wn)}s + ${wn * wn}}\\).</p><p>(ii) \\(\\omega/\\omega_n = ${num(r)}\\). ${r <= 1 ? "Below the corner the magnitude asymptote is 0 dB, gain 1." : `Above the corner the asymptote is \\(-40\\log_{10}(${num(r)}) = ${num(-40 * Math.log10(r))}\\) dB, gain \\((\\omega_n/\\omega)^2 = ${num(mag)}\\).`} ${r <= 0.1 ? "Below \\(\\omega_n/10\\) the phase asymptote is \\(0^\\circ\\)." : r >= 10 ? "Above \\(10\\omega_n\\) the phase asymptote is \\(-180^\\circ\\)." : `The phase line falls \\(90^\\circ\\) per decade through \\(-90^\\circ\\) at \\(\\omega_n\\): \\(\\phi = -90^\\circ(1 + \\log_{10}${num(r)}) = ${num(phDeg)}^\\circ\\).`} So</p>$$y_{ss}(t) \\approx ${num(U * mag)}\\cos\\big(${num(w)}t ${phDeg === 0 ? "" : `- ${num(-phDeg)}^\\circ`}\\big).$$<p>The exact values (from \\(G(i\\omega)\\)) are \\(M = ${num(U * abs(CX.div(C(wn * wn), C(wn * wn - w * w, 2 * zeta * wn * w))))}\\) and \\(\\phi = ${num(arg(CX.div(C(wn * wn), C(wn * wn - w * w, 2 * zeta * wn * w))) * 180 / PI)}^\\circ\\); the asymptotes are least accurate near \\(\\omega_n\\), where the resonance lives.</p>`,
+      verify: () => nearR(1 / (2 * zeta * Math.sqrt(1 - zeta * zeta)), abs(CX.div(C(wn * wn), C(wn * wn * (1 - 2 * zeta * zeta) - wn * wn, 2 * zeta * wn * wn * Math.sqrt(1 - 2 * zeta * zeta))))) && nearR(1 / (2 * 10 ** (P / 20)), zeta, 0.02) };
+  });
+
+  // Realizing a proper G(s) with equal degrees and a non-monic denominator.
+  reg("rv-realize", "Realizing a proper G(s): divide, then the canonical form", "state-space", () => {
+    const k = R.pick([2, 2, 3, 4]), d = [1, R.int(-3, 4), R.int(-3, 4), R.nz(-4, 5)], D = R.nz(-3, 3), rr = [R.int(-8, 8), R.int(-8, 8), R.nz(-8, 8)];
+    const num3 = addP(d.map(x => D * x), rr).map(x => k * x), den3 = d.map(x => k * x);
+    const asc = p => { const c = p.slice().reverse(), t = []; c.forEach((x, i) => { if (x) t.push([x, i === 0 ? "" : i === 1 ? "s" : `s^${i}`]); }); return lin(t); };
+    const Cr = rr.slice().reverse(), Ar = d.slice(1).reverse().map(x => -x); // C = [r0 r1 r2], last row of A = [−d0 −d1 −d2]
+    const A = [[0, 1, 0], [0, 0, 1], Ar];
+    return { q: `<p>Find a state-space realization of</p>$$G(s) = \\frac{${asc(num3)}}{${asc(den3)}}$$<p>in controllable canonical form: \\(A = \\begin{bmatrix}0&amp;1&amp;0\\\\0&amp;0&amp;1\\\\a_1&amp;a_2&amp;a_3\\end{bmatrix}\\), \\(B = \\begin{bmatrix}0\\\\0\\\\1\\end{bmatrix}\\), \\(C = [c_1\\ c_2\\ c_3]\\), and \\(D\\). Enter \\(D, c_1, c_2, c_3, a_1, a_2, a_3\\).</p>`,
+      fields: [fld("D", D), fld("c₁", Cr[0]), fld("c₂", Cr[1]), fld("c₃", Cr[2]), fld("a₁", Ar[0]), fld("a₂", Ar[1]), fld("a₃", Ar[2])],
+      sol: `<p><b>1. Sort and make the denominator monic.</b> Write both in descending powers and divide top and bottom by ${k}:</p>$$G = \\frac{${ptex(num3)}}{${ptex(den3)}} = \\frac{${ptex(num3.map(x => x / k))}}{${ptex(d)}}.$$<p><b>2. Split off the direct term.</b> The degrees are equal, so \\(D = G(\\infty) = ${D}\\) (ratio of the leading coefficients). Subtract \\(${D}\\times\\)denominator from the numerator:</p>$$G = ${D} + \\frac{${ptex(rr)}}{${ptex(d)}}.$$<p><b>3. Read off the canonical form.</b> The last row of \\(A\\) is minus the denominator coefficients in ascending order, \\([${Ar.join(",\\ ")}]\\), and \\(C\\) is the strictly proper numerator in ascending order:</p>$$A = ${mat(A)},\\quad B = \\begin{bmatrix}0\\\\0\\\\1\\end{bmatrix},\\quad C = ${mat([Cr])},\\quad D = ${D}.$$<p>Check: \\((sI - A)^{-1}B = \\frac{1}{d(s)}[1,\\ s,\\ s^2]^T\\), so \\(C(sI-A)^{-1}B + D\\) rebuilds \\(G\\). Forgetting to divide by ${k} first, or forgetting \\(D\\), are the two classic mistakes.</p>`,
+      verify: () => { const s0 = C(0.3, 1.1), Z = A.map((r, i) => r.map((x, j) => CX.sub(i === j ? s0 : C(0), C(x)))), dz = cdet(Z);
+        const x3 = CX.div(cdet(Z.map((r, i) => r.map((z, j) => (j === 2 ? C(i === 2 ? 1 : 0) : z)))), dz), x2 = CX.div(cdet(Z.map((r, i) => r.map((z, j) => (j === 1 ? C(i === 2 ? 1 : 0) : z)))), dz), x1 = CX.div(cdet(Z.map((r, i) => r.map((z, j) => (j === 0 ? C(i === 2 ? 1 : 0) : z)))), dz);
+        const Gs = CX.add(CX.add(CX.add(CX.mul(Cr[0], x1), CX.mul(Cr[1], x2)), CX.mul(Cr[2], x3)), C(D));
+        return CX.near(Gs, CX.div(CX.polyval(num3, s0), CX.polyval(den3, s0)), 1e-9); } };
+  });
+
+  // Two-mass system driven by u = U0 + U1 cos ωt: steady state of one coordinate.
+  reg("rv-msd-sin", "Steady state of Mq̈ + Φq̇ + Kq = bu to a constant plus a sinusoid", "msd", () => {
+    const { M, K, P } = chain2({ damped: true }), b = [R.int(0, 3), R.int(0, 3)], i = R.int(0, 1), w = R.pick([1, 1, 2]), U0 = R.nz(-3, 3), U1 = R.nz(-3, 3);
+    if (!b[0] && !b[1]) return null;
+    const e = (a, c) => [M[a][c], P[a][c], K[a][c]], d = detPoly2(M, P, K);
+    const adj = [[e(1, 1), e(0, 1).map(x => -x)], [e(1, 0).map(x => -x), e(0, 0)]];
+    const N = addP(adj[i][0].map(x => x * b[0]), adj[i][1].map(x => x * b[1]));
+    const g0 = N[N.length - 1] / d[d.length - 1], Gw = CX.div(CX.polyval(N, C(0, w)), CX.polyval(d, C(0, w)));
+    const dc = U0 * g0, cc = U1 * Gw.re, ss = -U1 * Gw.im, wt = w === 1 ? "t" : `${w}t`;
+    return { q: `<p>\\(M\\ddot q + \\Phi\\dot q + Kq = bu\\) with \\(M = ${mat(M)}\\), \\(\\Phi = ${mat(P)}\\), \\(K = ${mat(K)}\\), \\(b = ${vec(b)}\\), and \\(u(t) = ${lin([[U0, ""], [U1, `\\cos ${wt}`]])}\\). Write the steady state of \\(q_${i + 1}\\) as \\(q_{${i + 1},ss}(t) = c_0 + c_1\\cos ${wt} + c_2\\sin ${wt}\\). Enter \\(c_0, c_1, c_2\\).</p>`,
+      fields: [fld("c₀", dc), fld("c₁", cc), fld("c₂", ss)],
+      sol: `<p>\\(M, \\Phi, K\\) are positive definite, so the system is stable and a steady state exists. With \\(Z(s) = s^2M + s\\Phi + K\\), \\(Q = Z^{-1}bU\\) and \\(Z^{-1} = \\operatorname{adj}Z/\\det Z\\):</p>$$G_${i + 1}(s) = \\frac{Q_${i + 1}}{U} = \\frac{${ptex(N)}}{${ptex(d)}}.$$<p><b>Constant part:</b> \\(G_${i + 1}(0) = ${tex(g0)}\\) (equivalently \\((K^{-1}b)_${i + 1}\\)), so \\(c_0 = ${tex(U0)}\\cdot${tex(g0)} = ${num(dc)}\\).</p><p><b>Sinusoid:</b> \\(G_${i + 1}(i${w}) = ${CX.str(Gw, 4)}\\). The response to \\(${U1}\\cos ${wt}\\) is \\(${U1}\\,\\Re\\{G_${i + 1}(i${w})e^{i${wt}}\\} = ${U1}\\big(\\Re G\\cos ${wt} - \\Im G\\sin ${wt}\\big)\\), so \\(c_1 = ${num(cc)}\\), \\(c_2 = ${num(ss)}\\). (Amplitude \\(${num(Math.hypot(cc, ss))}\\), phase \\(\\angle G = ${num(arg(Gw))}\\) rad.) The velocity \\(\\dot q_{${i + 1}}\\) uses \\(sG_${i + 1}\\), or just differentiate.</p>`,
+      verify: () => { // simulate the 4-state system with RK4 until the transient dies out
+        const Mi = inv2(M), f = (t, x) => { const q = [x[0], x[1]], v = [x[2], x[3]], u = U0 + U1 * Math.cos(w * t), r = [0, 1].map(k => b[k] * u - K[k][0] * q[0] - K[k][1] * q[1] - P[k][0] * v[0] - P[k][1] * v[1]), a = mv(Mi, r); return [v[0], v[1], a[0], a[1]]; };
+        let x = [0, 0, 0, 0], t = 0; const h = 0.004, T = 160;
+        while (t < T - 1e-9) { const k1 = f(t, x), k2 = f(t + h / 2, x.map((y, j) => y + h / 2 * k1[j])), k3 = f(t + h / 2, x.map((y, j) => y + h / 2 * k2[j])), k4 = f(t + h, x.map((y, j) => y + h * k3[j])); x = x.map((y, j) => y + h / 6 * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j])); t += h; }
+        return nearR(x[i], dc + cc * Math.cos(w * t) + ss * Math.sin(w * t), 1e-4); } };
   });
 })(typeof window !== "undefined" ? window : globalThis);

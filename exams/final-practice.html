@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final Practice Exams · Learn Signals</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+  .prob { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: .8rem 1rem; margin: 1rem 0; }
+  .prob h4 { margin: 0 0 .4rem; font-family: var(--sans); font-size: .95rem; }
+  .prob h4 .tag { font-size: .78rem; color: var(--accent); margin-left: .5rem; font-weight: 600; }
+  .prob details { margin-top: .5rem; }
+  .prob summary { cursor: pointer; color: var(--accent); font-family: var(--sans); font-weight: 600; font-size: .9rem; }
+  .prob .tip { font-family: var(--sans); font-size: .85rem; color: var(--muted); margin-top: .4rem; }
+  .offscope { opacity: .92; border-style: dashed; }
+  .offtag { display: inline-block; font-family: var(--sans); font-size: .72rem; font-weight: 600; color: var(--muted); border: 1px dashed var(--border); border-radius: 6px; padding: 0 .35rem; margin: 0 .2rem; }
+</style>
+</head>
+<body data-root="../" data-section="exams">
+<main>
+<div class="prose">
+  <div class="eyebrow">Final · The posted practice finals and review problems, worked</div>
+  <h1>Final Practice Exams &amp; Review Problems</h1>
+  <p class="lead">Every problem from the three review documents: <b>Final Practice #1</b> (August 2025), <b>Final Practice #2</b> (the Summer 2024 final) and the <b>Final Exam Review Session</b> problem set. Each is restated with a full worked solution, and every answer was checked numerically. Try each one on paper first, then open the solution. Each part ends with a generator that writes new problems of the same types, and Part 5 is a mock final.</p>
+  <div class="note"><b>What is on the Final</b>Dec. 15, 2026, 10:30 am – 12:30 pm, PHY 114. The scope is <b>Chapters 1–6</b>: <i>"Note that the chapter of filtering is EXCLUDED"</i>, and <i>"Butterworth is not included."</i> The condensed notes to prepare are Prepare, Fourier Series, DFT, Laplace 1, States 1 and Spring. You may bring one handwritten, double-sided, letter-size crib sheet (with your name on it; it is handed in) and a non-programmable, non-graphing scientific calculator. So the review-session problems on <b>Bode plots, Butterworth filters and all-pass filters</b> are marked <span class="offtag">not on the Final</span> below. Everything else on these documents is in scope. Full details are on the <a href="final.html">Final review</a>.</div>
+  <nav class="toc"><b>Contents</b><ol>
+    <li><a href="#crib">What to put on your crib sheet</a></li>
+    <li><a href="#p1">Final Practice #1 (August 2025)</a></li>
+    <li><a href="#p2">Final Practice #2 (Summer 2024 final)</a></li>
+    <li><a href="#rev">Review-session problems</a></li>
+    <li><a href="#mock">Mock final generator</a></li>
+  </ol></nav>
+
+  <h2 id="crib"><span class="sec">Part 1</span>What to put on your crib sheet</h2>
+  <p>Practice #2 printed a Laplace table on its last page (the same table as Exam 2, reproduced on the <a href="exam2-practice.html#table">Exam 2 practice page</a>). Don't count on one being printed this time: put the table on your crib sheet. The two practice finals share a pattern: a Fourier-series problem, two or three Laplace problems (a piecewise transform, a delayed inverse, an ODE with initial conditions), and one or two multi-part "everything" problems (transfer function, BIBO stability, state-space realization, step response, final value theorem), plus state space and the mass–spring–damper. Worth having on the sheet:</p>
+  <ul>
+    <li>\(a_k = \frac1\tau\int_0^\tau f(t)e^{ik\omega_0t}dt\) (the course sign convention), \(\alpha_k = 2\Re a_k\), \(\beta_k = 2\Im a_k\), Parseval \(\frac1\tau\int|f|^2 = \sum|a_k|^2\), and the trig identities for powers and products.</li>
+    <li>The Laplace table, derivative rules \(sY - y(0)\) and \(s^2Y - sy(0) - \dot y(0)\), the delay rule, cover-up, and the complex-pole row \(\gamma\to 2\Re\gamma\,e^{at}\cos\omega t - 2\Im\gamma\,e^{at}\sin\omega t\).</li>
+    <li>\(G(s) = C(sI - A)^{-1}B + D\), the \(2\times2\) inverse, \(e^{At} = \mathcal L^{-1}(sI - A)^{-1}\), the controllable canonical form, BIBO \(\iff\) poles in \(\Re s &lt; 0\), and the final value theorem with its condition.</li>
+    <li>\(M\ddot q + \Phi\dot q + Kq = bu\): \(Q = (s^2M + s\Phi + K)^{-1}bU\), \(A = \begin{bmatrix}0 &amp; I\\ -M^{-1}K &amp; -M^{-1}\Phi\end{bmatrix}\), \(B = \begin{bmatrix}0\\ M^{-1}b\end{bmatrix}\), \(q(\infty) = K^{-1}bu_0\), and Sylvester's criterion.</li>
+  </ul>
+</div>
+
+<div class="prose">
+  <h2 id="p1"><span class="sec">Part 2</span>Final Practice #1 (August 2025)</h2>
+  <p>A 2.5-hour exam with four problems. That exam allowed notes and MATLAB; yours does not, so keep the arithmetic exact.</p>
+
+  <div class="prob"><h4>P1 · Fourier series <span class="tag">step function in L²(0, 2)</span></h4>
+    <p>\(f(t) = 1\) on \(0 \le t &lt; 1\) and \(f(t) = -2\) on \(1 \le t &lt; 2\). Find the Fourier series \(f(t) = \sum_{k=-\infty}^{\infty}a_ke^{-ik\pi t}\).</p>
+    <details><summary>Solution</summary>
+    <p>\(\tau = 2\), \(\omega_0 = \pi\), and \(a_k = \frac12\int_0^2f(t)e^{ik\pi t}dt\).</p>
+    <p><b>\(k = 0\):</b> \(a_0 = \frac12(1\cdot1 - 2\cdot1) = -\frac12\), the average value.</p>
+    <p><b>\(k \ne 0\):</b> with \(e^{ik\pi} = (-1)^k\),</p>
+    $$\int_0^1e^{ik\pi t}dt = \frac{(-1)^k - 1}{ik\pi},\qquad \int_1^2e^{ik\pi t}dt = \frac{1 - (-1)^k}{ik\pi},$$
+    $$a_k = \frac12\left[\frac{(-1)^k - 1}{ik\pi} - 2\,\frac{1 - (-1)^k}{ik\pi}\right] = \frac{3\big((-1)^k - 1\big)}{2ik\pi}.$$
+    <p>So \(a_k = 0\) for even \(k \ne 0\), and for odd \(k\), \(a_k = \frac{-3}{ik\pi} = \frac{3i}{k\pi}\):</p>
+    $$f(t) = -\frac12 + \sum_{k\ \text{odd}}\frac{3i}{k\pi}e^{-ik\pi t} = -\frac12 + \sum_{k = 1, 3, 5, \dots}\frac{6}{k\pi}\sin(k\pi t).$$
+    <p>Check: \(f + \frac12\) is \(\pm\frac32\), an odd square wave, so only sines appear. At \(t = \frac12\): \(-\frac12 + \frac6\pi\left(1 - \frac13 + \frac15 - \cdots\right) = -\frac12 + \frac6\pi\cdot\frac\pi4 = 1\). ✓</p></details></div>
+
+  <div class="prob"><h4>P2 · Laplace transform <span class="tag">ODE where a factor cancels</span></h4>
+    <p>Solve \(\ddot y + 10\dot y + 21y = 6e^{-t}\), \(y(0) = 0\), \(\dot y(0) = 1\).</p>
+    <details><summary>Solution</summary>
+    <p>\(s^2Y - 1 + 10sY + 21Y = \frac{6}{s+1}\), with \(s^2 + 10s + 21 = (s+3)(s+7)\):</p>
+    $$Y = \frac{1}{(s+3)(s+7)} + \frac{6}{(s+1)(s+3)(s+7)} = \frac{s + 7}{(s+1)(s+3)(s+7)} = \frac{1}{(s+1)(s+3)} = \frac{1/2}{s+1} - \frac{1/2}{s+3}.$$
+    $$y(t) = \tfrac12\left(e^{-t} - e^{-3t}\right).$$
+    <p>Check: \(y(0) = 0\), \(\dot y(0) = \frac12(-1 + 3) = 1\). ✓</p></details></div>
+
+  <div class="prob"><h4>P3 · More Laplace transform <span class="tag">ramp, then exponential</span></h4>
+    <p>\(f(t) = t\) on \(0 \le t &lt; 1\), \(e^{t-1}\) on \(1 \le t &lt; 2\), and \(0\) otherwise. Find \(F(s)\).</p>
+    <details><summary>Solution</summary>
+    <p>\(f = t[1(t) - 1(t-1)] + e^{t-1}[1(t-1) - 1(t-2)]\). Write each term in the variable of its own delay: \(t = (t-1) + 1\) and \(e^{t-1} = e\cdot e^{t-2}\). Then:</p>
+    $$F(s) = \frac{1}{s^2} - e^{-s}\left(\frac{1}{s^2} + \frac1s\right) + \frac{e^{-s}}{s-1} - \frac{e\,e^{-2s}}{s-1}.$$
+    <p>Numerical check at \(s = 2\): direct integration and the formula both give \(0.23405\).</p></details></div>
+
+  <div class="prob"><h4>P4 · Everything <span class="tag">G, stability, realization, step, limit</span></h4>
+    <p>\(\ddot y + 8\dot y + 12y = u\). (1) Find \(G(s)\). (2) Is \(G\) stable? Why? (3) Give a state-space realization. (4) Find \(y(t)\) for \(u = 5\), \(y(0) = \dot y(0) = 0\). (5) Find \(\lim_{t\to\infty}y(t)\) from (4), and verify it with the final value theorem.</p>
+    <details><summary>Solution</summary>
+    <p>(1) \(G(s) = \frac{1}{s^2 + 8s + 12} = \frac{1}{(s+2)(s+6)}\).</p>
+    <p>(2) Yes, BIBO stable: both poles \(-2, -6\) have negative real part, so \(g(t) = \frac14(e^{-2t} - e^{-6t})\) is absolutely integrable.</p>
+    <p>(3) With \(x = (y, \dot y)\): \(A = \begin{bmatrix}0 &amp; 1\\ -12 &amp; -8\end{bmatrix}\), \(B = \begin{bmatrix}0\\1\end{bmatrix}\), \(C = \begin{bmatrix}1 &amp; 0\end{bmatrix}\), \(D = 0\). Check: \(\det(sI - A) = s^2 + 8s + 12\).</p>
+    <p>(4) \(Y = \frac{5}{s(s+2)(s+6)} = \frac{5/12}{s} - \frac{5/8}{s+2} + \frac{5/24}{s+6}\), so</p>
+    $$y(t) = \tfrac{5}{12} - \tfrac58e^{-2t} + \tfrac{5}{24}e^{-6t}.$$
+    <p>(5) The exponentials die out, so \(\lim y = \frac5{12}\). Final value theorem (valid because \(G\) is stable): \(\lim y = \lim_{s\to0}sY = 5G(0) = \frac5{12}\). ✓</p></details></div>
+</div>
+<div class="prose"><p><b>Drill these types:</b> Fourier coefficients of piecewise signals, piecewise Laplace transforms, ODEs with initial conditions, and the "everything" problem.</p></div>
+<div id="qzp1"></div>
+
+<div class="prose">
+  <h2 id="p2"><span class="sec">Part 3</span>Final Practice #2 (Summer 2024 final)</h2>
+  <p>Eight problems, with a handwritten cheat sheet and a non-graphing calculator, the same conditions as your Final. Problems 3, 4, 5, 7 and 8 also appear in the <a href="exam2-practice.html#set">Exam 2 practice set</a>; here they are solved in full, including the state-space and stability parts.</p>
+
+  <div class="prob"><h4>P1 · Fourier coefficients, power spectrum, power and error <span class="tag">10 pts</span></h4>
+    <p>\(f(t) = 2 + 8\sin(t)\cos^3(t) - \cos(4t)\) in \(L^2(0, 2\pi)\). (1) Find the nonzero \(a_k\). (2) Plot the power spectrum. (3) Find the total power \(\frac1{2\pi}\int_0^{2\pi}|f|^2dt\). (4) With \(p(t) = 2 - \cos4t\), find \(\|f - p\|^2 = \frac1{2\pi}\int_0^{2\pi}|f - p|^2dt\).</p>
+    <details><summary>Solution</summary>
+    <p><b>Expand with identities first.</b> \(\sin t\cos^3t = (\sin t\cos t)\cos^2t = \frac12\sin2t\cdot\frac{1 + \cos2t}{2} = \frac14\sin2t + \frac14\sin2t\cos2t = \frac14\sin2t + \frac18\sin4t\). So</p>
+    $$f(t) = 2 + 2\sin2t + \sin4t - \cos4t.$$
+    <p>(1) Use \(f = \sum a_ke^{-ikt}\) (\(\omega_0 = 1\)) with \(\sin\theta = \frac{e^{i\theta} - e^{-i\theta}}{2i}\), so the coefficient of \(e^{-i\theta}\) in \(\sin\theta\) is \(-\frac{1}{2i} = \frac i2\), and in \(\cos\theta\) it is \(\frac12\):</p>
+    $$a_0 = 2,\quad a_2 = i,\quad a_{-2} = -i,\quad a_4 = -\tfrac12 + \tfrac12i,\quad a_{-4} = -\tfrac12 - \tfrac12i.$$
+    <p>Check: \(a_4e^{-4it} + a_{-4}e^{4it} = 2\Re\{(-\frac12 + \frac i2)(\cos4t - i\sin4t)\} = -\cos4t + \sin4t\). ✓</p>
+    <p>(2) The power spectrum is \(|a_k|^2\) against \(k\) (or \(k\omega_0\)): spikes of height \(4\) at \(k = 0\), \(1\) at \(k = \pm2\), and \(\frac12\) at \(k = \pm4\), and zero elsewhere.</p>
+    <p>(3) Parseval: \(\sum|a_k|^2 = 4 + 1 + 1 + \frac12 + \frac12 = 7\). (Check: \(2^2 + \frac{2^2}{2} + \frac{1}{2} + \frac12 = 7\).)</p>
+    <p>(4) \(f - p = 2\sin2t + \sin4t\), whose coefficients are \(a_{\pm2}\) and \(\frac{\pm i}{2}\) at \(\pm4\). So \(\|f - p\|^2 = 1 + 1 + \frac14 + \frac14 = \frac52\). This equals the total power (7) minus the power that \(p\) captures (\(4 + \frac12\)), because \(p\) is a sum of some of the orthogonal pieces of \(f\).</p></details></div>
+
+  <div class="prob"><h4>P2 · Cosine–sine Fourier series <span class="tag">10 pts · triangle wave</span></h4>
+    <p>\(f(t) = t\) on \(0 \le t &lt; 1\) and \(2 - t\) on \(1 \le t &lt; 2\), in \(L^2(0, 2)\). Find \(a_0\), \(\alpha_k\), \(\beta_k\) in \(f = a_0 + \sum_{k\ge1}\alpha_k\cos(k\pi t) + \beta_k\sin(k\pi t)\).</p>
+    <details><summary>Solution</summary>
+    <p>\(\tau = 2\), \(\omega_0 = \pi\). The average is \(a_0 = \frac12\int_0^2f\,dt = \frac12\cdot1 = \frac12\) (a triangle of base 2 and height 1).</p>
+    <p><b>Symmetry:</b> extended periodically, \(f(-t) = f(2 - t) = t = f(t)\), so \(f\) is even and every \(\beta_k = 0\).</p>
+    <p>\(\alpha_k = \frac{2}{\tau}\int_0^2f\cos(k\pi t)dt = 2\int_0^1t\cos(k\pi t)dt\) (the two halves are equal by symmetry about \(t = 1\)). Integrate by parts:</p>
+    $$\int_0^1t\cos(k\pi t)dt = \left[\frac{t\sin k\pi t}{k\pi}\right]_0^1 + \left[\frac{\cos k\pi t}{(k\pi)^2}\right]_0^1 = \frac{(-1)^k - 1}{k^2\pi^2}.$$
+    $$\alpha_k = \frac{2\big((-1)^k - 1\big)}{k^2\pi^2} = \begin{cases}-\dfrac{4}{k^2\pi^2} &amp; k \text{ odd}\\ 0 &amp; k \text{ even}\end{cases},\qquad \beta_k = 0,$$
+    $$f(t) = \frac12 - \frac{4}{\pi^2}\left(\cos\pi t + \frac{\cos3\pi t}{9} + \frac{\cos5\pi t}{25} + \cdots\right).$$
+    <p>Check at \(t = 0\): \(\frac12 - \frac4{\pi^2}\cdot\frac{\pi^2}{8} = 0 = f(0)\). ✓</p></details></div>
+
+  <div class="prob"><h4>P3 · Laplace transform <span class="tag">10 pts · t², then a damped cosine</span></h4>
+    <p>\(f(t) = t^2\) on \(0 \le t &lt; 1\), \(e^{t-1}\cos(t-1)\) on \(1 \le t &lt; 2\), and \(0\) otherwise. Find \(F(s)\).</p>
+    <details><summary>Solution</summary>
+    <p><b>Piece 1:</b> \(t^2[1(t) - 1(t-1)]\). To delay \(t^2\) by 1, expand around \(t = 1\): \(t^2 = (t-1)^2 + 2(t-1) + 1\). So \(\mathcal L\{t^21(t-1)\} = e^{-s}\left(\frac{2}{s^3} + \frac{2}{s^2} + \frac1s\right)\).</p>
+    <p><b>Piece 2:</b> switching on at 1 is already in delayed form: \(e^{-s}\frac{s-1}{(s-1)^2 + 1}\). To switch off at 2, write \(\tau = t - 2\): \(e^{t-1}\cos(t-1) = e\,e^{\tau}(\cos\tau\cos1 - \sin\tau\sin1)\), whose delayed transform is \(e\,e^{-2s}\frac{(s-1)\cos1 - \sin1}{(s-1)^2+1}\).</p>
+    $$F(s) = \frac{2}{s^3} - e^{-s}\left(\frac{2}{s^3} + \frac{2}{s^2} + \frac1s\right) + e^{-s}\frac{s-1}{(s-1)^2+1} - e^{1-2s}\,\frac{(s-1)\cos1 - \sin1}{(s-1)^2+1}.$$</details></div>
+
+  <div class="prob"><h4>P4 · Inverse Laplace transform <span class="tag">10 pts · delay and a complex pair</span></h4>
+    <p>\(G(s) = \dfrac{(-3s + 5)e^{-s}}{s[(s+1)^2 + 4]}\). Find \(g(t)\).</p>
+    <details><summary>Solution</summary>
+    <p>Set aside \(e^{-s}\): \(H = \frac{-3s + 5}{s[(s+1)^2+4]}\). Cover-up at 0: \(\frac{5}{5} = 1\). Subtract \(\frac1s\):</p>
+    $$H - \frac1s = \frac{-3s + 5 - (s^2 + 2s + 5)}{s[(s+1)^2+4]} = -\frac{s + 5}{(s+1)^2 + 4} = -\frac{s + 1}{(s+1)^2 + 2^2} - 2\cdot\frac{2}{(s+1)^2 + 2^2}.$$
+    <p>So \(h(t) = 1 - e^{-t}\cos2t - 2e^{-t}\sin2t\), and the delay gives</p>
+    $$g(t) = \big[1 - e^{-(t-1)}\cos2(t-1) - 2e^{-(t-1)}\sin2(t-1)\big]1(t-1).$$</details></div>
+
+  <div class="prob"><h4>P5 · ODE by Laplace <span class="tag">10 pts</span></h4>
+    <p>Solve \(\ddot y + 8\dot y + 15y = 6e^{-t}\), \(y(0) = 2\), \(\dot y(0) = 1\).</p>
+    <details><summary>Solution</summary>
+    <p>\(s^2Y - 2s - 1 + 8(sY - 2) + 15Y = \frac{6}{s+1}\), with \(s^2 + 8s + 15 = (s+3)(s+5)\):</p>
+    $$Y = \frac{2s + 17}{(s+3)(s+5)} + \frac{6}{(s+1)(s+3)(s+5)} = \left(\frac{11/2}{s+3} - \frac{7/2}{s+5}\right) + \left(\frac{3/4}{s+1} - \frac{3/2}{s+3} + \frac{3/4}{s+5}\right),$$
+    $$y(t) = \tfrac34e^{-t} + 4e^{-3t} - \tfrac{11}{4}e^{-5t}.$$
+    <p>Check: \(y(0) = \frac34 + 4 - \frac{11}4 = 2\) ✓ and \(\dot y(0) = -\frac34 - 12 + \frac{55}4 = 1\) ✓.</p></details></div>
+
+  <div class="prob"><h4>P6 · State space <span class="tag">20 pts · G, stability, e^{At}, impulse and step</span></h4>
+    <p>\(A = \begin{bmatrix}-4 &amp; 3\\ -3 &amp; -4\end{bmatrix}\), \(B = \begin{bmatrix}0\\1\end{bmatrix}\), \(C = \begin{bmatrix}1 &amp; 2\end{bmatrix}\), \(D = 0\), zero initial conditions. (1) Find \(G(s)\). (2) Is \(G\) BIBO stable? Why? (3) Find \(e^{At}\). (4) Find \(y(t)\) for \(u = \delta(t)\). (5) Find \(\lim_{t\to\infty}y(t)\) for \(u = 2\cdot1_+(t)\).</p>
+    <details><summary>Solution</summary>
+    <p>(1) \(sI - A = \begin{bmatrix}s+4 &amp; -3\\ 3 &amp; s+4\end{bmatrix}\), \(\det = (s+4)^2 + 9 = s^2 + 8s + 25\), and</p>
+    $$(sI - A)^{-1} = \frac{1}{(s+4)^2 + 9}\begin{bmatrix}s+4 &amp; 3\\ -3 &amp; s+4\end{bmatrix},\quad (sI-A)^{-1}B = \frac{1}{(s+4)^2+9}\begin{bmatrix}3\\ s+4\end{bmatrix},$$
+    $$G(s) = \frac{3 + 2(s+4)}{(s+4)^2 + 9} = \frac{2s + 11}{s^2 + 8s + 25}.$$
+    <p>(2) Yes: the poles \(-4 \pm 3i\) (the eigenvalues of \(A\)) have negative real part, so the impulse response decays exponentially and is absolutely integrable.</p>
+    <p>(3) Invert entry by entry with \(\frac{s+4}{(s+4)^2+9}\to e^{-4t}\cos3t\) and \(\frac{3}{(s+4)^2+9}\to e^{-4t}\sin3t\):</p>
+    $$e^{At} = e^{-4t}\begin{bmatrix}\cos3t &amp; \sin3t\\ -\sin3t &amp; \cos3t\end{bmatrix}.$$
+    <p>(\(A = -4I + 3J\), with \(J\) a rotation generator, so \(e^{At}\) is a decaying rotation. Check: \(e^{A\cdot0} = I\).)</p>
+    <p>(4) \(y = g(t) = Ce^{At}B = \begin{bmatrix}1 &amp; 2\end{bmatrix}e^{-4t}\begin{bmatrix}\sin3t\\ \cos3t\end{bmatrix}\):</p>
+    $$y(t) = e^{-4t}\left(2\cos3t + \sin3t\right),\quad t \ge 0.$$
+    <p>Same as inverting \(G = 2\frac{s+4}{(s+4)^2+9} + \frac{3}{(s+4)^2+9}\).</p>
+    <p>(5) \(G\) is stable, so the final value theorem applies: \(\lim y = 2G(0) = 2\cdot\frac{11}{25} = \frac{22}{25}\).</p></details></div>
+
+  <div class="prob"><h4>P7 · ODE with a derivative input <span class="tag">20 pts · G, stability, realization, step, limit</span></h4>
+    <p>\(\ddot y + 5\dot y + 6y = \dot u + 5u\). (1) \(G(s)\)? (2) BIBO stable? Why? (3) A state-space realization. (4) \(y(t)\) for \(u = 4\cdot1_+(t)\), \(y(0) = \dot y(0) = 0\). (5) \(\lim y\) from (4), verified with the final value theorem.</p>
+    <details><summary>Solution</summary>
+    <p>(1) \(G(s) = \frac{s + 5}{s^2 + 5s + 6} = \frac{s+5}{(s+2)(s+3)}\).</p>
+    <p>(2) Yes: the poles \(-2, -3\) are in the open left half-plane. (The zero at \(-5\) does not matter.)</p>
+    <p>(3) Controllable canonical form: \(A = \begin{bmatrix}0 &amp; 1\\ -6 &amp; -5\end{bmatrix}\), \(B = \begin{bmatrix}0\\1\end{bmatrix}\), \(C = \begin{bmatrix}5 &amp; 1\end{bmatrix}\), \(D = 0\). Check: \(C(sI - A)^{-1}B = \frac{5 + s}{s^2 + 5s + 6}\). Note that \(x = (y, \dot y)\) does <i>not</i> work here, because of the \(\dot u\) term.</p>
+    <p>(4) \(Y = \frac{4(s+5)}{s(s+2)(s+3)} = \frac{10/3}{s} - \frac{6}{s+2} + \frac{8/3}{s+3}\), so</p>
+    $$y(t) = \tfrac{10}{3} - 6e^{-2t} + \tfrac83e^{-3t}.$$
+    <p>(5) \(\lim y = \frac{10}{3}\); final value theorem: \(4G(0) = 4\cdot\frac56 = \frac{10}{3}\). ✓</p></details></div>
+
+  <div class="prob"><h4>P8 · Mass–spring–damper <span class="tag">10 pts · stability and finding m, c, k</span></h4>
+    <p>\(m\ddot y + c\dot y + ky = u\). (1) Find \(G(s)\). (2) Show it is BIBO stable when \(m, c, k &gt; 0\) (consider the sign of \(c^2 - 4mk\)). (3) With \(u = 4\cdot1_+(t)\) and zero initial conditions, \(y(t) = 1 - 3e^{-2t} + 2e^{-3t}\). Find \(m, c, k\).</p>
+    <details><summary>Solution</summary>
+    <p>(1) \(G = \frac{1}{ms^2 + cs + k}\).</p>
+    <p>(2) Poles \(\lambda = \frac{-c \pm\sqrt{c^2 - 4mk}}{2m}\). If \(c^2 - 4mk &gt; 0\): both real, and \(\sqrt{c^2 - 4mk} &lt; c\), so both are negative. If \(c^2 = 4mk\): a double pole at \(-\frac{c}{2m} &lt; 0\). If \(c^2 &lt; 4mk\): a complex pair with real part \(-\frac{c}{2m} &lt; 0\). So the poles are always in the open left half-plane.</p>
+    <p>(3) \(Y = \frac1s - \frac3{s+2} + \frac2{s+3} = \frac{6}{s(s+2)(s+3)}\), so \(G = \frac{Y}{U} = \frac{6}{s(s+2)(s+3)}\cdot\frac s4 = \frac{3/2}{s^2 + 5s + 6} = \frac{1}{\frac23s^2 + \frac{10}{3}s + 4}\):</p>
+    $$m = \tfrac23,\qquad c = \tfrac{10}{3},\qquad k = 4.$$
+    <p>Check: \(y(\infty) = 4/k = 1\). ✓</p></details></div>
+</div>
+<div class="prose"><p><b>Drill these types:</b> Fourier series from identities and Parseval, cosine–sine series, piecewise transforms and delayed inverses, state space to \(G\) and \(e^{At}\), and the multi-part ODE problems.</p></div>
+<div id="qzp2"></div>
+
+<div class="prose">
+  <h2 id="rev"><span class="sec">Part 4</span>Review-session problems</h2>
+  <p>The Final Exam Review Session set: Laplace, transfer functions, Bode, Butterworth, matrix exponentials, realizations, filtering and the mass–spring–damper. The Bode, Butterworth and all-pass problems are filtering, which is <b>excluded</b>. They are solved here anyway (dashed boxes) in case you want them.</p>
+
+  <h3>Laplace transform: the properties to know</h3>
+  <p>Definition \(G(s) = \int_0^\infty e^{-st}g(t)\,dt\), which maps the time domain to the frequency domain. Linearity: \(\mathcal L\{ag + bh\} = aG + bH\). Time shift: \(\mathcal L\{g(t - t_0)1(t - t_0)\} = e^{-st_0}G(s)\). Differentiation: \(\mathcal L\{g^{(n)}\} = s^nG - s^{n-1}g(0) - \cdots - g^{(n-1)}(0)\), so \(\mathcal L\{\dot g\} = sG - g(0)\) and \(\mathcal L\{\ddot g\} = s^2G - sg(0) - \dot g(0)\). Convolution: \((g * u)(t) = \int_0^tg(t - \tau)u(\tau)\,d\tau\) and \(\mathcal L(g * u) = G(s)U(s)\). Convolution in \(t\) is multiplication in \(s\).</p>
+
+  <div class="prob"><h4>Laplace Example 1 <span class="tag">ODE with initial conditions</span></h4>
+    <p>Solve \(\ddot x + \dot x + x = 1\) with \(x(0) = 1\), \(\dot x(0) = 0\).</p>
+    <details><summary>Solution</summary>
+    <p>\(s^2X - s - 0 + sX - 1 + X = \frac1s\), so \((s^2 + s + 1)X = \frac1s + s + 1 = \frac{s^2 + s + 1}{s}\) and</p>
+    $$X(s) = \frac1s,\qquad x(t) = 1.$$
+    <p>Check: \(x = 1\) gives \(0 + 0 + 1 = 1\) with the right initial conditions. The system starts at its equilibrium and stays there. When everything cancels like this, check before doing partial fractions.</p></details></div>
+
+  <div class="prob"><h4>Laplace Example 2 <span class="tag">piecewise ramp</span></h4>
+    <p>\(f(t) = t\) for \(0 &lt; t &lt; 2\) and \(4 - t\) for \(t &gt; 2\). Find \(F(s)\).</p>
+    <details><summary>Solution</summary>
+    <p>The slope changes from \(+1\) to \(-1\) at \(t = 2\), and \(f\) is continuous there (both pieces equal 2). So subtract a ramp of slope 2 starting at 2: \(f = t - 2(t-2)1(t-2)\). Check for \(t &gt; 2\): \(t - 2t + 4 = 4 - t\). ✓</p>
+    $$F(s) = \frac{1}{s^2} - \frac{2e^{-2s}}{s^2} = \frac{1 - 2e^{-2s}}{s^2}.$$</details></div>
+
+  <div class="prob"><h4>Transfer functions, Example 1 <span class="tag">response to an exponential</span></h4>
+    <p>\(G(s) = \frac{5}{s+3}\), \(u(t) = 4e^{-2t}1_+(t)\). Find \(y(t)\). (Recall \(G = Y/U\) with zero initial conditions, and \(y = \mathcal L^{-1}\{G(s)U(s)\}\).)</p>
+    <details><summary>Solution</summary>
+    $$Y = \frac{5}{s+3}\cdot\frac{4}{s+2} = \frac{20}{(s+2)(s+3)} = \frac{20}{s+2} - \frac{20}{s+3},\qquad y(t) = 20\left(e^{-2t} - e^{-3t}\right).$$
+    <p>Equivalently \(y = g * u\) with \(g = 5e^{-3t}\).</p></details></div>
+
+  <div class="prob offscope"><h4>Bode plot <span class="offtag">not on the Final</span> <span class="tag">reading asymptotes, ωn and ζ</span></h4>
+    <p>The figure shows three Bode plots of \(G = \frac{\omega_n^2}{s^2 + 2\zeta\omega_ns + \omega_n^2}\) with the same \(\omega_n\). <b>Red:</b> the straight-line asymptotes. The magnitude is 0 dB up to 10 rad/s, then falls at \(-40\) dB/dec, reaching \(-80\) dB at \(10^3\). The phase is \(0^\circ\) up to 1 rad/s, then a line through \(-90^\circ\) at 10 to \(-180^\circ\) at 100. <b>Orange:</b> the true curve that hugs the asymptotes, about \(-6\) dB at 10 rad/s. <b>Blue:</b> a sharp peak of about \(+35\) dB at 10 rad/s, with the phase dropping abruptly to \(-180^\circ\) there. (1) Using the red plot, find \(y_{ss}\) for \(u = 3\cos110t + 6\sin110t\) and for \(u = 3\cos2t + 6\sin2t\). (2) Find \(G\) in this form.</p>
+    <details><summary>Solution</summary>
+    <p>Combine the input first: \(3\cos\omega t + 6\sin\omega t = 3\sqrt5\cos(\omega t - 63.4^\circ)\) (\(\sqrt{9 + 36} = 3\sqrt5 \approx 6.708\), \(\arctan2 = 63.4^\circ\)). Or keep the two terms and shift each one; it is the same.</p>
+    <p><b>(1a) \(\omega = 110\):</b> above the corner, \(|G| \approx (10/110)^2 = \frac1{121}\) (\(-41.7\) dB), and above 100 rad/s the phase asymptote is \(-180^\circ\). So</p>
+    $$y_{ss} \approx \tfrac{3\sqrt5}{121}\cos(110t - 63.4^\circ - 180^\circ) = -\tfrac{1}{121}\left(3\cos110t + 6\sin110t\right) \approx -0.0248\cos110t - 0.0496\sin110t.$$
+    <p><b>(1b) \(\omega = 2\):</b> the magnitude asymptote is 0 dB (gain 1). The phase line is \(-90^\circ\log_{10}(2/1) = -27.1^\circ\). So</p>
+    $$y_{ss} \approx 3\cos(2t - 27.1^\circ) + 6\sin(2t - 27.1^\circ) = 3\sqrt5\cos(2t - 90.5^\circ).$$
+    <p>(The orange curve, \(\zeta = 1\), gives exactly \(|G(2i)| = 0.962\), \(\angle = -22.6^\circ\), and \(|G(110i)| = 0.0082\), \(\angle = -169.6^\circ\). The asymptotes are close.)</p>
+    <p><b>(2)</b> The magnitude asymptotes break at \(\omega_n = 10\) rad/s, so \(\omega_n^2 = 100\). Since \(|G(i\omega_n)| = \frac{1}{2\zeta}\): the orange curve's \(-6\) dB \(= \frac12\) gives \(\zeta = 1\), \(G = \frac{100}{s^2 + 20s + 100} = \frac{100}{(s+10)^2}\). The blue peak of about 35 dB \(\approx 56\) gives \(\zeta \approx \frac{1}{2\cdot56} \approx 0.01\), \(G \approx \frac{100}{s^2 + 0.2s + 100}\).</p></details></div>
+
+  <div class="prob offscope"><h4>Butterworth filters <span class="offtag">not on the Final</span> <span class="tag">choosing the order</span></h4>
+    <p>An \(n\)th-order analog Butterworth low-pass filter has \(\omega_c = 100\) rad/s. At \(\omega = 1000\) rad/s its magnitude is about \(-60\) dB relative to DC. Find \(n\).</p>
+    <details><summary>Solution</summary>
+    <p>\(|G(i\omega)|^2 = \frac{1}{1 + (\omega/\omega_c)^{2n}}\), so at \(\omega/\omega_c = 10\): \(20\log_{10}|G| = -10\log_{10}(1 + 10^{2n}) \approx -20n\) dB. Setting \(-20n = -60\) gives \(n = 3\) (exactly \(-60.000004\) dB). In the stop band a Butterworth filter rolls off at \(-20n\) dB per decade.</p></details></div>
+
+  <div class="prob"><h4>Matrix exponentials <span class="tag">how to find e^{At}</span></h4>
+    <p>Solve \(\dot x = Ax\), \(A = \begin{bmatrix}-1 &amp; 1\\ 0 &amp; -2\end{bmatrix}\), \(x(0) = \begin{bmatrix}1\\0\end{bmatrix}\).</p>
+    <details><summary>Solution</summary>
+    <p>\(x(t) = e^{At}x(0)\). Eigenvalues \(-1, -2\) (triangular). Eigenvectors: \(v_1 = (1, 0)\), and \((A + 2I)v = 0 \Rightarrow v_2 = (1, -1)\). With \(T = \begin{bmatrix}1 &amp; 1\\ 0 &amp; -1\end{bmatrix} = T^{-1}\):</p>
+    $$e^{At} = Te^{\Lambda t}T^{-1} = \begin{bmatrix}e^{-t} &amp; e^{-t} - e^{-2t}\\ 0 &amp; e^{-2t}\end{bmatrix},\qquad x(t) = \begin{bmatrix}e^{-t}\\ 0\end{bmatrix}.$$
+    <p>Shortcut: \(x(0) = v_1\) is an eigenvector, so \(x(t) = e^{-t}v_1\). (By Laplace, \((sI - A)^{-1} = \begin{bmatrix}\frac{1}{s+1} &amp; \frac{1}{(s+1)(s+2)}\\ 0 &amp; \frac{1}{s+2}\end{bmatrix}\) gives the same \(e^{At}\).)</p></details></div>
+
+  <div class="prob"><h4>State-space realizations <span class="tag">equal degrees, non-monic denominator</span></h4>
+    <p>Find a state-space realization of \(G(s) = \dfrac{2 + 6s^2 + 4s^3}{8 + 2s - 4s^2 + 2s^3}\).</p>
+    <details><summary>Solution</summary>
+    <p><b>1. Sort and make the denominator monic:</b> \(G = \frac{4s^3 + 6s^2 + 2}{2s^3 - 4s^2 + 2s + 8} = \frac{2s^3 + 3s^2 + 1}{s^3 - 2s^2 + s + 4}\).</p>
+    <p><b>2. Split off \(D = G(\infty) = 2\):</b> \(2s^3 + 3s^2 + 1 - 2(s^3 - 2s^2 + s + 4) = 7s^2 - 2s - 7\), so</p>
+    $$G(s) = 2 + \frac{7s^2 - 2s - 7}{s^3 - 2s^2 + s + 4}.$$
+    <p><b>3. Controllable canonical form:</b></p>
+    $$A = \begin{bmatrix}0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 1\\ -4 &amp; -1 &amp; 2\end{bmatrix},\quad B = \begin{bmatrix}0\\0\\1\end{bmatrix},\quad C = \begin{bmatrix}-7 &amp; -2 &amp; 7\end{bmatrix},\quad D = 2.$$
+    <p>Check: \((sI - A)^{-1}B = \frac{1}{s^3 - 2s^2 + s + 4}(1, s, s^2)^T\), so \(C(sI - A)^{-1}B + D\) rebuilds \(G\) (verified numerically at \(s = 1.7\)). The realization exists because \(G\) is proper. Note that it is unstable (the denominator has sign changes), which is irrelevant to realizability.</p></details></div>
+
+  <div class="prob offscope"><h4>Filtering <span class="offtag">not on the Final</span> <span class="tag">designing an all-pass filter</span></h4>
+    <p>\(u(t) = 4 - 3\sin(2t)\). Find an all-pass filter \(B(s)\) whose steady-state response is \(y_{ss}(t) = 4 + 3\cos(2t)\).</p>
+    <details><summary>Solution</summary>
+    <p>An all-pass filter has \(|B(i\omega)| = 1\), so it can only shift phase. DC must pass unchanged: \(B(0) = 1\). For the sinusoid, \(-3\sin(2t + \phi) = 3\cos2t\) needs \(\phi = -\frac\pi2\), because \(-\sin(x - \frac\pi2) = \cos x\). So \(\angle B(2i) = -\frac\pi2\).</p>
+    <p>Try \(B = \frac{a - s}{a + s}\): \(B(0) = 1\), and \(\angle B(i\omega) = -2\arctan\frac\omega a\). Set \(2\arctan\frac2a = \frac\pi2\), so \(\frac2a = 1\) and \(a = 2\):</p>
+    $$B(s) = \frac{2 - s}{2 + s},\qquad B(2i) = \frac{2 - 2i}{2 + 2i} = -i.$$
+    <p>Check: \(y_{ss} = 4B(0) + \Re\{3i\,B(2i)e^{2it}\} = 4 + \Re\{3e^{2it}\} = 4 + 3\cos2t\) (using \(-3\sin2t = \Re\{3ie^{2it}\}\)). ✓ The choice \(\frac{s - 2}{s + 2}\) fails, because \(B(0) = -1\) would flip the 4.</p></details></div>
+
+  <div class="prob"><h4>Spring–mass–damper <span class="tag">G₁, G₂, state space and the steady state</span></h4>
+    <p>\(M\ddot q + \Phi\dot q + Kq = bu\) with \(M = \begin{bmatrix}2 &amp; -1\\ -1 &amp; 1\end{bmatrix}\), \(\Phi = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 1\end{bmatrix}\), \(K = \begin{bmatrix}1 &amp; -1\\ -1 &amp; 2\end{bmatrix}\), \(b = \begin{bmatrix}7\\3\end{bmatrix}\). (1) Find \(G_1 = Q_1/U\) and \(G_2 = Q_2/U\). (2) Write it as \(\dot x = Ax + Bu\) with \(x = (q_1, q_2, \dot q_1, \dot q_2)\). (3) For \(u(t) = 1 - 2\cos t\), find the steady state \(x_{ss}(t)\).</p>
+    <details><summary>Solution</summary>
+    <p><b>(1)</b> \(Z(s) = s^2M + s\Phi + K = \begin{bmatrix}2s^2 + 2s + 1 &amp; -s^2 + s - 1\\ -s^2 + s - 1 &amp; s^2 + s + 2\end{bmatrix}\).</p>
+    $$\det Z = (2s^2 + 2s + 1)(s^2 + s + 2) - (s^2 - s + 1)^2 = s^4 + 6s^3 + 4s^2 + 7s + 1.$$
+    <p>\(Q = Z^{-1}bU\) with \(\operatorname{adj}Z = \begin{bmatrix}s^2 + s + 2 &amp; s^2 - s + 1\\ s^2 - s + 1 &amp; 2s^2 + 2s + 1\end{bmatrix}\):</p>
+    $$G_1 = \frac{7(s^2 + s + 2) + 3(s^2 - s + 1)}{\det Z} = \frac{10s^2 + 4s + 17}{s^4 + 6s^3 + 4s^2 + 7s + 1},\qquad G_2 = \frac{13s^2 - s + 10}{s^4 + 6s^3 + 4s^2 + 7s + 1}.$$
+    <p>Stability: \(M\), \(\Phi\), \(K\) all have positive diagonal and determinant 1, so all three are positive definite (Sylvester), and by Theorem 8 the system is stable.</p>
+    <p><b>(2)</b> \(M^{-1} = \begin{bmatrix}1 &amp; 1\\ 1 &amp; 2\end{bmatrix}\) (\(\det M = 1\)), \(M^{-1}K = \begin{bmatrix}0 &amp; 1\\ -1 &amp; 3\end{bmatrix}\), \(M^{-1}\Phi = \begin{bmatrix}3 &amp; 2\\ 4 &amp; 3\end{bmatrix}\), \(M^{-1}b = \begin{bmatrix}10\\13\end{bmatrix}\). Then, with \(\ddot q = -M^{-1}Kq - M^{-1}\Phi\dot q + M^{-1}bu\):</p>
+    $$A = \begin{bmatrix}0 &amp; I\\ -M^{-1}K &amp; -M^{-1}\Phi\end{bmatrix} = \begin{bmatrix}0 &amp; 0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 0 &amp; 1\\ 0 &amp; -1 &amp; -3 &amp; -2\\ 1 &amp; -3 &amp; -4 &amp; -3\end{bmatrix},\qquad B = \begin{bmatrix}0\\0\\10\\13\end{bmatrix}.$$
+    <p>(The problem sheet lists the state as \((q_1, q_2, \dot q_1, \dot q_1)\); the last entry should be \(\dot q_2\).)</p>
+    <p><b>(3)</b> The system is stable, so each input term produces its own steady state. <b>Constant part:</b> \(q(\infty) = K^{-1}b\cdot1 = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 1\end{bmatrix}\begin{bmatrix}7\\3\end{bmatrix} = \begin{bmatrix}17\\10\end{bmatrix}\) (\(= G_1(0), G_2(0)\)), with zero velocity. <b>The \(-2\cos t\) part:</b> \(\det Z(i) = 1 - 6i - 4 + 7i + 1 = -2 + i\), so</p>
+    $$G_1(i) = \frac{7 + 4i}{-2 + i} = -2 - 3i,\qquad G_2(i) = \frac{-3 - i}{-2 + i} = 1 + i.$$
+    <p>The response to \(-2\cos t\) is \(-2\Re\{G(i)e^{it}\} = -2(\Re G\cos t - \Im G\sin t)\). The velocities are the derivatives (or use \(sG\)):</p>
+    $$x_{ss}(t) = \begin{bmatrix}q_1\\ q_2\\ \dot q_1\\ \dot q_2\end{bmatrix} = \begin{bmatrix}17 + 4\cos t - 6\sin t\\ 10 - 2\cos t + 2\sin t\\ -6\cos t - 4\sin t\\ 2\cos t + 2\sin t\end{bmatrix}.$$
+    <p>Check: \(Z(i)\,(G_1(i), G_2(i))^T = b\) holds exactly (verified numerically), and a long simulation of \(\dot x = Ax + Bu\) settles onto this \(x_{ss}\).</p></details></div>
+</div>
+<div class="prose"><p><b>Drill these types (in scope):</b> ODEs and piecewise transforms, responses through \(G\), \(e^{At}\), realizations of proper \(G\), and two-mass systems: transfer functions, state space and the steady state.</p></div>
+<div id="qzrev"></div>
+<div class="prose"><p><b>Not on the Final</b>, but here if you want them: Bode reading, Butterworth order and all-pass design.</p></div>
+<div id="qzoff"></div>
+
+<div class="prose">
+  <h2 id="mock"><span class="sec">Part 5</span>Mock final generator</h2>
+  <p>A fresh exam built from the problem types on these documents, plus the DFT (in scope through the DFT notes even though neither practice final had a DFT problem), graded at the end with worked solutions. Your Final is 2 hours. Work with a scientific calculator and your crib sheet only.</p>
+</div>
+<div id="mockexam"></div>
+</main>
+<script src="../assets/js/cx.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/quiz.js"></script>
+<script src="../assets/js/gen-exam1.js"></script>
+<script src="../assets/js/gen-exam2.js"></script>
+<script src="../assets/js/gen-final.js"></script>
+<script src="../assets/js/gen-final2.js"></script>
+<script>
+(function () {
+  QZ.mount("#qzp1", { topics: ["fs-wave", "fs-trig", "lp-piecewise", "pf-ode", "tf-everything", "ss-realize"], title: "Practice #1 types" });
+  QZ.mount("#qzp2", { topics: ["fs-identity", "ip-expand", "fs-wave", "lp-piecewise", "pf-delay", "pf-ode", "ss-tf", "ss-expm", "ss-expc", "tf-everything", "tf-msd-id"], title: "Practice #2 types" });
+  QZ.mount("#qzrev", { topics: ["pf-ode", "lp-piecewise", "tf-io", "ss-expm", "rv-realize", "ss-proper", "msd-tf", "msd-ss", "msd-final", "rv-msd-sin"], title: "Review-session types" });
+  QZ.mount("#qzoff", { topics: ["rv-bode-read", "flt-butter", "rv-allpass"], title: "Filtering (not on the Final)" });
+  const mock = ["fs-wave", "fs-identity", "fs-trig", "ip-expand", "dft-data", "dft-matrix", "lp-piecewise", "pf-delay", "pf-ode", "tf-everything", "tf-msd-id", "tf-io", "ss-tf", "ss-expm", "ss-expc", "rv-realize", "msd-tf", "msd-ss", "rv-msd-sin", "msd-pos"];
+  QZ.exam("#mockexam", { topics: mock, count: 8, minutes: 120 });
+})();
+</script>
+</body>
+</html>
