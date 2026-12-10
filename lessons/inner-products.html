@@ -194,6 +194,8 @@
 <script src="../assets/js/ui.js"></script>
 <script src="../assets/js/quiz.js"></script>
 <script src="../assets/js/gen-exam1.js"></script>
+<script src="../assets/js/gen-exam2.js"></script>
+<script src="../assets/js/gen-final2.js"></script>
 <script>
 (function () {
   const { C, abs, num, str } = CX;
@@ -261,7 +263,7 @@
     UI.live("#lab3", `error² = ${num(ff - kept, 4)}`);
   });
 
-  QZ.mount("#qz", { topics: ["ip-space", "ip-vec", "ip-func", "ip-expand"], title: "Inner products: problem generator" });
+  QZ.mount("#qz", { topics: ["ip-space", "ip-vec", "ip-func", "ip-ortho", "ip-expand"], title: "Inner products: problem generator" });
 })();
 </script>
 </body>

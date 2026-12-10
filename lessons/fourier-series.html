@@ -227,6 +227,8 @@
 <script src="../assets/js/ui.js"></script>
 <script src="../assets/js/quiz.js"></script>
 <script src="../assets/js/gen-exam1.js"></script>
+<script src="../assets/js/gen-exam2.js"></script>
+<script src="../assets/js/gen-final2.js"></script>
 <script>
 (function () {
   const { C, add, mul, scale, abs, arg, num, str, polar } = CX;
@@ -320,7 +322,7 @@
     UI.live("#lab4", Math.abs(bf - Math.round(bf)) < 1e-9 ? "no leakage" : "leakage");
   });
 
-  QZ.mount("#qz", { topics: ["fs-trig", "fs-identity", "fs-period", "fs-wave", "fs-props", "fs-concepts", "fs-cesaro"], title: "Fourier series: problem generator" });
+  QZ.mount("#qz", { topics: ["fs-trig", "fs-identity", "fs-period", "fs-wave", "fs-harmonic", "fs-trunc", "fs-props", "fs-concepts", "fs-cesaro"], title: "Fourier series: problem generator" });
 })();
 </script>
 </body>

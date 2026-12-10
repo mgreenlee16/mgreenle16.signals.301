@@ -23,46 +23,18 @@
     <p style="margin:.4rem 0 0">So the steady-state and frequency-response parts of <a href="../lessons/bode.html">Lesson 10</a> (Sections 10.1–10.2 and 10.7–10.9) and the new <a href="../lessons/msd.html#steady">Section 9.7</a> are on the Final. Bode plots, resonance (Lesson 10, Sections 10.3–10.6 and 10.10), filters and Butterworth (Lesson 11), and the Z and Fourier transforms are not. They are left out of the practice exam below.</p></div>
   <nav class="toc"><b>Contents</b><ol>
     <li><a href="final-practice.html">Posted practice finals and review problems, worked</a> (separate page)</li>
-    <li><a href="#objectives">Learning objectives checklist</a></li>
+    <li><a href="#objectives">Every objective in Chapters 1–6, with lessons and drills</a></li>
     <li><a href="#sheet">Formula sheet</a></li>
     <li><a href="#mistakes">Common mistakes</a></li>
     <li><a href="#problems">Exam-style problems</a></li>
-    <li><a href="#exam">Practice exam generator</a></li>
+    <li><a href="#exam">Practice final (all six chapters)</a></li>
     <li><a href="#progress">Your progress</a></li>
   </ol></nav>
 
-  <h2 id="objectives"><span class="sec">Part 1</span>Learning objectives checklist</h2>
-  <h3>Chapter 5 · State space <a href="../lessons/state-space.html" style="font-size:.8rem">(Lesson 8)</a></h3>
-  <p style="font-size:.9rem;color:var(--muted)">Official Chapter 5 objectives, word for word.</p>
-  <ul class="checklist ck" data-ck="S">
-    <li>Know the definition of exponential matrix \(e^{At}\).</li>
-    <li>Know the Laplace transform of \(e^{At}\).</li>
-    <li>Use the Laplace transform to evaluate \(e^{At}\).</li>
-    <li>Understand the relationship between the poles of the Laplace transform of \(e^{At}\) and the eigenvalues of \(A\).</li>
-    <li>Know the definition of matrix differential equation.</li>
-    <li>Use Laplace transform to solve matrix differential equations.</li>
-    <li>Convert linear differential equations to the matrix form.</li>
-    <li>Understand the meaning of state.</li>
-    <li>Represent a LTI system using the state space and parameters \(A, B, C, D\).</li>
-    <li>Describe the LTI system using the state equation and output equation.</li>
-    <li>Derive the solutions of the state equation and output equation, using Laplace transform.</li>
-    <li>Represent differential equations in the state space form.</li>
-    <li>Derive the transfer function from given state space representation.</li>
-    <li>Realize state space for a given transfer function.</li>
-    <li>Realize the minimum state space for a given transfer function.</li>
-    <li>Know that state space realization is not unique.</li>
-  </ul>
-  <h3>Chapter 6 · Mass–spring–damper system <a href="../lessons/msd.html" style="font-size:.8rem">(Lesson 9; steady state also Lesson 10)</a></h3>
-  <p style="font-size:.9rem;color:var(--muted)">Official Chapter 6 objectives, word for word.</p>
-  <ul class="checklist ck" data-ck="M6">
-    <li><b>2nd order matrix differential equation.</b> Establish the differential equation for mechanical systems.</li>
-    <li>Write down the transfer function and state space representation.</li>
-    <li><b>System stability.</b> Know the definitions of (strictly) positive definite matrices.</li>
-    <li>Determine the matrix definiteness using the Sylvester’s criterion.</li>
-    <li>Link the matrix definiteness and system stability.</li>
-    <li><b>Steady state response.</b> Calculate frequency response from transfer function. <a href="../lessons/msd.html#steady" style="font-size:.8rem">(Section 9.7)</a></li>
-    <li>Calculate steady state response of output given sinusoidal inputs (including constants). <a href="../lessons/bode.html#ss" style="font-size:.8rem">(Section 10.1)</a></li>
-  </ul>
+  <h2 id="objectives"><span class="sec">Part 1</span>Every objective, Chapters 1–6</h2>
+  <p>Every objective in the official <b>Learning Objectives and Exam Scope</b> (Chapters 1–6), word for word. All of it is on the Final, including Chapters 1–4 from the earlier exams. Each objective links to the lesson section that teaches it and to the problem generators that drill it. Tick an objective off once you can do its problems without notes. Your ticks are saved in this browser.</p>
+  <div class="note"><b>Small details that are easy to miss</b>These objectives are easy to skip in lecture but are worth points: the harmonic form \(\gamma_k, \psi_k\); the truncation error \(\|f - p_n\|^2 = \sum_{|k|&gt;n}|a_k|^2\); periodic extension and the Dirichlet midpoint; Gibbs (about 9% overshoot that does not shrink); FFT cost \(\nu\log_2\nu\) vs \(\nu^2\); the domain (region of convergence) of a Laplace transform; the integral rule \(\int_0^tg \to G/s\); delta sifting; the time function for each pole type; the series definition of \(e^{At}\); the meaning of state; non-unique and minimal realizations; and the steady state for a constant input, \(G(0)u_0\). Each one has its own generator below.</div>
+  <div id="scopeMap"></div>
   <h3>Filtering theory: <i>not in the official scope</i> <a href="../lessons/filters.html" style="font-size:.8rem">(Lessons 10–11)</a></h3>
   <p style="font-size:.9rem;color:var(--muted)">The official scope stops at Chapter 6, and the instructor excluded filtering and Butterworth. These objectives come from an earlier version of the scope document and are kept for reference only. (Frequency response and the steady state now appear under Chapter 6.3 above.)</p>
   <ul class="checklist ck" data-ck="F7">
@@ -216,9 +188,10 @@
 </div>
 
 <div class="prose">
-  <h2 id="exam"><span class="sec">Part 5</span>Practice exam generator</h2>
+  <h2 id="exam"><span class="sec">Part 5</span>Practice final (all six chapters)</h2>
+  <p>A full practice final, like the real one: problems from <b>every chapter, 1 through 6</b>. That is 1 from complex numbers and inner products, 2 from Fourier series, 1 from the DFT, 3 from the Laplace transform, 2 from state space and 2 from the mass–spring–damper (including its steady state). The weights follow the two posted practice finals. Each problem is drawn from the generators that cover that chapter's objectives, so repeated exams sweep the whole scope. Your Final is 2 hours with a scientific calculator. Tick "Timed" and work on paper.</p>
   <div class="ctl inline" style="font-family:var(--sans)"><span>Draw problems from&nbsp;</span>
-    <div class="seg" id="pool" data-value="new"><button data-value="new" aria-pressed="true">Final material only</button><button data-value="all" aria-pressed="false">Whole course (cumulative)</button></div></div>
+    <div class="seg" id="pool" data-value="full"><button data-value="full" aria-pressed="true">Full final (Ch 1–6, balanced)</button><button data-value="new" aria-pressed="false">Chapters 5–6 only</button><button data-value="old" aria-pressed="false">Chapters 1–4 only</button></div></div>
 </div>
 <div id="examF"></div>
 <div class="prose"><h2 id="progress"><span class="sec">Part 6</span>Your progress</h2></div>
@@ -231,8 +204,14 @@
 <script src="../assets/js/gen-exam2.js"></script>
 <script src="../assets/js/gen-final.js"></script>
 <script src="../assets/js/gen-final2.js"></script>
+<script src="../assets/js/scope.js"></script>
 <script>
 (function () {
+  // Part 1: the official objectives, Chapters 1–6, with lesson links and drills
+  const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  document.getElementById("scopeMap").innerHTML = SCOPE.chapters.map(c => `<h3>Chapter ${c.ch} · ${c.title}</h3>` + c.sections.map((sec, si) =>
+    `<h4 style="margin:.8rem 0 .2rem;font-family:var(--sans);font-size:.92rem">${si + 1}. ${sec.name}</h4><ul class="checklist ck" data-ck="O${c.ch}.${si}">` +
+    sec.items.map(([t, lesson, topics]) => `<li>${t} <span style="font-family:var(--sans);font-size:.78rem;white-space:normal">· <a href="../${lesson}">lesson</a> · drill: <a href="../practice.html?t=${topics.join(",")}">${topics.map(id => esc(QZ.TOPICS[id].title)).join("; ")}</a></span></li>`).join("") + "</ul>").join("")).join("");
   document.querySelectorAll(".checklist.ck").forEach(ul => {
     ul.querySelectorAll("li").forEach((li, i) => {
       const key = "ck3." + ul.dataset.ck + i;
@@ -240,10 +219,10 @@
       li.querySelector("input").addEventListener("change", e => UI.store.set(key, e.target.checked ? "1" : ""));
     });
   });
-  const fin = QZ.ORDER.filter(id => QZ.TOPICS[id].exam === 3), scope = QZ.ORDER.filter(id => QZ.TOPICS[id].exam <= 3); // exam 4 = extras, not in scope
-  const m = QZ.mastery("#mast", fin);
+  const m = QZ.mastery("#mast", SCOPE.all);
   const seg = document.getElementById("pool");
-  const mount = () => QZ.exam("#examF", { topics: seg.dataset.value === "new" ? fin : fin.concat(fin, scope), count: 10, minutes: 120, onGrade: () => m.render() });
+  const plans = { full: SCOPE.BLUEPRINT, new: SCOPE.BLUEPRINT.slice(4).map(b => Object.assign({}, b, { n: b.n + 2 })), old: SCOPE.BLUEPRINT.slice(0, 4).map(b => Object.assign({}, b, { n: b.n + 1 })) };
+  const mount = () => QZ.exam("#examF", { blueprint: plans[seg.dataset.value], minutes: 120, onGrade: () => m.render() });
   seg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     seg.dataset.value = b.dataset.value;
     seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));

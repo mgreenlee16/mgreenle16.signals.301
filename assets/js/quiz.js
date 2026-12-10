@@ -225,18 +225,22 @@
     const uid = "ex" + Math.random().toString(36).slice(2, 8);
     let probs = [], timer = null, t0 = 0, submitted = false;
     el.innerHTML = `<div class="exam-bar"><button type="button" class="primary ex-new" style="background:var(--accent);color:#fff;border-color:var(--accent)">Generate a new practice exam</button>
-      <label>Questions <select class="ex-count">${[6, 8, 10, 12, 15].map(n => `<option ${n === (opts.count || 8) ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+      ${opts.blueprint ? `<span style="font-family:var(--sans);font-size:.9rem">${opts.blueprint.reduce((t, b) => t + b.n, 0)} problems: ${opts.blueprint.map(b => `${b.n} from ${b.label.split(" · ")[0]}`).join(", ")}</span>` : `<label>Questions <select class="ex-count">${[6, 8, 10, 12, 15].map(n => `<option ${n === (opts.count || 8) ? "selected" : ""}>${n}</option>`).join("")}</select></label>`}
       <label><input type="checkbox" class="ex-timed"> Timed (${opts.minutes || 50} min)</label>
       <span class="timer"></span></div><div class="ex-body"><p class="prose" style="color:var(--muted)">Press the button to draw a random exam from the topics below. Each exam is different.</p></div>`;
     const body = el.querySelector(".ex-body"), timerEl = el.querySelector(".timer");
     function draw() {
-      const n = +el.querySelector(".ex-count").value;
-      const order = [];
-      let bag = R.shuffle(pool);
-      while (order.length < n) { if (!bag.length) bag = R.shuffle(pool); order.push(bag.pop()); }
+      const order = [], labels = [];
+      if (opts.blueprint) { // chapter-balanced: n distinct topics from each section, in chapter order
+        opts.blueprint.forEach(b => { const bag = R.shuffle(b.topics.filter(id => TOPICS[id])); for (let k = 0; k < b.n; k++) { order.push(bag[k % bag.length]); labels.push(b.label); } });
+      } else {
+        const n = +el.querySelector(".ex-count").value;
+        let bag = R.shuffle(pool);
+        while (order.length < n) { if (!bag.length) bag = R.shuffle(pool); order.push(bag.pop()); }
+      }
       probs = order.map(make);
       submitted = false;
-      body.innerHTML = probs.map((p, i) => `<div class="exam-q" data-i="${i}"><div class="num">Problem ${i + 1} · ${TOPICS[p.topic].title}</div>
+      body.innerHTML = probs.map((p, i) => `<div class="exam-q" data-i="${i}"><div class="num">Problem ${i + 1} · ${labels[i] ? labels[i] + " · " : ""}${TOPICS[p.topic].title}</div>
         <div class="qz-q">${p.q}</div>${fieldsHTML(p, uid + "-" + i)}<div class="qz-verdict"></div><div class="qz-sol"><b>Worked solution</b>${p.sol}</div></div>`).join("") +
         `<div class="exam-bar" style="margin-top:1rem"><button type="button" class="ex-submit" style="font-weight:600">Submit and grade</button><span class="ex-score"></span></div>`;
       body.querySelectorAll(".exam-q").forEach(box => {

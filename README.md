@@ -13,7 +13,7 @@ Live site (once GitHub Pages is enabled): `https://mgreenlee16.github.io/mgreenl
 | Final (Dec. 15, Ch 1–6) | `state-space` (Ch 5), `msd` (Ch 6), `bode` (steady-state sections only, Ch 6.3) | `exams/final.html` (new material or cumulative), `exams/final-practice.html` (posted practice finals and review problems, worked) |
 | Extras (not on the Final) | Bode-plot sections of `bode`, `filters` (filtering, excluded by the instructor), `z-transform`, `fourier-transform` | generator topics have `exam: 4` and are left out of the Final practice exam |
 
-Each lesson has prose in the course notation, live interactive figures (34 in all), worked examples, and a problem generator. Altogether there are 95 generator topics, each producing endless exam-style problems with checked answers and worked solutions.
+Each lesson has prose in the course notation, live interactive figures (34 in all), worked examples, and a problem generator. Altogether there are 102 generator topics, each producing endless exam-style problems with checked answers and worked solutions.
 
 - `practice.html`: every generator in one drill, filtered by exam, with per-topic accuracy.
 - `tools/`: `complex` (complex calculator), `fourier` (Fourier series of any piecewise f(t)), `dft` (MATLAB-style fft/ifft), `laplace` (partial fractions like MATLAB's `residue`, inverse Laplace), `system` (transfer-function analyzer: poles, stability, step/impulse responses, Bode plot, steady-state output).
@@ -69,3 +69,5 @@ For each generator this checks that answers are finite, that a rounded answer is
 3. The site appears at `https://mgreenlee16.github.io/mgreenle16.signals.301/` within a minute or two.
 
 The practice problems are original problems in the style of the course's exams, not copies of them. This is a study aid, not an official course page.
+
+`assets/js/scope.js` lists every objective in the official Final scope (Chapters 1–6) word for word, mapped to the lesson section and generator topics that cover it. The Final review page renders it as a checklist with drill links, the practice final draws problems from every chapter according to its blueprint, and `tests/validate.js` fails if any objective has no generator.

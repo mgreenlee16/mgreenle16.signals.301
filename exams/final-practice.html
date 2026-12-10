@@ -264,7 +264,7 @@
 
 <div class="prose">
   <h2 id="mock"><span class="sec">Part 5</span>Mock final generator</h2>
-  <p>A fresh exam built from the problem types on these documents, plus the DFT (in scope through the DFT notes even though neither practice final had a DFT problem), graded at the end with worked solutions. Your Final is 2 hours. Work with a scientific calculator and your crib sheet only.</p>
+  <p>A full mock final covering <b>every chapter, 1 through 6</b>, not just state space and the mass–spring–damper. That is 1 problem from complex numbers and inner products, 2 from Fourier series, 1 from the DFT, 3 from the Laplace transform, 2 from state space and 2 from the mass–spring–damper and its steady state. The weights follow the two posted practice finals, and each chapter's problems are drawn from the generators mapped to its official objectives (see the <a href="final.html#objectives">objective map</a>). Graded at the end, with worked solutions. Your Final is 2 hours, with a scientific calculator and your crib sheet only.</p>
 </div>
 <div id="mockexam"></div>
 </main>
@@ -275,14 +275,14 @@
 <script src="../assets/js/gen-exam2.js"></script>
 <script src="../assets/js/gen-final.js"></script>
 <script src="../assets/js/gen-final2.js"></script>
+<script src="../assets/js/scope.js"></script>
 <script>
 (function () {
   QZ.mount("#qzp1", { topics: ["fs-wave", "fs-trig", "lp-piecewise", "pf-ode", "tf-everything", "ss-realize"], title: "Practice #1 types" });
   QZ.mount("#qzp2", { topics: ["fs-identity", "ip-expand", "fs-wave", "lp-piecewise", "pf-delay", "pf-ode", "ss-tf", "ss-expm", "ss-expc", "tf-everything", "tf-msd-id"], title: "Practice #2 types" });
   QZ.mount("#qzrev", { topics: ["pf-ode", "lp-piecewise", "tf-io", "ss-expm", "rv-realize", "ss-proper", "msd-tf", "msd-ss", "msd-final", "rv-msd-sin", "fr-steady", "fr-ssg"], title: "Review-session types" });
   QZ.mount("#qzoff", { topics: ["rv-bode-read", "flt-butter", "rv-allpass"], title: "Filtering (not on the Final)" });
-  const mock = ["fs-wave", "fs-identity", "fs-trig", "ip-expand", "dft-data", "dft-matrix", "lp-piecewise", "pf-delay", "pf-ode", "tf-everything", "tf-msd-id", "tf-io", "ss-tf", "ss-expm", "ss-expc", "rv-realize", "msd-tf", "msd-ss", "rv-msd-sin", "msd-pos", "fr-steady", "fr-ssg", "fr-bibo"];
-  QZ.exam("#mockexam", { topics: mock, count: 8, minutes: 120 });
+  QZ.exam("#mockexam", { blueprint: SCOPE.BLUEPRINT, minutes: 120 });
 })();
 </script>
 </body>

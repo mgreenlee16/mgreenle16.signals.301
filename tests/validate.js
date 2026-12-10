@@ -59,6 +59,17 @@ for (const id of QZ.ORDER) {
   console.log(`${n === RUNS ? "✓" : "·"} ${id.padEnd(14)} ${n}/${RUNS}`);
 }
 
+// scope map: every official objective (Chapters 1–6) has at least one existing, in-scope generator
+const SCOPE = require(js("scope.js"));
+let nObj = 0;
+SCOPE.chapters.forEach(c => c.sections.forEach(sec => sec.items.forEach(([text, , topics]) => {
+  nObj++;
+  if (!topics.length) { bad++; console.log("✗ scope: no generator for", text); }
+  topics.forEach(t => { if (!QZ.TOPICS[t]) { bad++; console.log("✗ scope: unknown topic", t); } else if (QZ.TOPICS[t].exam > 3) { bad++; console.log("✗ scope: extra topic used for an objective", t); } });
+})));
+SCOPE.BLUEPRINT.forEach(b => { if (!b.topics.length) { bad++; console.log("✗ blueprint section empty", b.label); } });
+console.log(`scope: ${nObj} objectives mapped, ${SCOPE.all.length} generator topics in the Final pool`);
+
 // parser sanity
 const P = s => QZ.parse(s);
 const eq = (s, re, im = 0) => { const z = P(s); if (!z || Math.abs(z.re - re) > 1e-9 || Math.abs(z.im - im) > 1e-9) { bad++; console.log("✗ parse", s, z); } };

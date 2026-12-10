@@ -13,7 +13,7 @@
   <h1>Endless practice</h1>
   <p class="lead">Every problem type on the site in one place. Choose an exam, pick the topics you want (all are on by default), then solve, check, read the worked solution, and get a new problem. Your accuracy on the last 20 attempts of each topic is shown below, so you can see what still needs work.</p>
   <div class="ctl inline" style="font-family:var(--sans);margin:1rem 0"><span>Exam&nbsp;</span>
-    <div class="seg" id="ex" data-value="1"><button data-value="1" aria-pressed="true">Exam 1</button><button data-value="2" aria-pressed="false">Exam 2 (Laplace)</button><button data-value="3" aria-pressed="false">Final material (Ch 5–6)</button><button data-value="4" aria-pressed="false">Extras: Bode, filters, Z, FT (not on exams)</button><button data-value="0" aria-pressed="false">Everything</button></div></div>
+    <div class="seg" id="ex" data-value="1"><button data-value="1" aria-pressed="true">Exam 1</button><button data-value="2" aria-pressed="false">Exam 2 (Laplace)</button><button data-value="5" aria-pressed="false">Everything on the Final (Ch 1–6)</button><button data-value="3" aria-pressed="false">New for the Final (Ch 5–6)</button><button data-value="4" aria-pressed="false">Extras: Bode, filters, Z, FT (not on exams)</button><button data-value="0" aria-pressed="false">Everything</button></div></div>
   <div class="note"><b>Entering answers</b>Type numbers or expressions: <code>-3/2</code>, <code>sqrt(2)/2</code>, <code>pi/4</code>, <code>2-3i</code>, <code>e^(-pi/2)</code>, <code>2^(1/10)*e^(i*pi/20)</code>. Angles are in radians and any angle equal modulo 2π is accepted. About three significant figures is enough. Press Enter to check.</div>
 </div>
 <div id="qz"></div>
@@ -30,14 +30,15 @@
 <script src="assets/js/gen-exam2.js"></script>
 <script src="assets/js/gen-final.js"></script>
 <script src="assets/js/gen-final2.js"></script>
+<script src="assets/js/scope.js"></script>
 <script>
 (function () {
   const seg = document.getElementById("ex");
-  const titles = { 1: "Exam 1 · all topics", 2: "Exam 2 · Laplace chapter", 3: "Final material · Chapters 5–6", 4: "Extras · Bode plots, filters, Z and Fourier transforms (not on the Final)", 0: "Whole course" };
+  const titles = { 1: "Exam 1 · all topics", 2: "Exam 2 · Laplace chapter", 3: "New for the Final · Chapters 5–6", 5: "Everything on the Final · Chapters 1–6", 4: "Extras · Bode plots, filters, Z and Fourier transforms (not on the Final)", 0: "Whole course" };
   let m;
   function go() {
     const ex = +seg.dataset.value;
-    const ids = QZ.ORDER.filter(id => !ex || QZ.TOPICS[id].exam === ex);
+    const ids = ex === 5 ? SCOPE.all : QZ.ORDER.filter(id => !ex || QZ.TOPICS[id].exam === ex);
     m = QZ.mastery("#mast", ids);
     QZ.mount("#qz", { topics: ids, title: titles[ex], groupBy: true, onAnswer: () => m.render() });
     UI.store.set("practiceExam", String(ex));
@@ -48,7 +49,11 @@
     b.addEventListener("click", () => { seg.dataset.value = b.dataset.value; seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false")); go(); });
   });
   seg.dataset.value = saved;
-  go();
+  const only = (new URLSearchParams(location.search).get("t") || "").split(",").filter(id => QZ.TOPICS[id]);
+  if (only.length) { // drill link from the Final objective map: just these topics
+    m = QZ.mastery("#mast", only);
+    QZ.mount("#qz", { topics: only, title: "Drill: " + only.map(id => QZ.TOPICS[id].title).join(" · "), onAnswer: () => m.render() });
+  } else go();
   document.getElementById("reset").addEventListener("click", () => {
     if (!confirm("Erase your saved practice record on this device?")) return;
     try { Object.keys(localStorage).filter(k => k.startsWith("sg.qz.")).forEach(k => localStorage.removeItem(k)); } catch (e) { /* storage unavailable */ }

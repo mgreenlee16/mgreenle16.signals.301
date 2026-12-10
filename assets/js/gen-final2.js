@@ -353,4 +353,168 @@
         while (t < T - 1e-9) { const k1 = f(t, x), k2 = f(t + h / 2, x.map((y, j) => y + h / 2 * k1[j])), k3 = f(t + h / 2, x.map((y, j) => y + h / 2 * k2[j])), k4 = f(t + h, x.map((y, j) => y + h * k3[j])); x = x.map((y, j) => y + h / 6 * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j])); t += h; }
         return nearR(x[i], dc + cc * Math.cos(w * t) + ss * Math.sin(w * t), 1e-4); } };
   });
+
+  // ======================= SCOPE GAPS: objectives that had a lesson section but no generator =======================
+  const regX = (id, title, lesson, exam, group, gen) => QZ.register(id, { title, exam, group, lesson }, gen);
+  const angD = th => num(th) + "\\text{ rad}";
+
+  // Ch 2.1: harmonic form f = a0 + Σ γk cos(kω0t − ψk)
+  regX("fs-harmonic", "Harmonic form: γₖ and ψₖ", "fourier-series", 1, "Fourier series", () => {
+    const w0 = R.pick([1, 2, PI]), k = R.int(1, 4), w0T = w0 === PI ? "\\pi " : w0 === 1 ? "" : String(w0);
+    const v = R.int(0, 1);
+    if (v === 0) {
+      const al = R.nz(-5, 5), be = R.nz(-5, 5), a0 = R.int(-3, 3), g = Math.hypot(al, be), ps = Math.atan2(be, al);
+      const kt = `${k === 1 ? "" : k}${w0T}t`;
+      return { q: `<p>\\(f(t) = ${lin([[a0, ""], [al, `\\cos ${kt}`], [be, `\\sin ${kt}`]])}\\). Write it in harmonic form \\(f = a_0 + \\sum\\gamma_k\\cos(k\\omega_0t - \\psi_k)\\) (with \\(\\omega_0 = ${w0T || "1"}\\)). Enter \\(\\gamma_{${k}}\\), \\(\\psi_{${k}}\\) (rad, in \\((-\\pi, \\pi]\\)) and \\(a_{${k}}\\) of the exponential form \\(\\sum a_ke^{-ik\\omega_0t}\\).</p>`,
+        fields: [fld(`γ_${k}`, g), fld(`ψ_${k}`, ps, "ang"), fld(`a_${k}`, C(al / 2, be / 2), "cx")],
+        sol: `<p>\\(\\alpha_{${k}} = ${al}\\), \\(\\beta_{${k}} = ${be}\\). Since \\(\\gamma\\cos(x - \\psi) = \\gamma\\cos\\psi\\cos x + \\gamma\\sin\\psi\\sin x\\), we need \\(\\gamma\\cos\\psi = \\alpha\\), \\(\\gamma\\sin\\psi = \\beta\\):</p>$$\\gamma_{${k}} = \\sqrt{\\alpha^2 + \\beta^2} = \\sqrt{${al * al + be * be}} \\approx ${num(g)},\\qquad \\psi_{${k}} = \\angle(\\alpha + i\\beta) = \\angle(${al} ${be < 0 ? "-" : "+"} ${Math.abs(be)}i) \\approx ${angD(ps)}.$$<p>Watch the quadrant: \\(\\arctan(\\beta/\\alpha)\\) alone is wrong when \\(\\alpha &lt; 0\\). The exponential form: \\(a_k = \\frac{\\alpha_k + i\\beta_k}{2} = ${CX.str(C(al / 2, be / 2))}\\), \\(a_{-k} = \\overline{a_k}\\), and \\(\\gamma_k = 2|a_k|\\), \\(\\psi_k = \\angle a_k\\).</p>`,
+        verify: () => [0.3, 1.1, 2.7].every(t => nearR(g * Math.cos(k * w0 * t - ps), al * Math.cos(k * w0 * t) + be * Math.sin(k * w0 * t), 1e-9)) };
+    }
+    const ak = C(R.nz(-4, 4) / 2, R.int(-4, 4) / 2), g = 2 * abs(ak), ps = arg(ak);
+    return { q: `<p>A real periodic signal with \\(\\omega_0 = ${w0T || "1"}\\) has the exponential Fourier coefficient \\(a_{${k}} = ${CX.str(ak)}\\) (convention \\(f = \\sum a_ke^{-ik\\omega_0t}\\)). Find \\(a_{-${k}}\\), the cosine–sine coefficients \\(\\alpha_{${k}}, \\beta_{${k}}\\), and the harmonic amplitude \\(\\gamma_{${k}}\\) and phase \\(\\psi_{${k}}\\).</p>`,
+      fields: [fld(`a_-${k}`, CX.conj(ak), "cx"), fld(`α_${k}`, 2 * ak.re), fld(`β_${k}`, 2 * ak.im), fld(`γ_${k}`, g), fld(`ψ_${k}`, ps, "ang")],
+      sol: `<p>For a <b>real</b> signal, \\(a_{-k} = \\overline{a_k} = ${CX.str(CX.conj(ak))}\\). Then \\(\\alpha_k = a_k + a_{-k} = 2\\Re a_k = ${num(2 * ak.re)}\\) and \\(\\beta_k = i(a_{-k} - a_k) = 2\\Im a_k = ${num(2 * ak.im)}\\). Harmonic form: \\(\\gamma_k = 2|a_k| = ${num(g)}\\), \\(\\psi_k = \\angle a_k = ${angD(ps)}\\). Check: \\(a_ke^{-ik\\omega_0t} + \\overline{a_k}e^{ik\\omega_0t} = 2\\Re\\{a_ke^{-ik\\omega_0t}\\} = 2|a_k|\\cos(k\\omega_0t - \\angle a_k)\\).</p>`,
+      verify: () => [0.4, 1.3].every(t => nearR(2 * CX.mul(ak, CX.polar(1, -k * w0 * t)).re, g * Math.cos(k * w0 * t - ps), 1e-9)) };
+  });
+
+  // Ch 2.4 / Ch 1.3: truncation error ‖f − p_n‖² = ‖f‖² − Σ_{|k|≤n}|a_k|²
+  regX("fs-trunc", "Truncation error of a Fourier series", "fourier-series", 1, "Fourier series", () => {
+    const W = R.pick(root.GH.WAVES.filter(w => ["square", "triangle", "saw", "saw1", "pulse", "halfsin"].includes(w.name)));
+    const A = W.A ? R.pick([1, 2, 3]) : 1, n = R.int(1, 3), a = k => W.a(k, A);
+    const name = W.A ? W.desc.replace("A", tex(A)).replace("−A", "−" + tex(A)) : W.desc;
+    let kept = 0; const terms = [];
+    for (let k = -n; k <= n; k++) { const m = abs(a(k)) ** 2; kept += m; if (m > 1e-14) terms.push(k); }
+    const tot = W.n2(A), err = tot - kept;
+    return { q: `<p>Let ${name}, \\(f = \\sum a_ke^{-ik\\omega_0t}\\) with \\(${W.ak}\\). Approximate \\(f\\) by the truncated series \\(p_{${n}} = \\sum_{|k|\\le${n}}a_ke^{-ik\\omega_0t}\\). Find \\(\\|f\\|^2 = \\frac1\\tau\\int_0^\\tau|f|^2dt\\), the power captured \\(\\|p_{${n}}\\|^2\\), and the mean-square error \\(\\|f - p_{${n}}\\|^2\\).</p>`,
+      fields: [fld("‖f‖²", tot), fld(`‖p_${n}‖²`, kept), fld("error ‖f − p‖²", err, "num", 0.01 * Math.min(1, err))],
+      sol: `<p>\\(\\|f\\|^2\\) comes from the time domain: \\(\\frac1\\tau\\int_0^\\tau|f|^2dt = ${num(tot)}\\). The truncated sum keeps the coefficients with \\(|k| \\le ${n}\\); the nonzero ones are \\(k = ${terms.join(", ")}\\), so</p>$$\\|p_{${n}}\\|^2 = \\sum_{|k|\\le${n}}|a_k|^2 = ${terms.map(k => num(abs(a(k)) ** 2)).join(" + ")} = ${num(kept)}.$$<p>Because the \\(e^{-ik\\omega_0t}\\) are orthogonal, \\(p_{${n}}\\) is the best approximation of this degree and the error is what is left over (Parseval):</p>$$\\|f - p_{${n}}\\|^2 = \\|f\\|^2 - \\sum_{|k|\\le${n}}|a_k|^2 = \\sum_{|k|&gt;${n}}|a_k|^2 \\approx ${num(err)}\\quad(${num(100 * err / tot)}\\%\\text{ of the power}).$$<p>${W.name === "triangle" ? "The triangle is continuous, so \\(|a_k| \\sim 1/k^2\\) and the error falls fast." : W.name === "halfsin" ? "The half-wave sine is continuous, so the error is already small." : "The signal jumps, so \\(|a_k| \\sim 1/k\\): the error falls slowly, and near the jump the partial sums overshoot by about 9% (Gibbs) no matter how many terms are kept, even though the mean-square error goes to 0."}</p>`,
+      verify: () => { const N = 40000, h = W.tau / N, w0 = 2 * PI / W.tau; let e = 0, f2 = 0;
+        for (let i = 0; i < N; i++) { const t = (i + 0.5) * h, fv = W.f(t, A); let p = C(0); for (let k = -n; k <= n; k++) p = CX.add(p, CX.mul(a(k), CX.polar(1, -k * w0 * t))); e += (fv - p.re) ** 2 + p.im ** 2; f2 += fv * fv; }
+        return nearR(e * h / W.tau, err, 2e-3) && nearR(f2 * h / W.tau, tot, 1e-3); } };
+  });
+
+  // Ch 5.1: e^{At} from its series definition (nilpotent A), and L{e^{At}} = (sI − A)⁻¹
+  regX("ss-series", "e^{At} from the series definition", "state-space", 3, "State space", () => {
+    if (Math.random() < 0.5) {
+      const a = R.nz(-3, 3), b = R.int(-3, 3), c = R.nz(-3, 3), t = R.pick([1, 2, 0.5]), A = [[0, a, b], [0, 0, c], [0, 0, 0]];
+      const e13 = b * t + a * c * t * t / 2;
+      return { q: `<p>\\(A = ${mat(A)}\\). Use the definition \\(e^{At} = \\sum_{k\\ge0}\\frac{(At)^k}{k!}\\) to find \\(e^{At}\\). Enter the entries \\((e^{At})_{12}\\) and \\((e^{At})_{13}\\) at \\(t = ${tex(t)}\\), and the eigenvalue(s) of \\(A\\).</p>`,
+        fields: [fld("(1,2) entry", a * t), fld("(1,3) entry", e13), fld("eigenvalue", 0)],
+        sol: `<p>\\(A\\) is strictly upper triangular, so it is <b>nilpotent</b>: \\(A^2 = ${mat([[0, 0, a * c], [0, 0, 0], [0, 0, 0]])}\\) and \\(A^3 = 0\\). The series stops after three terms:</p>$$e^{At} = I + At + \\frac{A^2t^2}{2} = \\begin{bmatrix}1 &amp; ${a}t &amp; ${b}t + ${tex(a * c / 2)}t^2\\\\ 0 &amp; 1 &amp; ${c}t\\\\ 0 &amp; 0 &amp; 1\\end{bmatrix}.$$<p>At \\(t = ${tex(t)}\\): \\((1,2) = ${num(a * t)}\\), \\((1,3) = ${num(e13)}\\). All eigenvalues are 0 (triangular, zero diagonal). That matches the Laplace view: \\(\\mathcal L\\{e^{At}\\} = (sI - A)^{-1}\\) has all its poles at \\(s = 0\\), the eigenvalues of \\(A\\), so the entries are polynomials in \\(t\\) (\\(1/s \\to 1\\), \\(1/s^2 \\to t\\), \\(1/s^3 \\to t^2/2\\)).</p>`,
+        verify: () => { let E = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], T = E.map(r => r.slice()); for (let k = 1; k < 25; k++) { T = T.map(r => [0, 1, 2].map(j => r.reduce((s2, x, m) => s2 + x * A[m][j] * t / k, 0))); E = E.map((r, i) => r.map((x, j) => x + T[i][j])); } return nearR(E[0][1], a * t, 1e-9) && nearR(E[0][2], e13, 1e-9); } };
+    }
+    const p = R.nz(-3, 3), q = R.pick([1, -1, 2, -2, 3, 4].filter(x => (p * p) % x === 0)), r = -p * p / q, t = R.pick([1, 2, 0.5]), A = [[p, q], [r, -p]];
+    return { q: `<p>\\(A = ${mat(A)}\\). Compute \\(A^2\\), then use the series \\(e^{At} = I + At + \\frac{(At)^2}{2!} + \\cdots\\) to find \\(e^{At}\\). Enter the four entries of \\(e^{At}\\) at \\(t = ${tex(t)}\\).</p>`,
+      fields: [fld("(1,1)", 1 + p * t), fld("(1,2)", q * t), fld("(2,1)", r * t), fld("(2,2)", 1 - p * t)],
+      sol: `<p>\\(A^2 = \\begin{bmatrix}${p}^2 + (${q})(${tex(r)}) &amp; 0\\\\ 0 &amp; (${tex(r)})(${q}) + ${p}^2\\end{bmatrix} = 0\\) (in general \\(A^2 = (p^2 + qr)I\\) for this pattern, and \\(p^2 + qr = 0\\) here). So every higher power vanishes and</p>$$e^{At} = I + At = \\begin{bmatrix}1 + ${p}t &amp; ${q}t\\\\ ${tex(r)}t &amp; 1 - ${p}t\\end{bmatrix}.$$<p>At \\(t = ${tex(t)}\\) this gives the entries above. Check with Laplace: \\(\\det(sI - A) = s^2\\), so \\((sI - A)^{-1} = \\frac{1}{s^2}\\begin{bmatrix}s - ${p} &amp; ${q}\\\\ ${tex(r)} &amp; s + ${p}\\end{bmatrix}\\), a double pole at 0 (the repeated eigenvalue), and \\(\\frac{1}{s} \\to 1\\), \\(\\frac{1}{s^2} \\to t\\) gives the same matrix.</p>`,
+      verify: () => Number.isInteger(r) && nearR(p * p + q * r, 0) };
+  });
+
+  // Ch 5.2–5.3: x = e^{At}x0 + (e^{At} − I)A⁻¹BU for a step input; y = Cx
+  regX("ss-forced", "Solving ẋ = Ax + Bu with a step input", "state-space", 3, "State space", () => {
+    const [l1, l2] = R.distinct(2, -4, -1).sort((x, y) => y - x), a = R.int(-2, 2), B = [R.int(-2, 2), R.nz(-2, 2)], Cm = [R.nz(-2, 2), R.int(-2, 2)], x0 = [R.int(-2, 2), R.int(-2, 2)], U = R.nz(-3, 3);
+    const A = [[l1, a], [0, l2]], Ai = inv2(A), AiBU = mv(Ai, B).map(x => x * U), w = [x0[0] + AiBU[0], x0[1] + AiBU[1]];
+    const c0 = -(Cm[0] * AiBU[0] + Cm[1] * AiBU[1]), d = a / (l1 - l2), k1 = Cm[0] * (w[0] + d * w[1]), k2 = -Cm[0] * d * w[1] + Cm[1] * w[1];
+    const y = t => c0 + k1 * Math.exp(l1 * t) + k2 * Math.exp(l2 * t);
+    return { q: `<p>\\(\\dot x = Ax + Bu\\), \\(y = Cx\\), with \\(A = ${mat(A)}\\), \\(B = ${vec(B)}\\), \\(C = ${mat([Cm])}\\), \\(x(0) = ${vec(x0)}\\) and \\(u(t) = ${U === 1 ? "" : U === -1 ? "-" : U}1(t)\\). Use the Laplace transform to write \\(y(t) = c_0 + c_1e^{${l1}t} + c_2e^{${l2}t}\\). Enter \\(c_0, c_1, c_2\\).</p>`,
+      fields: [fld("c₀", c0), fld("c₁", k1), fld("c₂", k2)],
+      sol: `<p>Transform the state equation: \\(sX - x(0) = AX + BU(s)\\), so</p>$$X(s) = (sI - A)^{-1}x(0) + (sI - A)^{-1}B\\,\\frac{${U}}{s},\\qquad Y(s) = CX(s).$$<p>The first term is the <b>free response</b> \\(e^{At}x(0)\\); the second is the <b>forced response</b> \\(\\int_0^te^{A(t-\\sigma)}Bu\\,d\\sigma\\). For a constant input this integral is \\((e^{At} - I)A^{-1}BU\\), so \\(x(t) = e^{At}\\big(x(0) + A^{-1}BU\\big) - A^{-1}BU\\). Here \\(e^{At} = \\begin{bmatrix}e^{${l1}t} &amp; ${tex(d)}\\,(e^{${l1}t} - e^{${l2}t})\\\\ 0 &amp; e^{${l2}t}\\end{bmatrix}\\) (the eigenvalues \\(${l1}, ${l2}\\) are the poles), \\(A^{-1}BU = ${vec(AiBU.map(x => +x.toFixed(10)))}\\) and \\(x(0) + A^{-1}BU = ${vec(w.map(x => +x.toFixed(10)))}\\). Multiplying by \\(C\\):</p>$$y(t) = ${num(c0)} ${k1 < 0 ? "-" : "+"} ${num(Math.abs(k1))}e^{${l1}t} ${k2 < 0 ? "-" : "+"} ${num(Math.abs(k2))}e^{${l2}t}.$$<p>Checks: \\(y(0) = Cx(0) = ${Cm[0] * x0[0] + Cm[1] * x0[1]}\\), and \\(y(\\infty) = c_0 = -CA^{-1}B\\cdot U = G(0)U\\) because \\(A\\) is stable.</p>`,
+      verify: () => { const f = (xx) => [l1 * xx[0] + a * xx[1] + B[0] * U, l2 * xx[1] + B[1] * U]; let x = x0.slice(); const h = 1e-3;
+        for (let i = 0; i < 1500; i++) { const k_1 = f(x), k_2 = f(x.map((v, j) => v + h / 2 * k_1[j])), k_3 = f(x.map((v, j) => v + h / 2 * k_2[j])), k_4 = f(x.map((v, j) => v + h * k_3[j])); x = x.map((v, j) => v + h / 6 * (k_1[j] + 2 * k_2[j] + 2 * k_3[j] + k_4[j])); }
+        return nearR(Cm[0] * x[0] + Cm[1] * x[1], y(1.5), 1e-7) && nearR(y(0), Cm[0] * x0[0] + Cm[1] * x0[1], 1e-9); } };
+  });
+
+  // Ch 5.3–5.4: the meaning of state, non-uniqueness (similarity), poles = eigenvalues, minimal order
+  regX("ss-similar", "State, similar realizations and non-uniqueness", "state-space", 3, "State space", () => {
+    const v = R.int(0, 2);
+    if (v === 0) {
+      const A = [[0, 1], [-R.int(1, 6), -R.int(1, 5)]], B = [0, 1], Cm = [R.nz(-3, 3), R.int(-2, 2)], T = R.pick([[[1, 1], [0, 1]], [[2, 0], [0, 1]], [[1, 0], [1, 1]], [[0, 1], [1, 0]], [[1, -1], [0, 1]]]);
+      const Ti = inv2(T), TA = [[0, 1].map(j => T[0][0] * A[0][j] + T[0][1] * A[1][j]), [0, 1].map(j => T[1][0] * A[0][j] + T[1][1] * A[1][j])];
+      const Ab = [[0, 1].map(j => TA[0][0] * Ti[0][j] + TA[0][1] * Ti[1][j]), [0, 1].map(j => TA[1][0] * Ti[0][j] + TA[1][1] * Ti[1][j])], Bb = mv(T, B), Cb = [0, 1].map(j => Cm[0] * Ti[0][j] + Cm[1] * Ti[1][j]);
+      const g0 = -(Cm[0] * mv(inv2(A), B)[0] + Cm[1] * mv(inv2(A), B)[1]);
+      return { q: `<p>\\(A = ${mat(A)}\\), \\(B = ${vec(B)}\\), \\(C = ${mat([Cm])}\\), \\(D = 0\\). Change state variables to \\(\\xi = Tx\\) with \\(T = ${mat(T)}\\). Find the new realization \\(\\bar A = TAT^{-1}\\), \\(\\bar B = TB\\), \\(\\bar C = CT^{-1}\\). Enter \\(\\bar A_{11}, \\bar A_{21}, \\bar B_1, \\bar B_2, \\bar C_1, \\bar C_2\\), and the DC gain \\(G(0)\\) of the new realization.</p>`,
+        fields: [fld("Ā₁₁", Ab[0][0]), fld("Ā₂₁", Ab[1][0]), fld("B̄₁", Bb[0]), fld("B̄₂", Bb[1]), fld("C̄₁", Cb[0]), fld("C̄₂", Cb[1]), fld("G(0)", g0)],
+        sol: `<p>\\(T^{-1} = ${mat(Ti)}\\). Then \\(\\bar A = TAT^{-1} = ${mat(Ab)}\\), \\(\\bar B = TB = ${vec(Bb)}\\), \\(\\bar C = CT^{-1} = ${mat([Cb])}\\).</p><p><b>Same transfer function:</b> \\(\\bar C(sI - \\bar A)^{-1}\\bar B = CT^{-1}\\,T(sI - A)^{-1}T^{-1}\\,TB = C(sI - A)^{-1}B\\). So \\(G(0) = -CA^{-1}B = ${tex(g0)}\\) for both, and \\(\\bar A\\) has the same eigenvalues (trace \\(${A[0][0] + A[1][1]}\\), determinant \\(${det2(A)}\\)). This is why a <b>realization is not unique</b>: any invertible \\(T\\) gives another one, and so does adding states that are uncontrollable or unobservable (those are not minimal).</p>`,
+        verify: () => { const s0 = C(0.7, 0.4), G = (AA, BB, CC) => { const Z = [[CX.sub(s0, C(AA[0][0])), C(-AA[0][1])], [C(-AA[1][0]), CX.sub(s0, C(AA[1][1]))]], dz = CX.sub(CX.mul(Z[0][0], Z[1][1]), CX.mul(Z[0][1], Z[1][0])); const x1 = CX.div(CX.sub(CX.mul(Z[1][1], C(BB[0])), CX.mul(Z[0][1], C(BB[1]))), dz), x2 = CX.div(CX.sub(CX.mul(Z[0][0], C(BB[1])), CX.mul(Z[1][0], C(BB[0]))), dz); return CX.add(CX.mul(CC[0], x1), CX.mul(CC[1], x2)); };
+          return CX.near(G(A, B, Cm), G(Ab, Bb, Cb), 1e-9); } };
+    }
+    if (v === 1) return mc(`<p>What does the <b>state</b> \\(x(t_0)\\) of an LTI system \\(\\dot x = Ax + Bu\\), \\(y = Cx + Du\\) represent?</p>`,
+      "All the information about the past needed to find every future output, given the input from t₀ on",
+      ["The output y(t₀) at time t₀", "The input history u(t) for t < t₀", "The eigenvalues of A, which do not depend on time"],
+      `<p>The state summarizes the past: \\(x(t) = e^{A(t-t_0)}x(t_0) + \\int_{t_0}^te^{A(t-\\sigma)}Bu(\\sigma)d\\sigma\\), so \\(x(t_0)\\) and \\(u\\) on \\([t_0, t]\\) determine everything after \\(t_0\\). For \\(\\ddot y + a_1\\dot y + a_0y = u\\), the state \\((y, \\dot y)\\) is exactly the two initial conditions you need. The output \\(y(t_0)\\) alone is not enough, and the number of states (the order) equals the number of initial conditions.</p>`);
+    const n = R.int(2, 3), ex = R.pick(["eig", "nonunique", "order"]);
+    if (ex === "eig") return mc(`<p>For \\(\\dot x = Ax\\), how are the poles of \\(\\mathcal L\\{e^{At}\\} = (sI - A)^{-1}\\) related to \\(A\\)?</p>`, "They are exactly the eigenvalues of A (the roots of det(sI − A))",
+      ["They are the diagonal entries of A, whatever A is", "They are the reciprocals of the eigenvalues", "They are the zeros of C(sI − A)⁻¹B"],
+      `<p>\\((sI - A)^{-1} = \\frac{\\operatorname{adj}(sI - A)}{\\det(sI - A)}\\), and \\(\\det(sI - A) = 0\\) exactly at the eigenvalues. So each entry of \\(e^{At}\\) is a combination of \\(e^{\\lambda t}\\) (times powers of \\(t\\) for repeated eigenvalues). Stable \\(\\iff\\) every eigenvalue has \\(\\Re\\lambda &lt; 0\\). The poles of \\(G = C(sI - A)^{-1}B + D\\) are a subset of the eigenvalues, because cancellations can hide some of them.</p>`);
+    if (ex === "nonunique") return mc(`<p>Which statement about state-space realizations of a transfer function \\(G(s)\\) is true?</p>`, "They are not unique: (TAT⁻¹, TB, CT⁻¹, D) realizes the same G for any invertible T",
+      ["Each G(s) has exactly one realization (A, B, C, D)", "Two realizations of G must have the same A matrix", "A realization exists only if G is stable"],
+      `<p>Changing variables \\(\\xi = Tx\\) gives \\(\\bar C(sI - \\bar A)^{-1}\\bar B = C(sI - A)^{-1}B\\), so infinitely many realizations exist, with different \\(A\\) but the same eigenvalues. Realizations can also have different orders: adding a state that cancels gives a larger, non-minimal one. A realization exists iff \\(G\\) is proper; stability has nothing to do with it.</p>`);
+    return mc(`<p>\\(G(s) = \\frac{s + 2}{(s + 2)(s + ${n + 1})}\\) is realized in controllable canonical form with a ${n === 2 ? "2" : "3"}-state model${n === 3 ? " (after multiplying top and bottom by \\((s+1)\\))" : ""}. What is the order of a <b>minimal</b> realization?</p>`, "1",
+      ["2", "3", "It depends on the choice of T"],
+      `<p>Cancel common factors first: \\(G = \\frac{1}{s + ${n + 1}}\\), which has McMillan degree 1. A minimal realization is \\(A = -${n + 1}\\), \\(B = 1\\), \\(C = 1\\), \\(D = 0\\). The ${n}-state model works but is not minimal: it has ${n - 1} state(s) that cannot be seen at the output or cannot be reached from the input. Minimal order = degree of the denominator after all pole–zero cancellations.</p>`);
+  });
+
+  // Ch 1.1: complex numbers geometrically (rotation, reflection, distance, roots of unity on the circle)
+  regX("cx-geom", "Complex numbers in the plane", "complex", 1, "Complex numbers", () => {
+    const v = R.int(0, 3);
+    if (v === 0) {
+      const z = C(R.nz(-4, 4), R.nz(-4, 4)), r = R.pick([1, 2, 0.5]), th = R.pick([PI / 2, -PI / 2, PI, PI / 4, PI / 3]), w = CX.mul(z, CX.polar(r, th));
+      return { q: `<p>The point \\(z = ${CX.str(z)}\\) is multiplied by \\(${tex(r) === "1" ? "" : tex(r)}e^{i${CX.angTex(th)}}\\). Describe the motion geometrically, and enter the new point.</p>`,
+        fields: [fld("Re", w.re), fld("Im", w.im), fld("|new point|", r * abs(z))],
+        sol: `<p>Multiplying by \\(re^{i\\theta}\\) <b>scales</b> the distance from the origin by \\(r = ${tex(r)}\\) and <b>rotates</b> by \\(\\theta = ${CX.angTex(th)}\\) (counter-clockwise if positive), because magnitudes multiply and angles add. \\(|z| = ${num(abs(z))}\\), \\(\\angle z = ${num(arg(z))}\\) rad, so the new point has magnitude \\(${num(r * abs(z))}\\) and angle \\(${num(arg(z) + th)}\\) rad: \\(${CX.str(w)}\\). (Multiplying by \\(i\\) is a quarter turn: \\((a + bi)i = -b + ai\\).)</p>`,
+        verify: () => nearR(abs(w), r * abs(z)) };
+    }
+    if (v === 1) {
+      const z1 = C(R.int(-4, 4), R.int(-4, 4)), z2 = C(R.int(-4, 4), R.int(-4, 4)), d = abs(CX.sub(z1, z2)), m = CX.mul(CX.add(z1, z2), 0.5);
+      if (d === 0) return null;
+      return { q: `<p>For \\(z_1 = ${CX.str(z1)}\\) and \\(z_2 = ${CX.str(z2)}\\), find the distance between them in the complex plane and their midpoint.</p>`,
+        fields: [fld("distance", d), fld("midpoint", m, "cx")],
+        sol: `<p>Complex numbers add like vectors, so \\(z_1 - z_2 = ${CX.str(CX.sub(z1, z2))}\\) is the arrow from \\(z_2\\) to \\(z_1\\), and the distance is its modulus \\(|z_1 - z_2| = ${num(d)}\\). The midpoint is \\(\\frac{z_1 + z_2}{2} = ${CX.str(m)}\\). (This is the \\(\\mathbb C^1\\) case of the distance \\(\\|f - g\\|\\) of Lesson 2.)</p>`,
+        verify: () => nearR(d, Math.hypot(z1.re - z2.re, z1.im - z2.im)) };
+    }
+    if (v === 2) {
+      const n = R.int(3, 8), k = R.int(1, n - 1), rk = CX.polar(1, 2 * PI * k / n);
+      return { q: `<p>The \\(n = ${n}\\) roots of unity \\(\\lambda^{${n}} = 1\\) are \\(\\lambda_k = e^{2\\pi ik/${n}}\\). (i) What shape do they form in the complex plane? Enter the number of vertices. (ii) Enter \\(\\lambda_{${k}}\\). (iii) Enter the sum of all ${n} roots.</p>`,
+        fields: [fld("vertices", n), fld(`λ_${k}`, rk, "cx"), fld("sum", 0, "cx")],
+        sol: `<p>(i) They sit on the <b>unit circle</b>, equally spaced by \\(2\\pi/${n}\\), at the vertices of a regular ${n}-gon with one vertex at \\(1\\). (ii) \\(\\lambda_{${k}} = e^{2\\pi i\\cdot${k}/${n}} = ${CX.str(rk, 4)}\\). (iii) They sum to 0: \\(1 + \\lambda + \\cdots + \\lambda^{${n - 1}} = \\frac{\\lambda^{${n}} - 1}{\\lambda - 1} = 0\\) for \\(\\lambda = \\lambda_1 \\ne 1\\). Geometrically, the polygon is balanced about the origin.</p>`,
+        verify: () => { let s2 = C(0); for (let j = 0; j < n; j++) s2 = CX.add(s2, CX.polar(1, 2 * PI * j / n)); return abs(s2) < 1e-9; } };
+    }
+    const ops = [["\\(\\bar z\\)", "Reflection across the real axis"], ["\\(-z\\)", "Rotation by π (point reflection through the origin)"], ["\\(iz\\)", "Rotation by π/2 counter-clockwise"], ["\\(1/\\bar z\\)", "Same angle, magnitude inverted to 1/|z|"], ["\\(-\\bar z\\)", "Reflection across the imaginary axis"]];
+    const [op, right] = R.pick(ops);
+    return mc(`<p>Geometrically, how is ${op} obtained from the point \\(z\\) in the complex plane?</p>`, right, ops.filter(o => o[1] !== right).map(o => o[1]).sort(() => Math.random() - 0.5).slice(0, 3),
+      `<p>With \\(z = re^{i\\theta}\\): \\(\\bar z = re^{-i\\theta}\\) (reflect across the real axis), \\(-z = re^{i(\\theta + \\pi)}\\), \\(iz = re^{i(\\theta + \\pi/2)}\\), \\(1/\\bar z = \\frac1re^{i\\theta}\\), \\(-\\bar z = re^{i(\\pi - \\theta)}\\) (reflect across the imaginary axis). So ${op}: ${right.toLowerCase()}.</p>`);
+  });
+
+  // Ch 1.2: orthogonal / orthonormal sets of vectors and functions, with (f, g) = (1/τ)∫ f ḡ
+  regX("ip-ortho", "Orthogonal or orthonormal?", "inner-products", 1, "Inner products", () => {
+    const OPTS = ["Orthonormal", "Orthogonal but not orthonormal", "Not orthogonal"];
+    const FUN = [
+      { set: "\\{1,\\ \\cos t,\\ \\sin t\\}", I: "L^2(0, 2\\pi)", ans: 1, why: "\\((1, \\cos t) = (1, \\sin t) = (\\cos t, \\sin t) = 0\\), but \\(\\|\\cos t\\|^2 = \\frac{1}{2\\pi}\\int_0^{2\\pi}\\cos^2t\\,dt = \\frac12 \\ne 1\\)." },
+      { set: "\\{1,\\ \\sqrt2\\cos t,\\ \\sqrt2\\sin t\\}", I: "L^2(0, 2\\pi)", ans: 0, why: "the pairs are orthogonal, and \\(\\|\\sqrt2\\cos t\\|^2 = 2\\cdot\\frac12 = 1\\), \\(\\|1\\|^2 = 1\\)." },
+      { set: "\\{e^{-ikt}\\}_{k\\in\\mathbb Z}", I: "L^2(0, 2\\pi)", ans: 0, why: "\\((e^{-ijt}, e^{-ikt}) = \\frac{1}{2\\pi}\\int_0^{2\\pi}e^{i(k-j)t}dt = 0\\) for \\(j \\ne k\\) and \\(1\\) for \\(j = k\\). This is the Fourier basis." },
+      { set: "\\{1,\\ t\\}", I: "L^2(0, 1)", ans: 2, why: "\\((1, t) = \\int_0^1t\\,dt = \\frac12 \\ne 0\\)." },
+      { set: "\\{1,\\ t - \\tfrac12\\}", I: "L^2(0, 1)", ans: 1, why: "\\((1, t - \\frac12) = \\int_0^1(t - \\frac12)dt = 0\\), but \\(\\|t - \\frac12\\|^2 = \\int_0^1(t - \\frac12)^2dt = \\frac1{12}\\)." },
+      { set: "\\{\\sin t,\\ \\sin 2t\\}", I: "L^2(0, \\pi)", ans: 1, why: "\\(\\frac1\\pi\\int_0^\\pi\\sin t\\sin2t\\,dt = 0\\), but \\(\\|\\sin t\\|^2 = \\frac1\\pi\\int_0^\\pi\\sin^2t\\,dt = \\frac12\\)." },
+      { set: "\\{\\cos t,\\ \\cos t + \\sin t\\}", I: "L^2(0, 2\\pi)", ans: 2, why: "\\((\\cos t, \\cos t + \\sin t) = \\|\\cos t\\|^2 + 0 = \\frac12 \\ne 0\\)." },
+      { set: "\\{1,\\ e^{t}\\}", I: "L^2(0, 1)", ans: 2, why: "\\((1, e^t) = \\int_0^1e^t\\,dt = e - 1 \\ne 0\\). Real, positive functions can never be orthogonal." },
+    ];
+    if (Math.random() < 0.5) {
+      const F = R.pick(FUN);
+      return mc(`<p>With the inner product \\((f, g) = \\frac1\\tau\\int_0^\\tau f\\bar g\\,dt\\) on \\(${F.I}\\), the set \\(${F.set}\\) is…</p>`, OPTS[F.ans], OPTS.filter((_, i) => i !== F.ans),
+        `<p><b>Orthogonal</b> means every pair has inner product 0; <b>orthonormal</b> also needs every norm to be 1. Here ${F.why}</p>`);
+    }
+    const kind = R.int(0, 2), n = 3;
+    let V;
+    if (kind === 0) V = R.pick([[[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[0.6, 0.8, 0], [-0.8, 0.6, 0], [0, 0, 1]], [[1 / Math.SQRT2, 1 / Math.SQRT2, 0], [1 / Math.SQRT2, -1 / Math.SQRT2, 0], [0, 0, 1]]]);
+    else if (kind === 1) V = R.pick([[[1, 1, 0], [1, -1, 0], [0, 0, 2]], [[1, 2, 2], [2, 1, -2], [2, -2, 1]], [[1, 1, 1], [1, -1, 0], [1, 1, -2]]]);
+    else V = R.pick([[[1, 1, 0], [1, 0, 1], [0, 1, 1]], [[1, 2, 0], [2, -1, 1], [1, 0, 1]], [[1, 0, 1], [0, 1, 0], [1, 1, 0]]]);
+    const dot = (a, b) => a.reduce((s2, x, i) => s2 + x * b[i], 0);
+    const vt = x => Math.abs(x - 1 / Math.SQRT2) < 1e-12 ? "\\tfrac{1}{\\sqrt2}" : Math.abs(x + 1 / Math.SQRT2) < 1e-12 ? "-\\tfrac{1}{\\sqrt2}" : tex(x);
+    const pairs = [[0, 1], [0, 2], [1, 2]].map(([i, j]) => `(v_${i + 1}, v_${j + 1}) = ${num(dot(V[i], V[j]))}`).join(",\\ ");
+    const norms = V.map((v, i) => `\\|v_${i + 1}\\|^2 = ${num(dot(v, v))}`).join(",\\ ");
+    const rowT = v => `\\begin{bmatrix}${v.map(vt).join("&")}\\end{bmatrix}`;
+    const cls = V.every((x, i) => V.every((y, j) => i === j || Math.abs(dot(x, y)) < 1e-12)) ? (V.every(x => Math.abs(dot(x, x) - 1) < 1e-12) ? 0 : 1) : 2;
+    return Object.assign(mc(`<p>In \\(\\mathbb R^3\\) with the dot product, the set \\(v_1 = ${rowT(V[0])}^T\\), \\(v_2 = ${rowT(V[1])}^T\\), \\(v_3 = ${rowT(V[2])}^T\\) is…</p>`, OPTS[kind], OPTS.filter((_, i) => i !== kind),
+      `<p>Check every pair: \\(${pairs}\\). Then the norms: \\(${norms}\\). ${kind === 2 ? "Some pair is not orthogonal, so the set is not orthogonal (it may still be linearly independent)." : kind === 1 ? "All pairs vanish but not every norm is 1, so the set is orthogonal; dividing each vector by its norm makes it orthonormal." : "All pairs vanish and every norm is 1: orthonormal."}</p>`), { verify: () => cls === kind });
+  });
 })(typeof window !== "undefined" ? window : globalThis);

@@ -196,6 +196,8 @@
 <script src="../assets/js/ui.js"></script>
 <script src="../assets/js/quiz.js"></script>
 <script src="../assets/js/gen-exam1.js"></script>
+<script src="../assets/js/gen-exam2.js"></script>
+<script src="../assets/js/gen-final2.js"></script>
 <script>
 (function () {
   const { C, add, mul, div, conj, abs, arg, polar, pow, num } = CX;
@@ -280,7 +282,7 @@
     UI.live("#lab3", `${num(g, 3)} cos(t − ${num(s, 3)})`);
   });
 
-  QZ.mount("#qz", { topics: ["cx-arith", "cx-polar", "cx-power", "cx-roots", "cx-euler", "cx-sinusoid"], title: "Complex numbers: problem generator" });
+  QZ.mount("#qz", { topics: ["cx-arith", "cx-polar", "cx-geom", "cx-power", "cx-roots", "cx-euler", "cx-sinusoid"], title: "Complex numbers: problem generator" });
 })();
 </script>
 </body>
