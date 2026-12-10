@@ -19,6 +19,7 @@
     <li><a href="#pos">Positive matrices and Sylvester's criterion</a></li>
     <li><a href="#thm">Positive M, Φ, K imply stability</a></li>
     <li><a href="#ss">State-space form</a></li>
+    <li><a href="#steady">Steady-state response to constants and sinusoids</a></li>
     <li><a href="#examples">Worked examples</a></li>
     <li><a href="#practice">Practice problems</a></li>
   </ol></nav>
@@ -135,7 +136,18 @@
   </div>
 </section>
 
-<div class="prose"><h2 id="examples"><span class="sec">Section 9.7</span>Worked examples</h2></div>
+<div class="prose">
+  <h2 id="steady"><span class="sec">Section 9.7</span>Steady-state response to constants and sinusoids</h2>
+  <p>Chapter 6 objective 3: <i>calculate frequency response from transfer function</i>, and <i>calculate steady state response of output given sinusoidal inputs (including constants)</i>. The tools are those of <a href="bode.html#ss">Lesson 10, Section 10.1</a>, applied to the matrix system.</p>
+  <p><b>Frequency response.</b> With \(Z(s) = s^2M + s\Phi + K\), the transfer function from \(u\) to \(q\) is \(G(s) = Z(s)^{-1}b = \frac{\operatorname{adj}Z(s)\,b}{\det Z(s)}\). Its frequency response is \(G(i\omega) = \big(K - \omega^2M + i\omega\Phi\big)^{-1}b\): substitute \(s = i\omega\), so \(s^2 = -\omega^2\). For an output \(y = Cx + Du\) of the state-space form, \(G(i\omega) = C(i\omega I - A)^{-1}B + D\). Both give the same answer.</p>
+  <p><b>Steady state.</b> A steady state exists only if the system is stable: every pole (root of \(\det Z\)) must have \(\Re s &lt; 0\), which is guaranteed when \(M, \Phi, K &gt; 0\) (Theorem 8). Then, by linearity, each input term produces its own response:</p>
+  $$u = u_0 + \gamma\cos(\omega t + \varphi)\ \Rightarrow\ q_{ss}(t) = G(0)u_0 + \gamma\,|G(i\omega)|\cos\big(\omega t + \varphi + \angle G(i\omega)\big),$$
+  <p>applied entry by entry. The constant part is the static deflection \(G(0)u_0 = K^{-1}bu_0\) of Section 9.3. A \(\sin\) input is shifted the same way. Equivalently, \(\gamma\cos\omega t \to \gamma\,\Re\{G(i\omega)e^{i\omega t}\} = \gamma(\Re G\cos\omega t - \Im G\sin\omega t)\). Velocities follow from \(sG(s)\), or just differentiate \(q_{ss}\).</p>
+  <div class="note"><b>Example</b>From the review session: \(M = \begin{bmatrix}2 &amp; -1\\ -1 &amp; 1\end{bmatrix}\), \(\Phi = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 1\end{bmatrix}\), \(K = \begin{bmatrix}1 &amp; -1\\ -1 &amp; 2\end{bmatrix}\), \(b = (7, 3)\), \(u = 1 - 2\cos t\). All three matrices are positive definite, so the system is stable. \(G(0) = K^{-1}b = (17, 10)\). At \(\omega = 1\), \(Z(i) = K - M + i\Phi\) and solving \(Z(i)G = b\) gives \(G(i) = (-2 - 3i,\ 1 + i)\). So \(q_{1,ss} = 17 - 2\Re\{(-2 - 3i)e^{it}\} = 17 + 4\cos t - 6\sin t\) and \(q_{2,ss} = 10 - 2\cos t + 2\sin t\). Full solution on the <a href="../exams/final-practice.html#rev">practice-finals page</a>.</div>
+  <p class="tip" style="font-family:var(--sans);font-size:.88rem;color:var(--muted)">Traps: using \(+\omega^2M\) instead of \(-\omega^2M\); forgetting the constant term (or using \(G(i\omega)\) for it, when it needs \(G(0)\)); and quoting a "steady state" for an unstable system, which has none.</p>
+</div>
+
+<div class="prose"><h2 id="examples"><span class="sec">Section 9.8</span>Worked examples</h2></div>
 <div class="tabs">
   <div class="tablist"><span class="tab-title">Worked examples</span>
     <button>Ex 9.1 · Sylvester</button><button>Ex 9.2 · Build M, Φ, K</button><button>Ex 9.3 · q(∞)</button><button>Ex 9.4 · Theorem 10</button><button>Ex 9.5 · State space</button></div>
@@ -167,7 +179,7 @@
     <p>\(\det[sI - A] = \det[s^2M + s\Phi + K]/2 = s^4 + 0.5s^3 + 4.5s^2 + s + 3\).</p></details>
   </div>
 </div>
-<div class="prose"><h2 id="practice"><span class="sec">Section 9.8</span>Practice problems</h2></div>
+<div class="prose"><h2 id="practice"><span class="sec">Section 9.9</span>Practice problems</h2></div>
 <div id="qz"></div>
 </main>
 <script src="../assets/js/cx.js"></script>
@@ -175,6 +187,7 @@
 <script src="../assets/js/quiz.js"></script>
 <script src="../assets/js/gen-exam1.js"></script>
 <script src="../assets/js/gen-exam2.js"></script>
+<script src="../assets/js/gen-final.js"></script>
 <script src="../assets/js/gen-final2.js"></script>
 <script>
 (function () {
@@ -219,7 +232,7 @@
       ["q(∞) = K⁻¹b", stable && qinf ? `(${num(qinf[0], 3)}, ${num(qinf[1], 3)})` : "no limit"]]);
     UI.live("#lab2", stable ? "stable" : "not stable");
   });
-  QZ.mount("#qz", { topics: ["msd-pos", "msd-build", "msd-tf", "msd-det", "msd-thm10", "msd-final", "msd-ss"], title: "Mass–spring–damper: problem generator" });
+  QZ.mount("#qz", { topics: ["msd-pos", "msd-build", "msd-tf", "msd-det", "msd-thm10", "msd-final", "msd-ss", "rv-msd-sin", "fr-steady", "fr-ssg"], title: "Mass–spring–damper: problem generator" });
 })();
 </script>
 </body>

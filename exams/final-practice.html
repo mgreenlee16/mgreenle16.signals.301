@@ -22,7 +22,7 @@
   <div class="eyebrow">Final · The posted practice finals and review problems, worked</div>
   <h1>Final Practice Exams &amp; Review Problems</h1>
   <p class="lead">Every problem from the three review documents: <b>Final Practice #1</b> (August 2025), <b>Final Practice #2</b> (the Summer 2024 final) and the <b>Final Exam Review Session</b> problem set. Each is restated with a full worked solution, and every answer was checked numerically. Try each one on paper first, then open the solution. Each part ends with a generator that writes new problems of the same types, and Part 5 is a mock final.</p>
-  <div class="note"><b>What is on the Final</b>Dec. 15, 2026, 10:30 am – 12:30 pm, PHY 114. The scope is <b>Chapters 1–6</b>: <i>"Note that the chapter of filtering is EXCLUDED"</i>, and <i>"Butterworth is not included."</i> The condensed notes to prepare are Prepare, Fourier Series, DFT, Laplace 1, States 1 and Spring. You may bring one handwritten, double-sided, letter-size crib sheet (with your name on it; it is handed in) and a non-programmable, non-graphing scientific calculator. So the review-session problems on <b>Bode plots, Butterworth filters and all-pass filters</b> are marked <span class="offtag">not on the Final</span> below. Everything else on these documents is in scope. Full details are on the <a href="final.html">Final review</a>.</div>
+  <div class="note"><b>What is on the Final</b>Dec. 15, 2026, 10:30 am – 12:30 pm, PHY 114. The scope is <b>Chapters 1–6</b>: <i>"Note that the chapter of filtering is EXCLUDED"</i>, and <i>"Butterworth is not included."</i> The condensed notes to prepare are Prepare, Fourier Series, DFT, Laplace 1, States 1 and Spring. You may bring one handwritten, double-sided, letter-size crib sheet (with your name on it; it is handed in) and a non-programmable, non-graphing scientific calculator. The official <b>Learning Objectives and Exam Scope</b> document lists Chapters 1–6. Chapter 6 includes <b>3. Steady State Response</b>: <i>"Calculate frequency response from transfer function"</i> and <i>"Calculate steady state response of output given sinusoidal inputs (including constants)."</i> So computing \(G(i\omega)\) and \(y_{ss}\) is on the Final (for example, part 3 of the spring–mass–damper problem). Reading Bode plots, choosing a Butterworth order and designing all-pass filters are filtering, so those review-session problems are marked <span class="offtag">not on the Final</span> below. Everything else on these documents is in scope. Full details are on the <a href="final.html">Final review</a>.</div>
   <nav class="toc"><b>Contents</b><ol>
     <li><a href="#crib">What to put on your crib sheet</a></li>
     <li><a href="#p1">Final Practice #1 (August 2025)</a></li>
@@ -37,6 +37,7 @@
     <li>\(a_k = \frac1\tau\int_0^\tau f(t)e^{ik\omega_0t}dt\) (the course sign convention), \(\alpha_k = 2\Re a_k\), \(\beta_k = 2\Im a_k\), Parseval \(\frac1\tau\int|f|^2 = \sum|a_k|^2\), and the trig identities for powers and products.</li>
     <li>The Laplace table, derivative rules \(sY - y(0)\) and \(s^2Y - sy(0) - \dot y(0)\), the delay rule, cover-up, and the complex-pole row \(\gamma\to 2\Re\gamma\,e^{at}\cos\omega t - 2\Im\gamma\,e^{at}\sin\omega t\).</li>
     <li>\(G(s) = C(sI - A)^{-1}B + D\), the \(2\times2\) inverse, \(e^{At} = \mathcal L^{-1}(sI - A)^{-1}\), the controllable canonical form, BIBO \(\iff\) poles in \(\Re s &lt; 0\), and the final value theorem with its condition.</li>
+    <li>Steady state (Ch 6.3): \(u = u_0 + \gamma\cos(\omega t + \varphi) \Rightarrow y_{ss} = G(0)u_0 + \gamma|G(i\omega)|\cos(\omega t + \varphi + \angle G(i\omega))\), valid only for a stable \(G\), and \(G(i\omega) = (K - \omega^2M + i\omega\Phi)^{-1}b\) for a mass–spring–damper.</li>
     <li>\(M\ddot q + \Phi\dot q + Kq = bu\): \(Q = (s^2M + s\Phi + K)^{-1}bU\), \(A = \begin{bmatrix}0 &amp; I\\ -M^{-1}K &amp; -M^{-1}\Phi\end{bmatrix}\), \(B = \begin{bmatrix}0\\ M^{-1}b\end{bmatrix}\), \(q(\infty) = K^{-1}bu_0\), and Sylvester's criterion.</li>
   </ul>
 </div>
@@ -174,7 +175,7 @@
 
 <div class="prose">
   <h2 id="rev"><span class="sec">Part 4</span>Review-session problems</h2>
-  <p>The Final Exam Review Session set: Laplace, transfer functions, Bode, Butterworth, matrix exponentials, realizations, filtering and the mass–spring–damper. The Bode, Butterworth and all-pass problems are filtering, which is <b>excluded</b>. They are solved here anyway (dashed boxes) in case you want them.</p>
+  <p>The Final Exam Review Session set: Laplace, transfer functions, Bode, Butterworth, matrix exponentials, realizations, filtering and the mass–spring–damper. The Bode-reading, Butterworth and all-pass problems are filtering, which is <b>excluded</b>. They are solved here anyway (dashed boxes) in case you want them. The steady-state calculation itself, \(y_{ss}\) from \(G(i\omega)\), is in scope (Chapter 6.3); see the spring–mass–damper problem.</p>
 
   <h3>Laplace transform: the properties to know</h3>
   <p>Definition \(G(s) = \int_0^\infty e^{-st}g(t)\,dt\), which maps the time domain to the frequency domain. Linearity: \(\mathcal L\{ag + bh\} = aG + bH\). Time shift: \(\mathcal L\{g(t - t_0)1(t - t_0)\} = e^{-st_0}G(s)\). Differentiation: \(\mathcal L\{g^{(n)}\} = s^nG - s^{n-1}g(0) - \cdots - g^{(n-1)}(0)\), so \(\mathcal L\{\dot g\} = sG - g(0)\) and \(\mathcal L\{\ddot g\} = s^2G - sg(0) - \dot g(0)\). Convolution: \((g * u)(t) = \int_0^tg(t - \tau)u(\tau)\,d\tau\) and \(\mathcal L(g * u) = G(s)U(s)\). Convolution in \(t\) is multiplication in \(s\).</p>
@@ -198,7 +199,7 @@
     $$Y = \frac{5}{s+3}\cdot\frac{4}{s+2} = \frac{20}{(s+2)(s+3)} = \frac{20}{s+2} - \frac{20}{s+3},\qquad y(t) = 20\left(e^{-2t} - e^{-3t}\right).$$
     <p>Equivalently \(y = g * u\) with \(g = 5e^{-3t}\).</p></details></div>
 
-  <div class="prob offscope"><h4>Bode plot <span class="offtag">not on the Final</span> <span class="tag">reading asymptotes, ωn and ζ</span></h4>
+  <div class="prob offscope"><h4>Bode plot <span class="offtag">Bode reading: not on the Final</span> <span class="tag">reading asymptotes, ωn and ζ</span></h4>
     <p>The figure shows three Bode plots of \(G = \frac{\omega_n^2}{s^2 + 2\zeta\omega_ns + \omega_n^2}\) with the same \(\omega_n\). <b>Red:</b> the straight-line asymptotes. The magnitude is 0 dB up to 10 rad/s, then falls at \(-40\) dB/dec, reaching \(-80\) dB at \(10^3\). The phase is \(0^\circ\) up to 1 rad/s, then a line through \(-90^\circ\) at 10 to \(-180^\circ\) at 100. <b>Orange:</b> the true curve that hugs the asymptotes, about \(-6\) dB at 10 rad/s. <b>Blue:</b> a sharp peak of about \(+35\) dB at 10 rad/s, with the phase dropping abruptly to \(-180^\circ\) there. (1) Using the red plot, find \(y_{ss}\) for \(u = 3\cos110t + 6\sin110t\) and for \(u = 3\cos2t + 6\sin2t\). (2) Find \(G\) in this form.</p>
     <details><summary>Solution</summary>
     <p>Combine the input first: \(3\cos\omega t + 6\sin\omega t = 3\sqrt5\cos(\omega t - 63.4^\circ)\) (\(\sqrt{9 + 36} = 3\sqrt5 \approx 6.708\), \(\arctan2 = 63.4^\circ\)). Or keep the two terms and shift each one; it is the same.</p>
@@ -239,7 +240,7 @@
     $$B(s) = \frac{2 - s}{2 + s},\qquad B(2i) = \frac{2 - 2i}{2 + 2i} = -i.$$
     <p>Check: \(y_{ss} = 4B(0) + \Re\{3i\,B(2i)e^{2it}\} = 4 + \Re\{3e^{2it}\} = 4 + 3\cos2t\) (using \(-3\sin2t = \Re\{3ie^{2it}\}\)). ✓ The choice \(\frac{s - 2}{s + 2}\) fails, because \(B(0) = -1\) would flip the 4.</p></details></div>
 
-  <div class="prob"><h4>Spring–mass–damper <span class="tag">G₁, G₂, state space and the steady state</span></h4>
+  <div class="prob"><h4>Spring–mass–damper <span class="tag">G₁, G₂, state space and the steady state (Ch 6.3)</span></h4>
     <p>\(M\ddot q + \Phi\dot q + Kq = bu\) with \(M = \begin{bmatrix}2 &amp; -1\\ -1 &amp; 1\end{bmatrix}\), \(\Phi = \begin{bmatrix}2 &amp; 1\\ 1 &amp; 1\end{bmatrix}\), \(K = \begin{bmatrix}1 &amp; -1\\ -1 &amp; 2\end{bmatrix}\), \(b = \begin{bmatrix}7\\3\end{bmatrix}\). (1) Find \(G_1 = Q_1/U\) and \(G_2 = Q_2/U\). (2) Write it as \(\dot x = Ax + Bu\) with \(x = (q_1, q_2, \dot q_1, \dot q_2)\). (3) For \(u(t) = 1 - 2\cos t\), find the steady state \(x_{ss}(t)\).</p>
     <details><summary>Solution</summary>
     <p><b>(1)</b> \(Z(s) = s^2M + s\Phi + K = \begin{bmatrix}2s^2 + 2s + 1 &amp; -s^2 + s - 1\\ -s^2 + s - 1 &amp; s^2 + s + 2\end{bmatrix}\).</p>
@@ -278,9 +279,9 @@
 (function () {
   QZ.mount("#qzp1", { topics: ["fs-wave", "fs-trig", "lp-piecewise", "pf-ode", "tf-everything", "ss-realize"], title: "Practice #1 types" });
   QZ.mount("#qzp2", { topics: ["fs-identity", "ip-expand", "fs-wave", "lp-piecewise", "pf-delay", "pf-ode", "ss-tf", "ss-expm", "ss-expc", "tf-everything", "tf-msd-id"], title: "Practice #2 types" });
-  QZ.mount("#qzrev", { topics: ["pf-ode", "lp-piecewise", "tf-io", "ss-expm", "rv-realize", "ss-proper", "msd-tf", "msd-ss", "msd-final", "rv-msd-sin"], title: "Review-session types" });
+  QZ.mount("#qzrev", { topics: ["pf-ode", "lp-piecewise", "tf-io", "ss-expm", "rv-realize", "ss-proper", "msd-tf", "msd-ss", "msd-final", "rv-msd-sin", "fr-steady", "fr-ssg"], title: "Review-session types" });
   QZ.mount("#qzoff", { topics: ["rv-bode-read", "flt-butter", "rv-allpass"], title: "Filtering (not on the Final)" });
-  const mock = ["fs-wave", "fs-identity", "fs-trig", "ip-expand", "dft-data", "dft-matrix", "lp-piecewise", "pf-delay", "pf-ode", "tf-everything", "tf-msd-id", "tf-io", "ss-tf", "ss-expm", "ss-expc", "rv-realize", "msd-tf", "msd-ss", "rv-msd-sin", "msd-pos"];
+  const mock = ["fs-wave", "fs-identity", "fs-trig", "ip-expand", "dft-data", "dft-matrix", "lp-piecewise", "pf-delay", "pf-ode", "tf-everything", "tf-msd-id", "tf-io", "ss-tf", "ss-expm", "ss-expc", "rv-realize", "msd-tf", "msd-ss", "rv-msd-sin", "msd-pos", "fr-steady", "fr-ssg", "fr-bibo"];
   QZ.exam("#mockexam", { topics: mock, count: 8, minutes: 120 });
 })();
 </script>

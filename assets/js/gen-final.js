@@ -1,7 +1,8 @@
 /*
  * gen-final.js — problem generators for Chapter 7 (filtering theory: frequency response, steady state and Bode plots,
- * ideal, RC, Butterworth and all-pass filters) and the Fourier transform. The instructor excluded filtering from the
- * Final (scope: Chapters 1–6), so every topic here is registered as an extra (exam 4).
+ * ideal, RC, Butterworth and all-pass filters) and the Fourier transform. The Final (Chapters 1–6) includes only the
+ * frequency response and steady-state topics (scope Ch 6.3, set CH6 below); Bode plots, resonance, filters and the
+ * Fourier transform are registered as extras (exam 4).
  * Conventions follow the notes: y_ss(t) = |G(iω)| cos(ωt + φ(iω)) with φ = ∠G(iω),
  * Ĝ(ω) = ∫ e^{-iωt} g(t) dt and g(t) = (1/2π) ∫ e^{iωt} Ĝ(ω) dω.
  */
@@ -14,7 +15,8 @@
   const { lin, ptex, fld, mc, sp, fr } = root.GH;
   const R = QZ.R, PI = Math.PI;
   const GROUP = { bode: "Sinusoid response & Bode", filters: "Filters", "fourier-transform": "Fourier transform" };
-  const reg = (id, title, lesson, gen) => QZ.register(id, { title, exam: 4, group: GROUP[lesson], lesson }, gen); // exam 4 = extras beyond the official scope
+  const CH6 = new Set(["fr-steady", "fr-bibo", "fr-ssg", "fr-estimate"]); // frequency response and steady state: Chapter 6.3 of the scope
+  const reg = (id, title, lesson, gen) => QZ.register(id, { title, exam: CH6.has(id) ? 3 : 4, group: GROUP[lesson], lesson }, gen); // exam 4 = extras beyond the official scope
   const Giw = (n, d, w) => CX.div(CX.polyval(n, C(0, w)), CX.polyval(d, C(0, w)));
   const dB = x => 20 * Math.log10(x);
   const nearR = (a, b, tol = 1e-7) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));

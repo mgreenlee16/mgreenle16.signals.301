@@ -11,16 +11,16 @@
 <div class="prose">
   <div class="eyebrow">Final · Dec. 15, 2026 · Chapters 1–6 (new: Chapters 5–6)</div>
   <h1>Final Exam Review</h1>
-  <p class="lead">The Final covers Chapters 1–6. Chapters 1–3 are on the <a href="exam1.html">Exam 1 review</a> and Chapter 4 (Laplace) on the <a href="exam2.html">Exam 2 review</a>; the official objectives are reproduced word for word there. This page covers the new material: state space (Chapter 5) and mass–spring–damper systems (Chapter 6). Its practice-exam generator can draw from the new topics only or from the whole Chapter 1–6 scope. <b>Start with the <a href="final-practice.html">posted practice finals and review problems, worked</a>.</b></p>
+  <p class="lead">The Final covers Chapters 1–6. Chapters 1–3 are on the <a href="exam1.html">Exam 1 review</a> and Chapter 4 (Laplace) on the <a href="exam2.html">Exam 2 review</a>; the official objectives are reproduced word for word there. This page covers the new material: state space (Chapter 5) and mass–spring–damper systems (Chapter 6), including their frequency response and steady-state response to constants and sinusoids (Chapter 6.3). Its practice-exam generator can draw from the new topics only or from the whole Chapter 1–6 scope. <b>Start with the <a href="final-practice.html">posted practice finals and review problems, worked</a>.</b></p>
   <div class="note"><b>Announcement from the instructor</b>
     <ul style="margin:.3rem 0 0">
       <li><b>When and where:</b> Dec. 15, 2026, 10:30 am – 12:30 pm, PHY 114 (2 hours).</li>
-      <li><b>Scope:</b> Chapters 1–6. <i>"Note that the chapter of filtering is EXCLUDED."</i> Asked about Butterworth: <i>"No, Butterworth is not included."</i> The condensed notes to prepare are <b>Prepare, Fourier Series, DFT, Laplace 1, States 1 and Spring</b>; Butterworth and Filtering are excluded.</li>
+      <li><b>Scope:</b> Chapters 1–6. <i>"Note that the chapter of filtering is EXCLUDED."</i> Asked about Butterworth: <i>"No, Butterworth is not included."</i> The condensed notes to prepare are <b>Prepare, Fourier Series, DFT, Laplace 1, States 1 and Spring</b>; Butterworth and Filtering are excluded. The final <b>Learning Objectives and Exam Scope</b> document lists Chapters 1–6, and Chapter 6 now includes <b>3. Steady State Response</b>: frequency response from the transfer function, and the steady-state output for sinusoidal inputs (including constants).</li>
       <li><b>Crib sheet:</b> one handwritten, double-sided, letter-size sheet with your name on it. You hand it in with the exam.</li>
       <li><b>Calculator:</b> non-programmable, non-graphing scientific calculators only. Phones stay in your bag; taking one out means a zero.</li>
       <li>Write your name and PUID on the front cover (and on any extra pages). When time is called, stop writing and put the blank yellow sheet on top.</li>
     </ul>
-    <p style="margin:.4rem 0 0">So Lessons 10–11 (Bode plots, steady-state sinusoid response, filters, Butterworth, all-pass) are now marked <i>not on the Final</i>, along with the Z and Fourier transforms. They are left out of the practice exam below.</p></div>
+    <p style="margin:.4rem 0 0">So the steady-state and frequency-response parts of <a href="../lessons/bode.html">Lesson 10</a> (Sections 10.1–10.2 and 10.7–10.9) and the new <a href="../lessons/msd.html#steady">Section 9.7</a> are on the Final. Bode plots, resonance (Lesson 10, Sections 10.3–10.6 and 10.10), filters and Butterworth (Lesson 11), and the Z and Fourier transforms are not. They are left out of the practice exam below.</p></div>
   <nav class="toc"><b>Contents</b><ol>
     <li><a href="final-practice.html">Posted practice finals and review problems, worked</a> (separate page)</li>
     <li><a href="#objectives">Learning objectives checklist</a></li>
@@ -52,7 +52,7 @@
     <li>Realize the minimum state space for a given transfer function.</li>
     <li>Know that state space realization is not unique.</li>
   </ul>
-  <h3>Chapter 6 · Mass–spring–damper system <a href="../lessons/msd.html" style="font-size:.8rem">(Lesson 9)</a></h3>
+  <h3>Chapter 6 · Mass–spring–damper system <a href="../lessons/msd.html" style="font-size:.8rem">(Lesson 9; steady state also Lesson 10)</a></h3>
   <p style="font-size:.9rem;color:var(--muted)">Official Chapter 6 objectives, word for word.</p>
   <ul class="checklist ck" data-ck="M6">
     <li><b>2nd order matrix differential equation.</b> Establish the differential equation for mechanical systems.</li>
@@ -60,9 +60,11 @@
     <li><b>System stability.</b> Know the definitions of (strictly) positive definite matrices.</li>
     <li>Determine the matrix definiteness using the Sylvester’s criterion.</li>
     <li>Link the matrix definiteness and system stability.</li>
+    <li><b>Steady state response.</b> Calculate frequency response from transfer function. <a href="../lessons/msd.html#steady" style="font-size:.8rem">(Section 9.7)</a></li>
+    <li>Calculate steady state response of output given sinusoidal inputs (including constants). <a href="../lessons/bode.html#ss" style="font-size:.8rem">(Section 10.1)</a></li>
   </ul>
-  <h3>Chapter 7 · Filtering theory: <i>excluded from the Final</i> <a href="../lessons/bode.html" style="font-size:.8rem">(Lessons 10–11)</a></h3>
-  <p style="font-size:.9rem;color:var(--muted)">The instructor excluded this chapter (and Butterworth) from the Final. These objectives are kept here for reference only.</p>
+  <h3>Filtering theory: <i>not in the official scope</i> <a href="../lessons/filters.html" style="font-size:.8rem">(Lessons 10–11)</a></h3>
+  <p style="font-size:.9rem;color:var(--muted)">The official scope stops at Chapter 6, and the instructor excluded filtering and Butterworth. These objectives come from an earlier version of the scope document and are kept for reference only. (Frequency response and the steady state now appear under Chapter 6.3 above.)</p>
   <ul class="checklist ck" data-ck="F7">
     <li><b>Frequency response.</b> Calculate the frequency response from transfer function. <a href="../lessons/bode.html" style="font-size:.8rem">(Lesson 10)</a></li>
     <li>Calculate the stead state response from frequency response. <a href="../lessons/bode.html#ss" style="font-size:.8rem">(Lesson 10)</a></li>
@@ -77,12 +79,16 @@
     <li>Decide BIBO stability from the poles of \(G\) (or the eigenvalues of \(A\)), and check it before using the final value theorem. This appears on both posted practice finals.</li>
     <li>Realize a proper \(G(s)\): make the denominator monic, split off \(D = G(\infty)\), then use the controllable canonical form.</li>
   </ul>
-  <h3>Filtering skills: <i>excluded from the Final</i></h3>
+  <h3>Supporting skills for the steady-state response (Chapter 6.3)</h3>
   <ul class="checklist ck" data-ck="B">
     <li>Define BIBO stability, \(\int_0^\infty|g|\,dt &lt; \infty\), and relate it to the poles.</li>
     <li>Find the steady-state response of a stable \(G\) to constants, sinusoids and sums of sinusoids.</li>
     <li>Compute \(G(0) = D - CA^{-1}B\) and \(G(i\omega) = C(i\omega I - A)^{-1}B + D\) from a state-space model, and estimate \(G(i\omega)\) from measured steady-state data.</li>
     <li>Explain why the steady state needs stability, and compute \(G(i\omega)\) factor by factor (magnitude and angle).</li>
+    <li>For \(M\ddot q + \Phi\dot q + Kq = bu\): \(G(i\omega) = (K - \omega^2M + i\omega\Phi)^{-1}b\), and \(q_{ss} = K^{-1}bu_0 + \gamma|G(i\omega)|\cos(\omega t + \varphi + \angle G)\), entry by entry.</li>
+  </ul>
+  <h3>Filtering skills: <i>not on the Final</i></h3>
+  <ul class="checklist ck" data-ck="B2">
     <li>Sketch magnitude and phase Bode plots from corner frequencies and slopes; convert gains to dB.</li>
     <li>Find \(\omega_n\), \(\zeta\), poles, the resonance frequency \(\omega_r\) and the peak gain of a second-order system.</li>
   </ul>
@@ -116,7 +122,7 @@
   <div><h4>Z transform (extra)</h4>
     $$X(z) = \textstyle\sum_{n\ge0}x[n]z^{-n},\quad a^n \to \frac{z}{z-a},\ na^n \to \frac{az}{(z-a)^2},\ x[n-k] \to z^{-k}X$$
     $$\text{stable} \iff |\text{poles}| &lt; 1,\quad \text{DC gain } G(1),\quad y_{ss} = |G(e^{i\theta})|\cos(\theta n + \angle G),\quad z = e^{pT}$$</div>
-  <div><h4>Steady state (not on the Final)</h4>
+  <div><h4>Steady state (Chapter 6.3)</h4>
     $$u = \gamma\cos(\omega t + \varphi)\Rightarrow y_{ss} = \gamma|G(i\omega)|\cos(\omega t + \varphi + \angle G(i\omega))$$
     $$|i\omega + a| = \sqrt{\omega^2 + a^2},\quad \angle(i\omega + a) = \arctan(\omega/a)\ (a&gt;0)$$
     $$\text{BIBO} \iff \textstyle\int_0^\infty|g| &lt; \infty,\quad G(0) = D - CA^{-1}B,\quad y_{ss} = \alpha\cos + \beta\sin \Rightarrow G(i\omega) = \frac{\alpha - i\beta}{U}$$</div>
@@ -153,7 +159,7 @@
 </div>
 <div class="tabs">
   <div class="tablist"><span class="tab-title">Problems</span>
-    <button>0 · State space</button><button>1 · Steady state &amp; Bode (extra)</button><button>2 · Resonance (extra)</button><button>3 · Butterworth (extra)</button><button>4 · Fourier transform (extra)</button><button>5 · Mass–spring–damper</button><button>6 · Z transform (extra)</button></div>
+    <button>0 · State space</button><button>1 · Steady state (Bode parts extra)</button><button>2 · Resonance (extra)</button><button>3 · Butterworth (extra)</button><button>4 · Fourier transform (extra)</button><button>5 · Mass–spring–damper</button><button>6 · Z transform (extra)</button></div>
   <div class="panel">
     <p>\(A = \begin{bmatrix}0 &amp; 1\\ -6 &amp; -5\end{bmatrix}\), \(B = \begin{bmatrix}0\\1\end{bmatrix}\), \(C = \begin{bmatrix}2 &amp; 1\end{bmatrix}\), \(D = 0\).</p>
     <p><b>(a)</b> Eigenvalues and stability. <b>(b)</b> \(G(s)\). <b>(c)</b> \(x(t)\) for \(u = 0\), \(x(0) = (1, 0)\). <b>(d)</b> \(G(0)\). <b>(e)</b> Is this realization minimal? Give a minimal one.</p>
