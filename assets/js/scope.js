@@ -34,8 +34,8 @@
       { name: "Fourier-Series Representation", items: [
         ["Define the space \\(L^2\\) and determine whether a given function belongs to \\(L^2\\) on a specified interval.", L("inner-products", "func"), ["ip-space", "fs-concepts"]],
         ["Determine the period, frequency, and fundamental frequency of a periodic function or Fourier series.", L("fourier-series", "periodic"), ["fs-period"]],
-        ["Calculate the Fourier-series coefficients \\(a_k\\) using integrals and construct the corresponding Fourier-series expansion.", L("fourier-series", "series"), ["fs-wave"]],
-        ["Express a Fourier series in cosine-and-sine form and determine the relationship between the coefficients \\((\\alpha_k, \\beta_k)\\) and \\(a_k\\).", L("fourier-series", "forms"), ["fs-wave", "fs-trig", "fs-harmonic"]],
+        ["Calculate the Fourier-series coefficients \\(a_k\\) using integrals and construct the corresponding Fourier-series expansion.", L("fourier-series", "series"), ["fs-wave", "fs-piecewise"]],
+        ["Express a Fourier series in cosine-and-sine form and determine the relationship between the coefficients \\((\\alpha_k, \\beta_k)\\) and \\(a_k\\).", L("fourier-series", "forms"), ["fs-wave", "fs-trig", "fs-harmonic", "fs-expsum"]],
         ["Express a Fourier series in harmonic form in terms of \\(\\gamma_k\\) and relate this representation to other forms of the Fourier series.", L("fourier-series", "forms"), ["fs-harmonic"]],
       ] },
       { name: "Properties and Efficient Computation", items: [
@@ -47,12 +47,12 @@
       { name: "Spectral Interpretation and Parseval’s Equality", items: [
         ["Determine and interpret the spectrum of a periodic function from its Fourier-series coefficients.", L("fourier-series", "parseval"), ["fs-trig", "fs-identity"]],
         ["Determine and interpret the power spectrum of a periodic function.", L("fourier-series", "parseval"), ["fs-identity"]],
-        ["Apply Parseval’s equality to relate the mean-square value or norm of a periodic function to its Fourier-series coefficients.", L("fourier-series", "parseval"), ["fs-identity", "fs-trunc"]],
+        ["Apply Parseval’s equality to relate the mean-square value or norm of a periodic function to its Fourier-series coefficients.", L("fourier-series", "parseval"), ["fs-identity", "fs-trunc", "fs-expsum"]],
         ["Explain the relationship between a periodic function and a function defined over a limited interval, including periodic extension.", L("fourier-series", "window"), ["fs-concepts"]],
       ] },
       { name: "Approximation, Truncation, and Convergence", items: [
         ["Approximate a function using a finite number of terms from its Fourier series.", L("fourier-series", "trunc"), ["fs-trunc"]],
-        ["Calculate or characterize the error introduced by truncating a Fourier series.", L("fourier-series", "trunc"), ["fs-trunc"]],
+        ["Calculate or characterize the error introduced by truncating a Fourier series.", L("fourier-series", "trunc"), ["fs-trunc", "fs-expsum"]],
         ["Describe the Gibbs phenomenon qualitatively, including where it occurs and what happens as additional Fourier-series terms are included.", L("fourier-series", "trunc"), ["fs-concepts"]],
       ] },
     ] },
@@ -76,21 +76,21 @@
     ] },
     { ch: 4, title: "Laplace Transform", sections: [
       { name: "Definition and Properties of Laplace Transform", items: [
-        ["Calculate the Laplace Transform for a given function and specify the corresponding domain.", L("laplace", "def"), ["lp-pairs", "lp-piecewise"]],
-        ["Use the following properties for understanding and simplifying Laplace transforms: linearity, scaling by exponential function, convolution, differentiation, integral, time shifting.", L("laplace", "table"), ["lp-props", "lp-piecewise", "lp-trigconv"]],
+        ["Calculate the Laplace Transform for a given function and specify the corresponding domain.", L("laplace", "def"), ["lp-pairs", "lp-piecewise", "lp-window"]],
+        ["Use the following properties for understanding and simplifying Laplace transforms: linearity, scaling by exponential function, convolution, differentiation, integral, time shifting.", L("laplace", "table"), ["lp-props", "lp-piecewise", "lp-trigconv", "lp-window"]],
         ["Understand and use the definition of convolution and its physical meanings.", L("laplace", "conv"), ["lp-trigconv", "tf-lti"]],
         ["Use the various properties of delta Dirac function.", L("laplace", "delay"), ["lp-trigconv", "lp-props", "pf-proper"]],
       ] },
       { name: "Inverse Laplace Transform", items: [
         ["Carry out partial fraction expansion for proper rational functions.", L("inverse-laplace", "coverup"), ["pf-real", "pf-complex", "pf-repeated", "pf-proper"]],
-        ["Do Inverse Laplace Transform using the partial fraction expansion.", L("inverse-laplace", "complex"), ["pf-delay", "pf-complex", "pf-repeated"]],
+        ["Do Inverse Laplace Transform using the partial fraction expansion.", L("inverse-laplace", "complex"), ["pf-delay", "pf-complex", "pf-repeated", "pf-delaysplit"]],
         ["Identify zeros and poles for a given rational function.", L("inverse-laplace", "rational"), ["tf-polezero", "pf-poletype"]],
         ["Specify the type of time-domain functions for poles or pairs of poles.", L("inverse-laplace", "rational"), ["pf-poletype"]],
       ] },
       { name: "Transfer Functions", items: [
         ["Understand the definition of linear and time invariant (LTI) systems.", L("transfer-functions", "tf"), ["tf-lti"]],
         ["Calculate the transfer function from the impulse response.", L("transfer-functions", "tf"), ["tf-io", "tf-response"]],
-        ["Calculate the transfer function from given differential equation characterizing the LTI system.", L("transfer-functions", "ode"), ["tf-ode"]],
+        ["Calculate the transfer function from given differential equation characterizing the LTI system.", L("transfer-functions", "ode"), ["tf-ode", "tf-intinput"]],
         ["Calculate the input or output or the transfer functions for LTI systems.", L("transfer-functions", "tf"), ["tf-io", "tf-coupled"]],
       ] },
       { name: "Solving Differential Equations", items: [
@@ -101,7 +101,7 @@
       { name: "Applications of Laplace Transform", items: [
         ["Analyze RLC electric circuits and identify the transfer functions.", L("transfer-functions", "rlc"), ["tf-circuit"]],
         ["Analyze mass-spring-damper mechanical systems and identify the transfer functions.", L("transfer-functions", "msd"), ["tf-msd", "tf-msd-id", "tf-suspension"]],
-        ["Employ the Final Value Theorem to find the asymptotic value of function when time tends to infinity.", L("transfer-functions", "fvt"), ["tf-fvt", "tf-stability"]],
+        ["Employ the Final Value Theorem to find the asymptotic value of function when time tends to infinity.", L("transfer-functions", "fvt"), ["tf-fvt", "tf-stability", "tf-intinput"]],
       ] },
     ] },
     { ch: 5, title: "State Space", sections: [
@@ -126,19 +126,19 @@
       { name: "Transfer Function", items: [
         ["Derive the transfer function from given state space representation.", L("state-space", "tf"), ["ss-tf"]],
         ["Realize state space for a given transfer function.", L("state-space", "real"), ["ss-realize", "rv-realize", "ss-proper"]],
-        ["Realize the minimum state space for a given transfer function.", L("state-space", "minimal"), ["ss-minimal"]],
+        ["Realize the minimum state space for a given transfer function.", L("state-space", "minimal"), ["ss-minimal", "tf-intinput"]],
         ["Know that state space realization is not unique.", L("state-space", "minimal"), ["ss-similar"]],
       ] },
     ] },
     { ch: 6, title: "Mass-Spring-Damper System", sections: [
       { name: "2nd Order Matrix Differential Equation", items: [
         ["Establish the differential equation for mechanical systems", L("msd", "build"), ["msd-build"]],
-        ["Write down the transfer function and state space representation", L("msd", "ss"), ["msd-tf", "msd-ss"]],
+        ["Write down the transfer function and state space representation", L("msd", "ss"), ["msd-tf", "msd-ss", "msd-single"]],
       ] },
       { name: "System Stability", items: [
         ["Know the definitions of (strictly) positive definite matrices", L("msd", "pos"), ["msd-pos"]],
         ["Determine the matrix definiteness using the Sylvester’s criterion.", L("msd", "pos"), ["msd-pos"]],
-        ["Link the matrix definiteness and system stability.", L("msd", "thm"), ["msd-thm10", "msd-det"]],
+        ["Link the matrix definiteness and system stability.", L("msd", "thm"), ["msd-thm10", "msd-det", "msd-single"]],
       ] },
       { name: "Steady State Response", items: [
         ["Calculate frequency response from transfer function.", L("msd", "steady"), ["fr-ssg", "fr-steady"]],

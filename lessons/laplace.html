@@ -177,6 +177,7 @@
 <script src="../assets/js/quiz.js"></script>
 <script src="../assets/js/gen-exam1.js"></script>
 <script src="../assets/js/gen-exam2.js"></script>
+<script src="../assets/js/gen-final2.js"></script>
 <script>
 (function () {
   const { C, num } = CX;
@@ -224,7 +225,7 @@
     UI.live("#lab2", `y(${num(t0, 3)}) = ${num(y(t0), 4)}`);
   });
 
-  QZ.mount("#qz", { topics: ["lp-pairs", "lp-props", "lp-piecewise", "lp-trigconv", "lp-periodic"], title: "Laplace transform: problem generator" });
+  QZ.mount("#qz", { topics: ["lp-pairs", "lp-props", "lp-piecewise", "lp-window", "lp-trigconv", "lp-periodic"], title: "Laplace transform: problem generator" });
 })();
 </script>
 </body>

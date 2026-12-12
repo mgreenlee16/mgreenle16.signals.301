@@ -13,7 +13,7 @@ Live site (once GitHub Pages is enabled): `https://mgreenlee16.github.io/mgreenl
 | Final (Dec. 15, Ch 1–6) | `state-space` (Ch 5), `msd` (Ch 6), `bode` (steady-state sections only, Ch 6.3) | `exams/final.html` (new material or cumulative), `exams/final-practice.html` (posted practice finals and review problems, worked) |
 | Extras (not on the Final) | Bode-plot sections of `bode`, `filters` (filtering, excluded by the instructor), `z-transform`, `fourier-transform` | generator topics have `exam: 4` and are left out of the Final practice exam |
 
-Each lesson has prose in the course notation, live interactive figures (34 in all), worked examples, and a problem generator. Altogether there are 102 generator topics, each producing endless exam-style problems with checked answers and worked solutions.
+Each lesson has prose in the course notation, live interactive figures (34 in all), worked examples, and a problem generator. Altogether there are 108 generator topics, each producing endless exam-style problems with checked answers and worked solutions.
 
 - `practice.html`: every generator in one drill, filtered by exam, with per-topic accuracy.
 - `tools/`: `complex` (complex calculator), `fourier` (Fourier series of any piecewise f(t)), `dft` (MATLAB-style fft/ifft), `laplace` (partial fractions like MATLAB's `residue`, inverse Laplace), `system` (transfer-function analyzer: poles, stability, step/impulse responses, Bode plot, steady-state output).

@@ -340,6 +340,7 @@
     const { M, K, P } = chain2({ damped: true }), b = [R.int(0, 3), R.int(0, 3)], i = R.int(0, 1), w = R.pick([1, 1, 2]), U0 = R.nz(-3, 3), U1 = R.nz(-3, 3);
     if (!b[0] && !b[1]) return null;
     const e = (a, c) => [M[a][c], P[a][c], K[a][c]], d = detPoly2(M, P, K);
+    if (Math.max(...CX.roots(d).map(z => z.re)) > -0.06) return null; // a very slow transient would not be a fair "steady state" problem
     const adj = [[e(1, 1), e(0, 1).map(x => -x)], [e(1, 0).map(x => -x), e(0, 0)]];
     const N = addP(adj[i][0].map(x => x * b[0]), adj[i][1].map(x => x * b[1]));
     const g0 = N[N.length - 1] / d[d.length - 1], Gw = CX.div(CX.polyval(N, C(0, w)), CX.polyval(d, C(0, w)));
@@ -516,5 +517,130 @@
     const cls = V.every((x, i) => V.every((y, j) => i === j || Math.abs(dot(x, y)) < 1e-12)) ? (V.every(x => Math.abs(dot(x, x) - 1) < 1e-12) ? 0 : 1) : 2;
     return Object.assign(mc(`<p>In \\(\\mathbb R^3\\) with the dot product, the set \\(v_1 = ${rowT(V[0])}^T\\), \\(v_2 = ${rowT(V[1])}^T\\), \\(v_3 = ${rowT(V[2])}^T\\) is…</p>`, OPTS[kind], OPTS.filter((_, i) => i !== kind),
       `<p>Check every pair: \\(${pairs}\\). Then the norms: \\(${norms}\\). ${kind === 2 ? "Some pair is not orthogonal, so the set is not orthogonal (it may still be linearly independent)." : kind === 1 ? "All pairs vanish but not every norm is 1, so the set is orthogonal; dividing each vector by its norm makes it orthonormal." : "All pairs vanish and every norm is 1: orthonormal."}</p>`), { verify: () => cls === kind });
+  });
+  // ======================= SAMPLE FINAL: problem types from a past AAE 301 final =======================
+  // Q1 type: f given as a short exponential sum on L²(0,2π) → a0, αk, βk (complex!), power, truncation error
+  regX("fs-expsum", "Exponential sums: αₖ, βₖ, power and truncation error", "fourier-series", 1, "Fourier series", () => {
+    const [k1, k2] = R.distinct(2, 1, 4).sort((a, b) => a - b), s1 = R.sign(), s2 = R.sign();
+    const c0 = R.nz(-3, 3), c1 = R.nz(-4, 4), c2 = R.nz(-4, 4), drop = R.int(1, 2);
+    const ex = (k, s) => `e^{${s < 0 ? "-" : ""}${k === 1 ? "" : k}it}`;
+    // c e^{-ikt} = c cos kt − i c sin kt;  c e^{+ikt} = c cos kt + i c sin kt
+    const ab = (c, s) => [c, C(0, s < 0 ? -c : c)];
+    const [al1, be1] = ab(c1, s1), [al2, be2] = ab(c2, s2), P = c0 * c0 + c1 * c1 + c2 * c2, err = drop === 1 ? c1 * c1 : c2 * c2;
+    const f = `${c0} ${c1 < 0 ? "-" : "+"} ${Math.abs(c1) === 1 ? "" : Math.abs(c1)}${ex(k1, s1)} ${c2 < 0 ? "-" : "+"} ${Math.abs(c2) === 1 ? "" : Math.abs(c2)}${ex(k2, s2)}`;
+    const p = drop === 1 ? `${c0} ${c2 < 0 ? "-" : "+"} ${Math.abs(c2) === 1 ? "" : Math.abs(c2)}${ex(k2, s2)}` : `${c0} ${c1 < 0 ? "-" : "+"} ${Math.abs(c1) === 1 ? "" : Math.abs(c1)}${ex(k1, s1)}`;
+    return { q: `<p>Consider \\(f(t) = ${f}\\) on \\(L^2(0, 2\\pi)\\). (a) Find \\(a_0\\), \\(\\alpha_k\\), \\(\\beta_k\\) in \\(f = a_0 + \\sum_{k\\ge1}[\\alpha_k\\cos kt + \\beta_k\\sin kt]\\). (b) Find the power \\(\\frac{1}{2\\pi}\\int_0^{2\\pi}|f|^2dt\\). (c) With the approximation \\(p(t) = ${p}\\), find \\(\\|f - p\\|^2\\).</p>`,
+      fields: [fld("a_0", c0), fld(`α_${k1}`, al1), fld(`β_${k1}`, be1, "cx"), fld(`α_${k2}`, al2), fld(`β_${k2}`, be2, "cx"), fld("power", P), fld("‖f − p‖²", err)],
+      sol: `<p>Use Euler: \\(e^{\\mp ikt} = \\cos kt \\mp i\\sin kt\\). So \\(c\\,e^{-ikt}\\) contributes \\(\\alpha_k = c,\\ \\beta_k = -ic\\), and \\(c\\,e^{+ikt}\\) contributes \\(\\alpha_k = c,\\ \\beta_k = +ic\\).</p>$$a_0 = ${c0},\\quad \\alpha_{${k1}} = ${c1},\\ \\beta_{${k1}} = ${CX.ctex(be1)},\\quad \\alpha_{${k2}} = ${c2},\\ \\beta_{${k2}} = ${CX.ctex(be2)},$$<p>and every other \\(\\alpha_k, \\beta_k\\) is 0. The \\(\\beta\\)'s are <b>imaginary</b> because \\(f\\) is complex-valued, which is allowed; don't force them real. (b) The three exponentials are orthonormal in \\((f, g) = \\frac{1}{2\\pi}\\int_0^{2\\pi}f\\bar g\\,dt\\), so by Parseval the power is the sum of squared magnitudes: \\(${c0 * c0} + ${c1 * c1} + ${c2 * c2} = ${P}\\). (In \\(\\alpha, \\beta\\) form the same number is \\(|a_0|^2 + \\tfrac12\\sum(|\\alpha_k|^2 + |\\beta_k|^2)\\).) (c) \\(f - p = ${drop === 1 ? `${c1}${ex(k1, s1)}` : `${c2}${ex(k2, s2)}`}\\), a single unit-norm exponential, so \\(\\|f - p\\|^2 = ${err}\\). If the integral were taken without the \\(\\frac{1}{2\\pi}\\), multiply by \\(2\\pi\\): \\(${err}\\cdot 2\\pi\\).</p>`,
+      verify: () => { const fv = t => CX.add(c0, CX.add(CX.scale(CX.polar(1, s1 * k1 * t), c1), CX.scale(CX.polar(1, s2 * k2 * t), c2)));
+        const pw = CX.scale(CX.integrate(t => abs(fv(t)) ** 2, 0, 2 * PI, 400), 1 / (2 * PI));
+        const t0 = 0.7, lhs = fv(t0), rhs = CX.add(c0, CX.add(CX.add(C(al1 * Math.cos(k1 * t0)), CX.scale(be1, Math.sin(k1 * t0))), CX.add(C(al2 * Math.cos(k2 * t0)), CX.scale(be2, Math.sin(k2 * t0)))));
+        return nearR(pw.re, P, 1e-6) && CX.near(lhs, rhs, 1e-9); } };
+  });
+
+  // Q2 type: piecewise-linear f on [0,2π) written with Heaviside steps → a_k by integration (watch the sign convention)
+  regX("fs-piecewise", "Fourier coefficients of a piecewise signal (Heaviside form)", "fourier-series", 1, "Fourier series", () => {
+    let p1, q1, p2, q2;
+    do { p1 = R.int(-2, 2); q1 = R.int(-1, 1); p2 = R.int(-2, 2); q2 = R.int(-1, 1); } while ((q1 === 0 && q2 === 0) || (p1 === 0 && q1 === 0) || (p2 === 0 && q2 === 0));
+    const sg = R.pick([1, -1]); // series f = Σ a_k e^{sg·ikt}  ⇒  a_k = (1/2π)∫ f e^{-sg·ikt}
+    const piece = (p, q) => lin([[p, ""], [q, "t"]]);
+    const term = (p, q, win) => { // → [negative?, "body[window]"]
+      if (p !== 0 && q !== 0) return [false, `(${piece(p, q)})${win}`];
+      const c = p !== 0 ? p : q, v = p !== 0 ? "" : "t", m = Math.abs(c);
+      return [c < 0, `${m === 1 && v ? "" : m === 1 ? "" : m}${v}${win}`];
+    };
+    const [n1, b1] = term(p1, q1, "[1_+(t) - 1_+(t - \\pi)]"), [n2, b2] = term(p2, q2, "[1_+(t - \\pi) - 1_+(t - 2\\pi)]");
+    const fH = `${n1 ? "-" : ""}${b1} ${n2 ? "-" : "+"} ${b2}`;
+    // ∫_a^b (p + q t) e^{λt} dt with λ = −sg·ik  (antiderivative (p+qt)e^{λt}/λ − q e^{λt}/λ²)
+    const seg = (p, q, a, b, k) => {
+      if (k === 0) return p * (b - a) + q * (b * b - a * a) / 2;
+      const lam = C(0, -sg * k), F = t => CX.sub(CX.div(CX.scale(CX.exp(CX.scale(lam, t)), p + q * t), lam), CX.div(CX.scale(CX.exp(CX.scale(lam, t)), q), CX.mul(lam, lam)));
+      return CX.sub(F(b), F(a));
+    };
+    const a = k => CX.scale(CX.add(seg(p1, q1, 0, PI, k), seg(p2, q2, PI, 2 * PI, k)), 1 / (2 * PI));
+    const a0 = CX.toC(a(0)).re, A1 = a(1), A2 = a(2);
+    const conv = sg > 0 ? "e^{ikt}" : "e^{-ikt}", kern = sg > 0 ? "e^{-ikt}" : "e^{ikt}";
+    return { q: `<p>Consider \\(f(t) = ${fH}\\) on \\(L^2(0, 2\\pi)\\), where \\(1_+\\) is the Heaviside step. Find the Fourier coefficients for the series \\(f(t) = \\sum_{k=-\\infty}^{\\infty}a_k${conv}\\). Enter \\(a_0\\), \\(a_1\\) and \\(a_2\\).</p>`,
+      fields: [fld("a_0", a0), fld("a_1", A1, "cx"), fld("a_2", A2, "cx")],
+      sol: `<p><b>Read the steps first.</b> \\(1_+(t - a) - 1_+(t - b)\\) is a window that is 1 on \\([a, b)\\). So \\(f = ${piece(p1, q1)}\\) on \\([0, \\pi)\\) and \\(f = ${piece(p2, q2)}\\) on \\([\\pi, 2\\pi)\\).</p><p><b>Mind the convention.</b> For \\(f = \\sum a_k${conv}\\), orthogonality gives \\(a_k = \\frac{1}{2\\pi}\\int_0^{2\\pi}f(t)\\,${kern}\\,dt\\). (The course notes use \\(\\sum a_ke^{-ik\\omega_0t}\\); flipping the sign conjugates \\(a_k\\) for a real \\(f\\), so always use the convention the exam states.)</p><p>\\(a_0\\) is the average: \\(a_0 = \\frac{1}{2\\pi}\\Big[\\int_0^\\pi(${piece(p1, q1)})dt + \\int_\\pi^{2\\pi}(${piece(p2, q2)})dt\\Big] = ${num(a0)}\\).</p><p>For \\(k \\ne 0\\) use \\(\\int(p + qt)e^{\\lambda t}dt = \\frac{(p + qt)e^{\\lambda t}}{\\lambda} - \\frac{q\\,e^{\\lambda t}}{\\lambda^2}\\) with \\(\\lambda = ${sg > 0 ? "-" : ""}ik\\), and \\(e^{\\lambda\\pi} = (-1)^k\\), \\(e^{2\\pi\\lambda} = 1\\). Odd and even \\(k\\) give different forms because of the \\((-1)^k\\):</p>$$a_1 = ${CX.ctex(A1)},\\qquad a_2 = ${CX.ctex(A2)}.$$<p>Sanity checks: \\(f\\) is real, so \\(a_{-k} = \\overline{a_k}\\); ${q1 !== q2 || p1 + q1 * PI !== p2 + q2 * PI ? "f jumps (at \\(t = \\pi\\) or at the wrap-around \\(2\\pi \\to 0\\)), so \\(|a_k|\\) decays like \\(1/k\\)" : "the pieces join continuously"}.</p>`,
+      verify: () => [0, 1, 2].every(k => CX.near(CX.toC(a(k)), CX.scale(CX.integrate(t => { const fv = t < PI ? p1 + q1 * t : p2 + q2 * t; return CX.scale(CX.polar(1, -sg * k * t), fv); }, 0, 2 * PI, 600), 1 / (2 * PI)), 1e-6)) };
+  });
+
+  // Q3 type: finite-window pieces whose argument is NOT shifted to the window start → angle-sum identity
+  regX("lp-window", "Laplace transform of windowed pieces (te^{at}, cos(t − c))", "laplace", 2, "Laplace transform", () => {
+    const n = R.int(0, 1), a = R.pick([-2, -1, 1, 2]), T1 = R.pick([1, 2]), T2 = T1 + R.pick([1, 2]), trig = R.pick(["cos", "sin"]), c = R.pick([0, T2, T1 + T2]);
+    const s0 = R.pick([2, 3].filter(x => x !== a));
+    const e = x => (x === 1 ? "e" : `e^{${x}}`);
+    const ph1 = T1 - c, ph2 = T2 - c;
+    const L1 = s => { const sa = s - a; return n === 0 ? (1 - Math.exp((a - s) * T1)) / sa : 1 / (sa * sa) - Math.exp((a - s) * T1) * (1 / (sa * sa) + T1 / sa); };
+    const trigL = (ph, s) => trig === "cos" ? (Math.cos(ph) * s - Math.sin(ph)) / (s * s + 1) : (Math.sin(ph) * s + Math.cos(ph)) / (s * s + 1);
+    const G = s => L1(s) + Math.exp(-T1 * s) * trigL(ph1, s) - Math.exp(-T2 * s) * trigL(ph2, s);
+    const g = t => t < T1 ? (n ? t : 1) * Math.exp(a * t) : t < T2 ? Math[trig](t - c) : 0;
+    const G0 = CX.integrate(g, 0, T1, 200).re + CX.integrate(g, T1, T2, 200).re;
+    const arg = c === 0 ? "t" : `t - ${c}`, piece1 = `${n ? "t" : ""}e^{${a === 1 ? "" : a === -1 ? "-" : a}t}`;
+    const phT = ph => ph === 0 ? "" : ph > 0 ? ` + ${ph}` : ` - ${-ph}`;
+    const trigT = (ph) => trig === "cos" ? (ph === 0 ? "\\frac{s}{s^2 + 1}" : `\\frac{s\\cos(${ph}) - \\sin(${ph})}{s^2 + 1}`) : (ph === 0 ? "\\frac{1}{s^2 + 1}" : `\\frac{s\\sin(${ph}) + \\cos(${ph})}{s^2 + 1}`);
+    const sa = `(s ${a > 0 ? "-" : "+"} ${Math.abs(a)})`;
+    const L1T = n === 0 ? `\\frac{1 - e^{-${T1}(s ${a > 0 ? "-" : "+"} ${Math.abs(a)})}}{${sa.slice(1, -1)}}` : `\\frac{1}{${sa}^2} - e^{-${T1}s}${e(a * T1)}\\Big[\\frac{1}{${sa}^2} + \\frac{${T1}}{${sa.slice(1, -1)}}\\Big]`;
+    return { q: `<p>Find the Laplace transform of</p>$$g(t) = \\begin{cases}${piece1} &amp; t\\in[0, ${T1})\\\\ \\${trig}(${arg}) &amp; t\\in[${T1}, ${T2})\\\\ 0 &amp; \\text{otherwise.}\\end{cases}$$<p>Enter \\(G(${s0})\\) and \\(G(0) = \\int_0^\\infty g\\,dt\\). (What is the region of convergence?)</p>`,
+      fields: [fld(`G(${s0})`, G(s0)), fld("G(0)", G0)],
+      sol: `<p>Write \\(g\\) with windows: \\(g = ${piece1}[1_+(t) - 1_+(t - ${T1})] + \\${trig}(${arg})[1_+(t - ${T1}) - 1_+(t - ${T2})]\\). The time-shift rule \\(\\mathcal L\\{h(t - T)1_+(t - T)\\} = e^{-Ts}H(s)\\) needs each piece written in terms of \\(t - T\\) for <b>its own</b> step:</p><p><b>Piece 1.</b> ${n ? `\\(te^{${a}t} = [(t - ${T1}) + ${T1}]e^{${a * T1}}e^{${a}(t - ${T1})}\\), so \\(\\mathcal L\\{te^{${a}t}1_+(t - ${T1})\\} = e^{-${T1}s}${e(a * T1)}\\big[\\frac{1}{${sa}^2} + \\frac{${T1}}{${sa.slice(1, -1)}}\\big]\\).` : `\\(e^{${a}t} = e^{${a * T1}}e^{${a}(t - ${T1})}\\), so \\(\\mathcal L\\{e^{${a}t}1_+(t - ${T1})\\} = \\frac{e^{-${T1}s}${e(a * T1)}}{${sa.slice(1, -1)}}\\).`} Hence</p>$$\\mathcal L\\{\\text{piece 1}\\} = ${L1T}.$$<p><b>Piece 2.</b> At the step \\(t = ${T1}\\): \\(${arg} = (t - ${T1})${phT(ph1)}\\); at the step \\(t = ${T2}\\): \\(${arg} = (t - ${T2})${phT(ph2)}\\). Expand with \\(\\cos(x + \\phi) = \\cos\\phi\\cos x - \\sin\\phi\\sin x\\), \\(\\sin(x + \\phi) = \\sin\\phi\\cos x + \\cos\\phi\\sin x\\):</p>$$\\mathcal L\\{\\text{piece 2}\\} = e^{-${T1}s}${trigT(ph1)} - e^{-${T2}s}${trigT(ph2)}.$$<p>Sum the two. At \\(s = ${s0}\\): \\(G(${s0}) \\approx ${num(G(s0))}\\). \\(G(0)\\) is the area under \\(g\\), \\(\\approx ${num(G0)}\\) (the formula gives it as a limit where a denominator vanishes). <b>Region of convergence: all \\(s\\)</b>, since \\(g\\) is bounded and zero after \\(t = ${T2}\\); the apparent poles at \\(s = ${a}\\) and \\(s = \\pm i\\) cancel.</p>`,
+      verify: () => nearR(G(s0), CX.integrate(t => g(t) * Math.exp(-s0 * t), 0, T1, 300).re + CX.integrate(t => g(t) * Math.exp(-s0 * t), T1, T2, 300).re, 1e-6) };
+  });
+
+  // Q4 type: numerator mixes delayed and undelayed parts; factor, split, cancel, shift
+  regX("pf-delaysplit", "Inverse Laplace with a mixed delayed numerator", "inverse-laplace", 2, "Partial fractions & ODEs", () => {
+    const [p, q] = R.distinct(2, 1, 4).sort((x, y) => x - y), T = R.pick([1, 2, 3]);
+    const A = R.nz(-3, 3), B = R.nz(-3, 3), r1 = R.pick([p, q, R.int(0, 5)]), r2 = R.pick([p, q, R.int(0, 5)]);
+    const C0 = A * r1, D0 = B * r2, N1 = s => A * s + C0, N2 = s => B * s + D0;
+    const K1 = N1(-p) / (q - p), K2 = N1(-q) / (p - q), L1 = N2(-p) / (q - p), L2 = N2(-q) / (p - q);
+    const den = [1, p + q, p * q], ep = (a, x) => `e^{-${a === 1 ? "" : a}${x}}`, eT = T === 1 ? "e^{-s}" : `e^{-${T}s}`;
+    const grp = (u, v, coef) => v === 0 ? (coef ? (u === 1 ? "" : u === -1 ? "-" : String(u)) : String(u)) : u === 0 ? `${Math.abs(v) === 1 ? (v < 0 ? "-" : "") : v}${eT}` : `(${u} ${v < 0 ? "-" : "+"} ${Math.abs(v) === 1 ? "" : Math.abs(v)}${eT})`;
+    const numT = (`${grp(A, B, true)}s` + (C0 === 0 && D0 === 0 ? "" : ` + ${grp(C0, D0, false)}`)).replace("+ -", "- ");
+    return { q: `<p>Find the inverse Laplace transform of</p>$$G(s) = \\frac{${numT}}{${ptex(den)}}.$$<p>Factor the denominator by hand. Write \\(g(t) = K_1${ep(p, "t")} + K_2${ep(q, "t")} + \\big[L_1${ep(p, `(t - ${T})`)} + L_2${ep(q, `(t - ${T})`)}\\big]1_+(t - ${T})\\) and enter \\(K_1, K_2, L_1, L_2\\).</p>`,
+      fields: [fld("K_1", K1), fld("K_2", K2), fld("L_1", L1), fld("L_2", L2)],
+      sol: `<p><b>Factor:</b> \\(${ptex(den)} = (s + ${p})(s + ${q})\\) (two numbers with product ${p * q} and sum ${p + q}). <b>Split the numerator</b> by powers of \\(${eT}\\): \\(G = \\frac{${ptex([A, C0])}}{(s + ${p})(s + ${q})} + ${eT}\\frac{${ptex([B, D0])}}{(s + ${p})(s + ${q})}\\).${r1 === p || r1 === q || r2 === p || r2 === q ? " A factor cancels: look for it before expanding, it saves work." : ""}</p><p>Cover-up: for the undelayed part \\(K_1 = \\frac{N(-${p})}{${q - p}} = ${num(K1)}\\), \\(K_2 = \\frac{N(-${q})}{${p - q}} = ${num(K2)}\\); for the delayed part \\(L_1 = ${num(L1)}\\), \\(L_2 = ${num(L2)}\\). Then \\(${eT}H(s) \\leftrightarrow h(t - ${T})1_+(t - ${T})\\):</p>$$g(t) = ${lin([[K1, ep(p, "t")], [K2, ep(q, "t")]])}${L1 || L2 ? ` + \\big[${lin([[L1, ep(p, `(t-${T})`)], [L2, ep(q, `(t-${T})`)]])}\\big]1_+(t - ${T})` : ""}.$$<p>Don't leave it in hyperbolic functions, and don't forget the step on the delayed part: without it the answer is wrong for \\(t &lt; ${T}\\).</p>`,
+      verify: () => [0.5, 1.7, 3].every(s => nearR(K1 / (s + p) + K2 / (s + q) + Math.exp(-T * s) * (L1 / (s + p) + L2 / (s + q)), ((A + B * Math.exp(-T * s)) * s + C0 + D0 * Math.exp(-T * s)) / ((s + p) * (s + q)), 1e-9)) };
+  });
+
+  // Q7 type: input enters through an integral → pole at 0, marginal stability, 3-state minimal realization
+  regX("tf-intinput", "ODE with an integrated input: G(s), stability, minimal realization", "state-space", 3, "State space", () => {
+    const a1 = R.int(1, 5), a0 = R.int(1, 6), b = R.nz(-3, 3), v = R.int(0, 2);
+    const ode = `\\ddot y + ${a1 === 1 ? "" : a1}\\dot y + ${a0 === 1 ? "" : a0}y = ${b === 1 ? "" : b === -1 ? "-" : b}\\int_0^t u\\,d\\tau`;
+    const G = s => b / (s * (s * s + a1 * s + a0)), Gt = `\\frac{${b}}{s(${ptex([1, a1, a0])})} = \\frac{${b}}{${ptex([1, a1, a0, 0])}}`;
+    const baseSol = `<p>Laplace with zero initial conditions, using \\(\\mathcal L\\{\\int_0^tu\\,d\\tau\\} = U(s)/s\\): \\((s^2 + ${a1}s + ${a0})Y = ${b}U/s\\), so</p>$$G(s) = ${Gt}.$$`;
+    if (v === 0) {
+      return { q: `<p>A system obeys \\(${ode}\\) with input \\(u\\) and output \\(y\\). Find \\(G(s) = Y/U\\) and enter \\(G(1)\\). Then find \\(\\lim_{t\\to\\infty}y(t)\\) when \\(u = \\delta(t)\\).</p>`,
+        fields: [fld("G(1)", G(1)), fld("y(∞), u = δ", b / a0)],
+        sol: baseSol + `<p>\\(G(1) = ${num(G(1))}\\). For an impulse, \\(\\int_0^tu = 1_+(t)\\), a step, so \\(Y = G(s)\\) and \\(sY = \\frac{${b}}{${ptex([1, a1, a0])}}\\) has only left-half-plane poles: the final value theorem applies and \\(y(\\infty) = ${b}/${a0} = ${num(b / a0)}\\). For a step \\(u = 1\\), however, \\(\\int u = t\\) grows and \\(y \\to \\infty\\) (FVT does not apply: \\(sY\\) has a pole at 0).</p>`,
+        verify: () => true };
+    }
+    if (v === 1) {
+      return mc(`<p>A system obeys \\(${ode}\\). Is it (BIBO) stable?</p>`,
+        `No. G(s) has a pole at s = 0, so a bounded input such as a step makes ∫u grow and y → ∞; it is only marginally stable. Only inputs whose running integral stays bounded (e.g. u = 0) give a bounded output.`,
+        [`Yes. The roots of s² + ${a1}s + ${a0} are in the left half-plane, so the system is stable.`, `Yes. The integral of a bounded input is bounded, so the output is bounded.`, `No. The pole at 0 makes y diverge even when u = 0 and the initial conditions are zero.`],
+        baseSol + `<p>The poles are \\(s = 0\\) and the roots of \\(s^2 + ${a1}s + ${a0}\\) (left half-plane). A pole <b>on</b> the imaginary axis means not BIBO stable: \\(u = 1_+(t)\\) is bounded but \\(Y = \\frac{${b}}{s^2(s^2 + ${a1}s + ${a0})}\\) has a double pole at 0, so \\(y \\approx ${num(b / a0)}\\,t\\) grows without bound. With \\(u = 0\\) and zero initial conditions the output stays 0, which is why the answer key says the system is "only stable for \\(u = 0\\)".</p>`);
+    }
+    return { q: `<p>A system obeys \\(${ode}\\). Find a <b>minimal</b> state-space realization \\((A, B, C, D)\\) of its transfer function in controllable canonical form, with \\(B = [0\\ 0\\ 1]^T\\). Enter the number of states, the last row of \\(A\\), and \\(C\\).</p>`,
+      fields: [fld("number of states", 3), fld("A_31", 0), fld("A_32", -a0), fld("A_33", -a1), fld("C_1", b), fld("C_2", 0), fld("C_3", 0)],
+      sol: baseSol + `<p>The denominator \\(s^3 + ${a1}s^2 + ${a0}s + 0\\) has degree 3, and the numerator \\(${b}\\) shares no root with it, so the minimal order is <b>3</b>. (Starting from the ODE with \\(x = [y, \\dot y]\\) fails: the right side is not a multiple of \\(u\\). Start from \\(G\\).) Controllable canonical form for \\(\\frac{b_0}{s^3 + a_2s^2 + a_1s + a_0}\\):</p>$$A = \\begin{bmatrix}0 &amp; 1 &amp; 0\\\\ 0 &amp; 0 &amp; 1\\\\ 0 &amp; ${-a0} &amp; ${-a1}\\end{bmatrix},\\quad B = \\begin{bmatrix}0\\\\0\\\\1\\end{bmatrix},\\quad C = \\begin{bmatrix}${b} &amp; 0 &amp; 0\\end{bmatrix},\\quad D = 0.$$<p>The last row of \\(A\\) is minus the denominator coefficients in reverse order; the 0 in the corner is the pole at \\(s = 0\\). Realizations are not unique; any similar \\((TAT^{-1}, TB, CT^{-1}, D)\\) is also minimal.</p>`,
+      verify: () => { const s = 1.3, d = s * s * s + a1 * s * s + a0 * s; /* C(sI−A)^{-1}B for companion form = b/den */ return nearR(b / d, G(s), 1e-12); } };
+  });
+
+  // Q8 type: single mass, choose the output (position, velocity or acceleration) → C, D and G(s)
+  regX("msd-single", "One mass: realization and G(s) for position, velocity or acceleration output", "msd", 3, "Mass–spring–damper", () => {
+    if (Math.random() < 0.25) {
+      return mc(`<p>A single mass obeys \\(m\\ddot q + c\\dot q + kq = u\\) with \\(m, c, k &gt; 0\\). Is it stable for all such values?</p>`,
+        "Yes, for every m, c, k > 0: the eigenvalues of A are the roots of ms² + cs + k, and a quadratic with all coefficients positive has both roots in the open left half-plane.",
+        ["Only when c² < 4mk (underdamped); overdamped systems are unstable.", "Only when c² ≥ 4mk; complex poles make it oscillate, so it is unstable.", "Only when k > c; otherwise a pole sits at s = 0."],
+        `<p>Poles: \\(ms^2 + cs + k = 0\\Rightarrow s = \\frac{-c \\pm\\sqrt{c^2 - 4mk}}{2m}\\). If \\(c^2 \\ge 4mk\\) the roots are real and, since \\(\\sqrt{c^2 - 4mk} &lt; c\\), both negative. If \\(c^2 &lt; 4mk\\) they are complex with real part \\(-c/2m &lt; 0\\). Either way \\(\\Re s &lt; 0\\): stable. (Matrix view: \\(M = m\\), \\(\\Phi = c\\), \\(K = k\\) are all positive definite, so the theorem from Chapter 6 applies.) Oscillation (complex poles) is not instability; it decays.</p>`);
+    }
+    const m = R.int(1, 4), c = R.int(1, 6), k = R.int(1, 9), out = R.int(0, 2);
+    const names = ["q", "\\dot q", "\\ddot q"], Cm = [[1, 0], [0, 1], [-k / m, -c / m]][out], D = out === 2 ? 1 / m : 0;
+    const G = s => [1, s, s * s][out] / (m * s * s + c * s + k);
+    return { q: `<p>A single mass obeys \\(${m === 1 ? "" : m}\\ddot q + ${c === 1 ? "" : c}\\dot q + ${k === 1 ? "" : k}q = u\\). With state \\(x = [q,\\ \\dot q]^T\\) and output \\(y = ${names[out]}\\), find \\(A, B, C, D\\) and \\(G(s)\\). Enter \\(A_{21}, A_{22}, B_2, C_1, C_2, D\\) and \\(G(1)\\).</p>`,
+      fields: [fld("A_21", -k / m), fld("A_22", -c / m), fld("B_2", 1 / m), fld("C_1", Cm[0]), fld("C_2", Cm[1]), fld("D", D), fld("G(1)", G(1))],
+      sol: `<p>\\(\\dot x_1 = x_2\\), \\(\\dot x_2 = \\ddot q = \\frac{1}{${m}}(u - ${c}x_2 - ${k}x_1)\\):</p>$$A = \\begin{bmatrix}0 &amp; 1\\\\ ${tex(-k / m)} &amp; ${tex(-c / m)}\\end{bmatrix},\\quad B = \\begin{bmatrix}0\\\\ ${tex(1 / m)}\\end{bmatrix},\\quad C = \\begin{bmatrix}${tex(Cm[0])} &amp; ${tex(Cm[1])}\\end{bmatrix},\\quad D = ${tex(D)}.$$<p>${out === 0 ? "Position is the first state." : out === 1 ? "Velocity is the <b>second</b> state, so \\(C = [0\\ 1]\\)." : "Acceleration is not a state: use the equation of motion, \\(\\ddot q = \\frac{1}{m}(u - c\\dot q - kq)\\). That puts the input straight into the output, so \\(D = 1/m \\ne 0\\)."} Transfer function: \\(G(s) = C(sI - A)^{-1}B + D = \\frac{${["1", "s", "s^2"][out]}}{${ptex([m, c, k])}}\\) (each derivative of the output multiplies \\(Q(s) = \\frac{U}{ms^2 + cs + k}\\) by \\(s\\)). \\(G(1) = ${num(G(1))}\\).</p>`,
+      verify: () => { const s = 0.9, A = [[0, 1], [-k / m, -c / m]], M = [[s - A[0][0], -A[0][1]], [-A[1][0], s - A[1][1]]], x = mv(inv2(M), [0, 1 / m]); return nearR(Cm[0] * x[0] + Cm[1] * x[1] + D, G(s), 1e-9); } };
   });
 })(typeof window !== "undefined" ? window : globalThis);

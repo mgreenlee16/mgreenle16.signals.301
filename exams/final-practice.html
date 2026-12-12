@@ -28,6 +28,7 @@
     <li><a href="#p1">Final Practice #1 (August 2025)</a></li>
     <li><a href="#p2">Final Practice #2 (Summer 2024 final)</a></li>
     <li><a href="#rev">Review-session problems</a></li>
+    <li><a href="#sample">Sample graded final (102 points)</a></li>
     <li><a href="#mock">Mock final generator</a></li>
   </ol></nav>
 
@@ -263,7 +264,97 @@
 <div id="qzoff"></div>
 
 <div class="prose">
-  <h2 id="mock"><span class="sec">Part 5</span>Mock final generator</h2>
+  <h2 id="sample"><span class="sec">Part 5</span>Sample graded final (102 points)</h2>
+  <p>A past AAE 301 final, eight questions and 102 points. Point values are shown so you can see where the weight is: Fourier series 21, Laplace 30, state space 38, mass–spring–damper 13. Every type here now has a generator; the drill links under each problem open them.</p>
+  <div class="note"><b>What the grader took points for</b> (from the rubric): factoring the denominator <i>by hand</i> and showing it; showing any matrix inverse by hand; simplifying (no hyperbolic functions in a final answer); and careful algebra. On this paper the only points lost were 2 for an algebra slip in the initial-value problem and 1 in the mass–spring–damper realization. Write out each step.</div>
+
+  <div class="prob"><h4>Q1 · Fourier series I (11 pts) <span class="tag">α, β, power, truncation error</span></h4>
+    <p>\(f(t) = 1 - 3e^{-2it} + 2e^{-3it}\) on \(L^2(0, 2\pi)\). (1.1, 5 pts) Find \(a_0, \alpha_k, \beta_k\) in \(f = a_0 + \sum_{k\ge1}[\alpha_k\cos kt + \beta_k\sin kt]\). (1.2, 3 pts) Find the power \(\frac{1}{2\pi}\int_0^{2\pi}|f|^2dt\). (1.3, 3 pts) With \(p(t) = 1 - 3e^{-2it}\), find \(\|f - p\|^2\).</p>
+    <details><summary>Solution</summary>
+    <p><b>1.1</b> Euler: \(e^{-ikt} = \cos kt - i\sin kt\). So</p>
+    $$f = 1 - 3\cos 2t + 3i\sin 2t + 2\cos 3t - 2i\sin 3t,$$
+    <p>giving \(a_0 = 1\), \(\alpha_2 = -3\), \(\beta_2 = 3i\), \(\alpha_3 = 2\), \(\beta_3 = -2i\), and all other \(\alpha_k, \beta_k = 0\). The \(\beta\)'s are imaginary because \(f\) is complex-valued; that is correct, don't force them real.</p>
+    <p><b>1.2</b> \(1, e^{-2it}, e^{-3it}\) are orthonormal in \((f, g) = \frac{1}{2\pi}\int_0^{2\pi}f\bar g\), so by Parseval the power is \(|1|^2 + |-3|^2 + |2|^2 = \mathbf{14}\).</p>
+    <p><b>1.3</b> \(f - p = 2e^{-3it}\), so \(\|f - p\|^2 = |2|^2 = \mathbf{4}\) (the dropped coefficient's squared magnitude). If your norm has no \(\frac{1}{2\pi}\), it is \(8\pi\); use the inner product the course defines.</p>
+    <p class="drill">Drill: <a href="../practice.html?t=fs-expsum,fs-trunc,fs-harmonic">fs-expsum, fs-trunc, fs-harmonic</a></p></details></div>
+
+  <div class="prob"><h4>Q2 · Fourier series II (10 pts) <span class="tag">piecewise signal in Heaviside form</span></h4>
+    <p>\(f(t) = [1_+(t) - 1_+(t - \pi)] + t[1_+(t - \pi) - 1_+(t - 2\pi)]\) on \(L^2(0, 2\pi)\). Find \(a_k\) for \(f(t) = \sum_{k=-\infty}^{\infty}a_ke^{ikt}\).</p>
+    <details><summary>Solution</summary>
+    <p><b>Read the windows:</b> \(f = 1\) on \([0, \pi)\) and \(f = t\) on \([\pi, 2\pi)\). <b>Mind the sign:</b> this exam writes \(e^{+ikt}\) (the course notes use \(e^{-ikt}\)), so \(a_k = \frac{1}{2\pi}\int_0^{2\pi}f(t)e^{-ikt}dt\).</p>
+    <p><b>\(k = 0\):</b> \(a_0 = \frac{1}{2\pi}\left[\pi + \frac{(2\pi)^2 - \pi^2}{2}\right] = \frac12 + \frac{3\pi}{4}\).</p>
+    <p><b>\(k \ne 0\):</b> \(\int_0^\pi e^{-ikt}dt = \frac{1 - (-1)^k}{ik}\), and integrating by parts, \(\int te^{-ikt}dt = \frac{ite^{-ikt}}{k} + \frac{e^{-ikt}}{k^2}\), so</p>
+    $$\int_\pi^{2\pi}te^{-ikt}dt = \frac{i(2\pi - (-1)^k\pi)}{k} + \frac{1 - (-1)^k}{k^2}.$$
+    $$a_k = \frac{1}{2\pi}\left[\frac{1 - (-1)^k}{ik} + \frac{i\pi(2 - (-1)^k)}{k} + \frac{1 - (-1)^k}{k^2}\right] = \begin{cases}\dfrac{i}{2k}, &amp; k \text{ even},\ k \ne 0\\[2mm] \dfrac{1}{\pi k^2} + i\,\dfrac{3\pi - 2}{2\pi k}, &amp; k \text{ odd.}\end{cases}$$
+    <p>Check: \(f\) is real, so \(a_{-k} = \overline{a_k}\) ✓ (both formulas flip the sign of the imaginary part with \(k\)). Checked numerically to 10 digits.</p>
+    <p class="drill">Drill: <a href="../practice.html?t=fs-piecewise,fs-wave">fs-piecewise, fs-wave</a></p></details></div>
+
+  <div class="prob"><h4>Q3 · Laplace transform (12 pts) <span class="tag">finite windows, argument not at the step</span></h4>
+    <p>\(g(t) = te^t\) on \([0, 1)\), \(\cos(t - 2)\) on \([1, 2)\), \(0\) otherwise. Find \(G(s)\).</p>
+    <details><summary>Solution</summary>
+    <p>\(g = te^t[1_+(t) - 1_+(t - 1)] + \cos(t - 2)[1_+(t - 1) - 1_+(t - 2)]\). Each piece must be rewritten in terms of the shift of <b>its own</b> step.</p>
+    <p><b>Piece 1.</b> \(\mathcal L\{te^t\} = \frac{1}{(s - 1)^2}\). For the step at 1: \(te^t = [(t - 1) + 1]\,e\,e^{t - 1}\), so \(\mathcal L\{te^t1_+(t - 1)\} = e\,e^{-s}\left[\frac{1}{(s - 1)^2} + \frac{1}{s - 1}\right] = \frac{s\,e^{1 - s}}{(s - 1)^2}\). Piece 1 \(= \dfrac{1 - s\,e^{1 - s}}{(s - 1)^2}\).</p>
+    <p><b>Piece 2.</b> At the step \(t = 2\): \(\cos(t - 2)1_+(t - 2) \to e^{-2s}\frac{s}{s^2 + 1}\). At the step \(t = 1\): \(\cos(t - 2) = \cos((t - 1) - 1) = \cos 1\cos(t - 1) + \sin 1\sin(t - 1)\), so \(\to e^{-s}\frac{s\cos 1 + \sin 1}{s^2 + 1}\).</p>
+    $$G(s) = \frac{1 - s\,e^{1 - s}}{(s - 1)^2} + \frac{e^{-s}(s\cos 1 + \sin 1) - s\,e^{-2s}}{s^2 + 1}.$$
+    <p><b>Domain:</b> all \(s\). \(g\) is bounded and zero for \(t \ge 2\), so the integral converges everywhere; the apparent pole at \(s = 1\) cancels (the numerator \(1 - se^{1-s}\) and its derivative both vanish there), and so do \(s = \pm i\). Check: \(G(2) \approx 0.30894\), matching direct integration.</p>
+    <p class="drill">Drill: <a href="../practice.html?t=lp-window,lp-piecewise">lp-window, lp-piecewise</a></p></details></div>
+
+  <div class="prob"><h4>Q4 · Inverse Laplace transform (8 pts) <span class="tag">delays in the numerator</span></h4>
+    <p>\(G(s) = \dfrac{(3 + e^{-2s})s + 3(1 + e^{-2s})}{s^2 + 4s + 3}\). Show how you factor the denominator.</p>
+    <details><summary>Solution</summary>
+    <p><b>Factor (3 pts):</b> need two numbers with product 3 and sum 4: \(s^2 + 4s + 3 = (s + 1)(s + 3)\). <b>Split by delay:</b></p>
+    $$G = \frac{3s + 3}{(s + 1)(s + 3)} + e^{-2s}\frac{s + 3}{(s + 1)(s + 3)} = \frac{3}{s + 3} + \frac{e^{-2s}}{s + 1}.$$
+    $$g(t) = 3e^{-3t}1_+(t) + e^{-(t - 2)}1_+(t - 2).$$
+    <p>Both pieces cancel a factor, so no partial fractions are needed; spot cancellations first. Keep the step \(1_+(t - 2)\) on the delayed term, and write exponentials, not \(\sinh/\cosh\) (the grader asked for that).</p>
+    <p class="drill">Drill: <a href="../practice.html?t=pf-delaysplit,pf-delay">pf-delaysplit, pf-delay</a></p></details></div>
+
+  <div class="prob"><h4>Q5 · Initial value problem (10 pts) <span class="tag">non-zero initial conditions</span></h4>
+    <p>\(\ddot y + 3\dot y + 2y = 5\), \(y(0) = 1\), \(\dot y(0) = 1\). Solve with Laplace.</p>
+    <details><summary>Solution</summary>
+    <p>\(\mathcal L\{\ddot y\} = s^2Y - sy(0) - \dot y(0) = s^2Y - s - 1\), \(\mathcal L\{\dot y\} = sY - 1\):</p>
+    $$(s^2 + 3s + 2)Y - s - 1 - 3 = \frac5s\ \Rightarrow\ Y = \frac{s^2 + 4s + 5}{s(s + 1)(s + 2)}.$$
+    <p>Cover-up: at \(s = 0\): \(\frac{5}{2}\); at \(s = -1\): \(\frac{1 - 4 + 5}{(-1)(1)} = -2\); at \(s = -2\): \(\frac{4 - 8 + 5}{(-2)(-1)} = \frac12\).</p>
+    $$y(t) = \frac52 - 2e^{-t} + \frac12e^{-2t}.$$
+    <p><b>Check before moving on</b> (this is where the 2 points were lost): \(y(0) = \frac52 - 2 + \frac12 = 1\) ✓, \(\dot y(0) = 2 - 1 = 1\) ✓, \(y(\infty) = \frac52 = \frac{5}{2}\) (the static value of \(2y = 5\)) ✓.</p>
+    <p class="drill">Drill: <a href="../practice.html?t=pf-ode,tf-everything">pf-ode, tf-everything</a></p></details></div>
+
+  <div class="prob"><h4>Q6 · State space (21 pts) <span class="tag">G(s), stability, e^{At}, impulse response, limit</span></h4>
+    <p>\(A = \begin{bmatrix}0 &amp; 1\\ -6 &amp; -5\end{bmatrix}\), \(B = \begin{bmatrix}0\\1\end{bmatrix}\), \(C = \begin{bmatrix}4 &amp; 1\end{bmatrix}\), \(D = 0\). (6.1) \(G(s)\); (6.2) stable?; (6.3) \(e^{At}\); (6.4) \(y(t)\) for \(u = \delta\); (6.5) \(\lim y\) for \(u = 2\).</p>
+    <details><summary>Solution</summary>
+    <p><b>6.1 (5 pts)</b> \(sI - A = \begin{bmatrix}s &amp; -1\\ 6 &amp; s + 5\end{bmatrix}\), \(\det = s^2 + 5s + 6 = (s + 2)(s + 3)\), and the 2×2 inverse (swap the diagonal, negate the off-diagonal, divide by det):</p>
+    $$(sI - A)^{-1} = \frac{1}{(s + 2)(s + 3)}\begin{bmatrix}s + 5 &amp; 1\\ -6 &amp; s\end{bmatrix},\qquad G = C(sI - A)^{-1}B = \frac{[4\ \ 1]\begin{bmatrix}1\\ s\end{bmatrix}}{(s + 2)(s + 3)} = \frac{s + 4}{(s + 2)(s + 3)}.$$
+    <p><b>6.2 (2 pts)</b> Stable: the eigenvalues of \(A\) (= poles) are \(-2, -3\), both with negative real part.</p>
+    <p><b>6.3 (8 pts)</b> Partial fractions entry by entry:</p>
+    $$e^{At} = \begin{bmatrix}3e^{-2t} - 2e^{-3t} &amp; e^{-2t} - e^{-3t}\\ -6e^{-2t} + 6e^{-3t} &amp; -2e^{-2t} + 3e^{-3t}\end{bmatrix}.$$
+    <p>Check: \(e^{A\cdot0} = I\) ✓, and the derivative at 0 gives \(A\) ✓.</p>
+    <p><b>6.4 (4 pts)</b> \(Y = G\cdot1 = \frac{s + 4}{(s + 2)(s + 3)} = \frac{2}{s + 2} - \frac{1}{s + 3}\), so \(y = 2e^{-2t} - e^{-3t}\) (equivalently \(Ce^{At}B\)).</p>
+    <p><b>6.5 (2 pts)</b> Stable, so the final value theorem applies: \(y(\infty) = 2G(0) = 2\cdot\frac46 = \frac43\).</p>
+    <p class="drill">Drill: <a href="../practice.html?t=ss-tf,ss-expm,ss-forced,tf-response,fr-ssg">ss-tf, ss-expm, ss-forced, tf-response, fr-ssg</a></p></details></div>
+
+  <div class="prob"><h4>Q7 · Transfer function to state space (17 pts) <span class="tag">integrated input</span></h4>
+    <p>\(\ddot y + 2\dot y + y = \int_0^tu\,d\tau\). (7.1) \(G(s)\); (7.2) what is the only \(u\) for which the system is stable, and why unstable otherwise?; (7.3) a minimal realization (start from \(G\), not the ODE).</p>
+    <details><summary>Solution</summary>
+    <p><b>7.1 (10 pts)</b> Zero initial conditions, \(\mathcal L\{\int_0^tu\} = U/s\): \((s^2 + 2s + 1)Y = U/s\), so \(G(s) = \dfrac{1}{s(s + 1)^2} = \dfrac{1}{s^3 + 2s^2 + s}\).</p>
+    <p><b>7.2 (3 pts)</b> Poles: \(0, -1, -1\). The pole <b>at 0</b> means it is not BIBO stable (only marginally stable). With \(u = 0\) the output stays bounded (zero). For a bounded input like \(u = 1\), \(\int u = t\) grows, \(Y = \frac{1}{s^2(s + 1)^2}\) has a double pole at 0, and \(y \sim t \to \infty\). (Strictly, any \(u\) whose running integral stays bounded keeps \(y\) bounded, but the expected answer is \(u = 0\) and the argument above.)</p>
+    <p><b>7.3 (4 pts)</b> Degree 3, numerator 1 has no common root, so 3 states is minimal. Controllable canonical form:</p>
+    $$A = \begin{bmatrix}0 &amp; 1 &amp; 0\\ 0 &amp; 0 &amp; 1\\ 0 &amp; -1 &amp; -2\end{bmatrix},\quad B = \begin{bmatrix}0\\0\\1\end{bmatrix},\quad C = \begin{bmatrix}1 &amp; 0 &amp; 0\end{bmatrix},\quad D = 0.$$
+    <p>Using the ODE with \(x = [y, \dot y]\) fails because the right side is \(\int u\), not \(u\); the extra state carries the integral.</p>
+    <p class="drill">Drill: <a href="../practice.html?t=tf-intinput,rv-realize,ss-minimal,tf-stability">tf-intinput, rv-realize, ss-minimal, tf-stability</a></p></details></div>
+
+  <div class="prob"><h4>Q8 · Mass–spring–damper (13 pts) <span class="tag">velocity output, symbolic m, c, k</span></h4>
+    <p>\(m\ddot q + c\dot q + kq = u\), \(m, c, k &gt; 0\), output \(y = \dot q\). (8.1) State-space realization and \(G(s)\). (8.2) Stable for all \(m, c, k\)?</p>
+    <details><summary>Solution</summary>
+    <p><b>8.1 (10 pts)</b> \(x = [q,\ \dot q]^T\): \(\dot x_1 = x_2\), \(\dot x_2 = \frac1m(u - cx_2 - kx_1)\).</p>
+    $$A = \begin{bmatrix}0 &amp; 1\\ -\frac km &amp; -\frac cm\end{bmatrix},\quad B = \begin{bmatrix}0\\ \frac1m\end{bmatrix},\quad C = \begin{bmatrix}0 &amp; 1\end{bmatrix},\quad D = 0,\qquad G(s) = \frac{s}{ms^2 + cs + k}.$$
+    <p>(The one point lost on this paper was in this part; the usual slips are \(C = [1\ 0]\), which is the position, or forgetting the \(\frac1m\) in \(B\).) If the output were \(\ddot q\), you would need \(C = [-\frac km\ \ -\frac cm]\) and \(D = \frac1m \ne 0\).</p>
+    <p><b>8.2 (3 pts)</b> Stable for <b>all</b> \(m, c, k &gt; 0\): the eigenvalues are the roots of \(ms^2 + cs + k\), \(s = \frac{-c \pm\sqrt{c^2 - 4mk}}{2m}\). Real roots are both negative (\(\sqrt{c^2 - 4mk} &lt; c\)); complex roots have real part \(-\frac{c}{2m} &lt; 0\).</p>
+    <p class="drill">Drill: <a href="../practice.html?t=msd-single,msd-ss,msd-tf">msd-single, msd-ss, msd-tf</a></p></details></div>
+
+  <h3>Generate a fresh version of this exam</h3>
+  <p>Same eight question types, new numbers, graded with worked solutions:</p>
+  <div id="sampleexam"></div>
+
+  <h2 id="mock"><span class="sec">Part 6</span>Mock final generator</h2>
   <p>A full mock final covering <b>every chapter, 1 through 6</b>, not just state space and the mass–spring–damper. That is 1 problem from complex numbers and inner products, 2 from Fourier series, 1 from the DFT, 3 from the Laplace transform, 2 from state space and 2 from the mass–spring–damper and its steady state. The weights follow the two posted practice finals, and each chapter's problems are drawn from the generators mapped to its official objectives (see the <a href="final.html#objectives">objective map</a>). Graded at the end, with worked solutions. Your Final is 2 hours, with a scientific calculator and your crib sheet only.</p>
 </div>
 <div id="mockexam"></div>
@@ -283,6 +374,11 @@
   QZ.mount("#qzrev", { topics: ["pf-ode", "lp-piecewise", "tf-io", "ss-expm", "rv-realize", "ss-proper", "msd-tf", "msd-ss", "msd-final", "rv-msd-sin", "fr-steady", "fr-ssg"], title: "Review-session types" });
   QZ.mount("#qzoff", { topics: ["rv-bode-read", "flt-butter", "rv-allpass"], title: "Filtering (not on the Final)" });
   QZ.exam("#mockexam", { blueprint: SCOPE.BLUEPRINT, minutes: 120 });
+  QZ.exam("#sampleexam", { minutes: 120, blueprint: [
+    { label: "Q1 · Fourier series I", n: 1, topics: ["fs-expsum"] }, { label: "Q2 · Fourier series II", n: 1, topics: ["fs-piecewise"] },
+    { label: "Q3 · Laplace transform", n: 1, topics: ["lp-window"] }, { label: "Q4 · Inverse Laplace", n: 1, topics: ["pf-delaysplit"] },
+    { label: "Q5 · Initial value problem", n: 1, topics: ["pf-ode"] }, { label: "Q6 · State space", n: 2, topics: ["ss-tf", "ss-expm", "ss-forced"] },
+    { label: "Q7 · TF to state space", n: 1, topics: ["tf-intinput"] }, { label: "Q8 · Mass–spring–damper", n: 1, topics: ["msd-single"] }] });
 })();
 </script>
 </body>
