@@ -27,7 +27,7 @@ for (const id of QZ.ORDER) {
     if (!p) continue;
     const html = [p.q, p.sol || "", ...(p.choices || []), ...((p.fields || []).map(f => f.label))].join(" ");
     for (const sg of segments(html)) {
-      try { katex.renderToString(sg.tex, { displayMode: sg.display, throwOnError: true }); }
+      try { katex.renderToString(sg.tex, { displayMode: sg.display, throwOnError: true, strict: (code, msg) => { const key = id + code; if (!seen.has(key)) { seen.add(key); bad++; console.log(`✗ ${id}: strict ${code}: ${msg.slice(0, 100)}\n   ${sg.tex.slice(0, 160)}`); } return "ignore"; } }); }
       catch (e) {
         const key = e.message.slice(0, 80);
         if (!seen.has(key)) { seen.add(key); bad++; console.log(`✗ ${id}: ${e.message.slice(0, 140)}\n   ${sg.tex.slice(0, 160)}`); }

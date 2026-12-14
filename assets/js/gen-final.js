@@ -15,8 +15,8 @@
   const { lin, ptex, fld, mc, sp, fr } = root.GH;
   const R = QZ.R, PI = Math.PI;
   const GROUP = { bode: "Sinusoid response & Bode", filters: "Filters", "fourier-transform": "Fourier transform" };
-  const CH6 = new Set(["fr-steady", "fr-bibo", "fr-ssg", "fr-estimate"]); // frequency response and steady state: Chapter 6.3 of the scope
-  const reg = (id, title, lesson, gen) => QZ.register(id, { title, exam: CH6.has(id) ? 3 : 4, group: GROUP[lesson], lesson }, gen); // exam 4 = extras beyond the official scope
+  // frequency response and steady state (all of the bode lesson) are on the Final; filters and the Fourier transform are extras (exam 4)
+  const reg = (id, title, lesson, gen) => QZ.register(id, { title, exam: lesson === "bode" ? 3 : 4, group: GROUP[lesson], lesson }, gen);
   const Giw = (n, d, w) => CX.div(CX.polyval(n, C(0, w)), CX.polyval(d, C(0, w)));
   const dB = x => 20 * Math.log10(x);
   const nearR = (a, b, tol = 1e-7) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));

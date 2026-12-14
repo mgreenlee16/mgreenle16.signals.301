@@ -14,7 +14,7 @@
   const { lin, ptex, fld, mc, fr } = root.GH;
   const R = QZ.R, PI = Math.PI;
   const GROUP = { msd: "Mass–spring–damper", "z-transform": "Discrete time & Z transform", "state-space": "State space", bode: "Sinusoid response & Bode", filters: "Filters" };
-  const reg = (id, title, lesson, gen) => QZ.register(id, { title, exam: ["z-transform", "bode", "filters"].includes(lesson) ? 4 : 3, group: GROUP[lesson], lesson }, gen); // exam 4 = extras beyond the official scope
+  const reg = (id, title, lesson, gen) => QZ.register(id, { title, exam: ["z-transform", "filters"].includes(lesson) ? 4 : 3, group: GROUP[lesson], lesson }, gen); // exam 4 = extras beyond the official scope
   const nearR = (a, b, tol = 1e-7) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
   const mat = M => `\\begin{bmatrix}${M.map(r => r.map(x => tex(x)).join("&")).join("\\\\")}\\end{bmatrix}`;
   const vec = v => mat(v.map(x => [x]));
@@ -340,7 +340,7 @@
     const { M, K, P } = chain2({ damped: true }), b = [R.int(0, 3), R.int(0, 3)], i = R.int(0, 1), w = R.pick([1, 1, 2]), U0 = R.nz(-3, 3), U1 = R.nz(-3, 3);
     if (!b[0] && !b[1]) return null;
     const e = (a, c) => [M[a][c], P[a][c], K[a][c]], d = detPoly2(M, P, K);
-    if (Math.max(...CX.roots(d).map(z => z.re)) > -0.06) return null; // a very slow transient would not be a fair "steady state" problem
+    if (Math.max(...CX.roots(d).map(z => z.re)) > -0.1) return null; // a very slow transient would not be a fair "steady state" problem
     const adj = [[e(1, 1), e(0, 1).map(x => -x)], [e(1, 0).map(x => -x), e(0, 0)]];
     const N = addP(adj[i][0].map(x => x * b[0]), adj[i][1].map(x => x * b[1]));
     const g0 = N[N.length - 1] / d[d.length - 1], Gw = CX.div(CX.polyval(N, C(0, w)), CX.polyval(d, C(0, w)));
@@ -642,5 +642,118 @@
       fields: [fld("A_21", -k / m), fld("A_22", -c / m), fld("B_2", 1 / m), fld("C_1", Cm[0]), fld("C_2", Cm[1]), fld("D", D), fld("G(1)", G(1))],
       sol: `<p>\\(\\dot x_1 = x_2\\), \\(\\dot x_2 = \\ddot q = \\frac{1}{${m}}(u - ${c}x_2 - ${k}x_1)\\):</p>$$A = \\begin{bmatrix}0 &amp; 1\\\\ ${tex(-k / m)} &amp; ${tex(-c / m)}\\end{bmatrix},\\quad B = \\begin{bmatrix}0\\\\ ${tex(1 / m)}\\end{bmatrix},\\quad C = \\begin{bmatrix}${tex(Cm[0])} &amp; ${tex(Cm[1])}\\end{bmatrix},\\quad D = ${tex(D)}.$$<p>${out === 0 ? "Position is the first state." : out === 1 ? "Velocity is the <b>second</b> state, so \\(C = [0\\ 1]\\)." : "Acceleration is not a state: use the equation of motion, \\(\\ddot q = \\frac{1}{m}(u - c\\dot q - kq)\\). That puts the input straight into the output, so \\(D = 1/m \\ne 0\\)."} Transfer function: \\(G(s) = C(sI - A)^{-1}B + D = \\frac{${["1", "s", "s^2"][out]}}{${ptex([m, c, k])}}\\) (each derivative of the output multiplies \\(Q(s) = \\frac{U}{ms^2 + cs + k}\\) by \\(s\\)). \\(G(1) = ${num(G(1))}\\).</p>`,
       verify: () => { const s = 0.9, A = [[0, 1], [-k / m, -c / m]], M = [[s - A[0][0], -A[0][1]], [-A[1][0], s - A[1][1]]], x = mv(inv2(M), [0, 1 / m]); return nearR(Cm[0] * x[0] + Cm[1] * x[1] + D, G(s), 1e-9); } };
+  });
+  // ======================= BLOCK DIAGRAMS (series, parallel, feedback, loops, integrator diagrams) =======================
+  const BD = (() => {
+    const ah = (x1, y1, x2, y2) => { const L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L, bx = x2 - 8 * ux, by = y2 - 8 * uy;
+      return `<polygon points="${x2},${y2} ${bx - 4 * uy},${by + 4 * ux} ${bx + 4 * uy},${by - 4 * ux}" style="fill:var(--text)"/>`; };
+    const ln = (pts, arrow = true) => { const p = pts.map(q => q.join(",")).join(" "), n = pts.length;
+      return `<polyline points="${p}" style="fill:none;stroke:var(--text);stroke-width:1.4"/>${arrow ? ah(...pts[n - 2], ...pts[n - 1]) : ""}`; };
+    const box = (x, y, label, w) => { w = w || Math.max(46, 8 * label.length + 16);
+      return `<rect x="${x - w / 2}" y="${y - 16}" width="${w}" height="32" rx="4" style="fill:var(--surface-2);stroke:var(--text);stroke-width:1.4"/><text x="${x}" y="${y + 5}" text-anchor="middle" style="font-size:13px">${label}</text>`; };
+    const sum = (x, y, signs) => `<circle cx="${x}" cy="${y}" r="10" style="fill:var(--surface);stroke:var(--text);stroke-width:1.4"/>` +
+      Object.entries(signs).map(([side, s]) => { const [dx, dy] = { w: [-16, -6], s: [8, 22], n: [8, -12], e: [14, -6] }[side]; return `<text x="${x + dx}" y="${y + dy}" style="font-size:13px;font-weight:700">${s}</text>`; }).join("");
+    const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="3" style="fill:var(--text)"/>`;
+    const txt = (x, y, s, a = "middle") => `<text x="${x}" y="${y}" text-anchor="${a}" style="font-size:13px;font-style:italic">${s}</text>`;
+    const svg = (W, H, parts, label) => `<svg class="diagram bd" viewBox="0 0 ${W} ${H}" style="max-width:${W}px;margin:.6rem auto" role="img" aria-label="${label}">${parts.join("")}</svg>`;
+    return {
+      // R → Σ → [G] → Y, feedback [H] (or unity if H is null)
+      feedback(G, H, sign = "−") {
+        const P = [txt(14, 74, "R"), ln([[24, 70], [80, 70]]), sum(90, 70, { w: "+", s: sign }), ln([[100, 70], [160, 70]]), box(205, 70, G, 90), ln([[250, 70], [350, 70]]), dot(310, 70), txt(362, 74, "Y", "start")];
+        if (H) P.push(ln([[310, 70], [310, 130], [250, 130]]), box(205, 130, H, 90), ln([[160, 130], [90, 130], [90, 80]]));
+        else P.push(ln([[310, 70], [310, 130], [90, 130], [90, 80]]));
+        return svg(380, 150, P, `feedback loop with forward block ${G}`);
+      },
+      series(G1, G2) { return svg(380, 80, [txt(14, 44, "U"), ln([[24, 40], [70, 40]]), box(120, 40, G1, 96), ln([[168, 40], [212, 40]]), box(262, 40, G2, 96), ln([[310, 40], [352, 40]]), txt(362, 44, "Y", "start")], "two blocks in series"); },
+      parallel(G1, G2, sign = "+") { return svg(380, 140, [txt(14, 74, "U"), ln([[24, 70], [80, 70]], false), dot(80, 70), ln([[80, 70], [80, 35], [140, 35]]), ln([[80, 70], [80, 105], [140, 105]]), box(190, 35, G1, 96), box(190, 105, G2, 96),
+        ln([[238, 35], [300, 35], [300, 60]]), ln([[238, 105], [300, 105], [300, 80]]), sum(300, 70, { n: "+", s: sign }), ln([[310, 70], [352, 70]]), txt(362, 74, "Y", "start")], "two blocks in parallel"); },
+      // R → Σ1 → [G1] → Σ2 → [G2] → Y, inner feedback H2 from Y to Σ2, outer feedback H1 (or unity) from Y to Σ1
+      twoloop(G1, G2, H2, H1) {
+        const P = [txt(12, 74, "R"), ln([[22, 70], [52, 70]]), sum(62, 70, { w: "+", s: "−" }), ln([[72, 70], [100, 70]]), box(140, 70, G1, 76), ln([[178, 70], [208, 70]]), sum(218, 70, { w: "+", n: "−" }), ln([[228, 70], [256, 70]]), box(296, 70, G2, 76), ln([[334, 70], [410, 70]]), dot(380, 70), txt(420, 74, "Y", "start"),
+          ln([[380, 70], [380, 25], [330, 25]]), box(290, 25, H2, 76), ln([[252, 25], [218, 25], [218, 60]])];
+        if (H1) P.push(ln([[380, 70], [380, 140], [260, 140]]), box(220, 140, H1, 76), ln([[182, 140], [62, 140], [62, 80]]));
+        else P.push(ln([[380, 70], [380, 140], [62, 140], [62, 80]]));
+        return svg(440, 160, P, "two-loop block diagram");
+      },
+      // unity feedback with a disturbance D added before the plant
+      disturb(Cc, P) { return svg(440, 150, [txt(12, 74, "R"), ln([[22, 70], [52, 70]]), sum(62, 70, { w: "+", s: "−" }), ln([[72, 70], [104, 70]]), box(146, 70, Cc, 80), ln([[186, 70], [226, 70]]), sum(236, 70, { w: "+", n: "+" }), txt(236, 22, "D"), ln([[236, 28], [236, 60]]), ln([[246, 70], [276, 70]]), box(318, 70, P, 80), ln([[358, 70], [410, 70]]), dot(384, 70), txt(420, 74, "Y", "start"), ln([[384, 70], [384, 130], [62, 130], [62, 80]])], "unity feedback loop with a disturbance"); },
+      // u → Σ → ∫ → x2 → ∫ → x1 ; y = b1·x2 + b0·x1 (+ d·u) ; feedback −a1·x2, −a0·x1 into Σ
+      integ(a1, a0, b1, b0, d) {
+        const g = v => (v < 0 ? "−" : "") + Math.abs(v);
+        const P = [txt(12, 104, "u"), ln([[22, 100], [62, 100]]), sum(72, 100, { w: "+", n: "+", s: "+" }), ln([[82, 100], [112, 100]]), box(140, 100, "1/s", 52), ln([[166, 100], [226, 100]]), dot(196, 100), txt(210, 92, "x₂"), box(254, 100, "1/s", 52), ln([[280, 100], [330, 100]], false), dot(330, 100), txt(342, 92, "x₁"),
+          ln([[196, 100], [196, 40], [158, 40]]), box(130, 40, g(a1), 52), ln([[104, 40], [72, 40], [72, 90]]),
+          ln([[330, 100], [330, 168], [158, 168]]), box(130, 168, g(a0), 52), ln([[104, 168], [72, 168], [72, 110]]),
+          ln([[330, 100], [370, 100]]), box(394, 100, g(b0), 46), ln([[417, 100], [446, 100]]), sum(456, 100, { s: "+", n: "+", ...(d ? { w: "+" } : {}) }), ln([[466, 100], [492, 100]]), txt(500, 104, "y", "start"),
+          ln([[196, 40], [196, 14], [456, 14], [456, 26]], false), box(456, 40, g(b1), 46), ln([[456, 56], [456, 90]])];
+        if (d) P.push(ln([[40, 100], [40, 200], [420, 200]], false), dot(40, 100), box(436, 200, g(d), 32), ln([[452, 200], [470, 200], [470, 130], [462, 108]]));
+        return svg(520, d ? 220 : 190, P, "integrator block diagram");
+      },
+    };
+  })();
+  root.GH.BD = BD;
+  // rational-function helpers [num, den] (real coefficients, highest power first)
+  const rSeries = (a, b) => [convR(a[0], b[0]), convR(a[1], b[1])];
+  const rPar = (a, b, sg = 1) => [addP(convR(a[0], b[1]), convR(b[0], a[1]).map(x => sg * x)), convR(a[1], b[1])];
+  const rFb = (g, h, sg = -1) => [convR(g[0], h[1]), addP(convR(g[1], h[1]), convR(g[0], h[0]).map(x => -sg * x))]; // sg = −1: negative feedback
+  const rAt = (r, s) => CX.div(CX.polyval(r[0], C(s)), CX.polyval(r[1], C(s))).re;
+  const rTex = r => { const n = r[1][0]; return `\\dfrac{${ptex(r[0].map(x => x / n))}}{${ptex(r[1].map(x => x / n))}}`; };
+  const stableP = d => CX.roots(d).every(z => z.re < -1e-9);
+  const randTF = () => { const v = R.int(0, 2), K = R.int(1, 6), a = R.int(1, 5);
+    if (v === 0) return { r: [[K], [1, a]], t: `${K}/(s+${a})`, k: `\\frac{${K}}{s + ${a}}` };
+    if (v === 1) return { r: [[K], [1, 0]], t: `${K}/s`, k: `\\frac{${K}}{s}` };
+    return { r: [[K], [1, a, 0]], t: `${K}/(s(s+${a}))`, k: `\\frac{${K}}{s(s + ${a})}` }; };
+  const sinField = (T, w) => { const Tw = CX.div(CX.polyval(T[0], C(0, w)), CX.polyval(T[1], C(0, w))); return { amp: abs(Tw), ph: arg(Tw), Tw }; };
+
+  regX("bd-basic", "Block diagrams: series, parallel and feedback", "transfer-functions", 2, "Transfer functions", () => {
+    const kind = R.pick(["fb", "fb", "fbH", "pos", "series", "parallel"]);
+    const G = randTF(), H = R.pick([1, 2, 3]), G2 = { r: [[R.int(1, 4)], [1, R.int(1, 5)]] }; G2.t = `${G2.r[0][0]}/(s+${G2.r[1][1]})`; G2.k = `\\frac{${G2.r[0][0]}}{s + ${G2.r[1][1]}}`;
+    let T, fig, rule;
+    if (kind === "fb") { T = rFb(G.r, [[1], [1]]); fig = BD.feedback(G.t, null); rule = `Unity negative feedback: \\(T = \\frac{G}{1 + G}\\) with \\(G = ${G.k}\\).`; }
+    else if (kind === "fbH") { T = rFb(G.r, [[H], [1]]); fig = BD.feedback(G.t, String(H)); rule = `Negative feedback: \\(T = \\frac{G}{1 + GH}\\) with \\(G = ${G.k}\\), \\(H = ${H}\\).`; }
+    else if (kind === "pos") { T = rFb(G2.r, [[H], [1]], 1); fig = BD.feedback(G2.t, String(H), "+"); rule = `<b>Positive</b> feedback (the sign at the summing junction is +): \\(T = \\frac{G}{1 - GH}\\) with \\(G = ${G2.k}\\), \\(H = ${H}\\).`; }
+    else if (kind === "series") { T = rSeries(G.r, G2.r); fig = BD.series(G.t, G2.t); rule = `Series blocks multiply: \\(T = G_1G_2\\) with \\(G_1 = ${G.k}\\), \\(G_2 = ${G2.k}\\).`; }
+    else { T = rPar(G.r, G2.r); fig = BD.parallel(G.t, G2.t); rule = `Parallel blocks feeding a summing junction add: \\(T = G_1 + G_2\\) with \\(G_1 = ${G.k}\\), \\(G_2 = ${G2.k}\\).`; }
+    if (Math.abs(CX.polyval(T[1], C(1)).re) < 1e-9) return null;
+    const st = stableP(T[1]), w = R.pick([1, 2]), sf = sinField(T, w);
+    const s1 = rAt(T, 1);
+    const fields = [fld("T(1)", s1)];
+    if (st) { fields.unshift(fld("T(0)", rAt(T, 0))); fields.push(fld(`amplitude of y_ss for r = cos ${w}t`, sf.amp), fld("phase (rad)", sf.ph, "ang")); }
+    const roots = CX.roots(T[1]).map(z => CX.str(z)).join(", ");
+    return { q: `<p>Find the overall transfer function \\(T(s) = Y/${kind === "series" || kind === "parallel" ? "U" : "R"}\\) of the block diagram.</p>${fig}<p>Enter ${st ? "\\(T(0)\\), " : ""}\\(T(1)\\)${st ? `, and the steady-state amplitude and phase of \\(y\\) when the input is \\(\\cos ${w}t\\)` : " (the closed loop is unstable, so there is no steady state)"}.</p>`,
+      fields,
+      sol: `<p>${rule}</p><p>Clear the fractions (multiply top and bottom by the denominators) to get one rational function:</p>$$T(s) = ${rTex(T)}.$$<p>Poles: \\(${roots}\\) ⇒ ${st ? "stable" : "<b>unstable</b>"}. \\(T(1) = ${num(s1)}\\).${st ? ` DC gain \\(T(0) = ${num(rAt(T, 0))}\\)${kind === "fb" && G.r[1][G.r[1].length - 1] === 0 ? " (= 1 because \\(G\\) has a pole at 0: unity feedback around an integrator tracks a constant exactly)" : ""}. Frequency response: \\(T(${w}i) = ${CX.str(sf.Tw)}\\), so \\(y_{ss} = ${num(sf.amp)}\\cos(${w}t ${sf.ph < 0 ? "-" : "+"} ${num(Math.abs(sf.ph))})\\).` : ""}</p><p>Derivation of the feedback rule: \\(E = R \\mp HY\\), \\(Y = GE\\) ⇒ \\(Y(1 \\pm GH) = GR\\). Minus at the junction gives \\(1 + GH\\) in the denominator; plus gives \\(1 - GH\\).</p>`,
+      verify: () => { const s = 0.7, g = rAt(G.r, s), g2 = rAt(G2.r, s), want = { fb: g / (1 + g), fbH: g / (1 + g * H), pos: g2 / (1 - g2 * H), series: g * g2, parallel: g + g2 }[kind]; return nearR(rAt(T, s), want, 1e-9); } };
+  });
+
+  regX("bd-loops", "Block diagrams: nested loops and disturbances", "transfer-functions", 2, "Transfer functions", () => {
+    if (Math.random() < 0.5) {
+      const K1 = R.int(1, 5), a = R.int(1, 4), K2 = R.int(1, 4), h2 = R.int(1, 3), h1 = R.pick([null, 2]);
+      const G1 = [[K1], [1]], G2 = [[K2], [1, a]], H2 = [[h2], [1]], H1 = [[h1 || 1], [1]];
+      const inner = rFb(G2, H2), T = rFb(rSeries(G1, inner), H1);
+      if (!stableP(T[1])) return null;
+      const fig = BD.twoloop(String(K1), `${K2}/(s+${a})`, String(h2), h1 ? String(h1) : null);
+      return { q: `<p>Reduce the block diagram to a single transfer function \\(T = Y/R\\).</p>${fig}<p>Enter \\(T(0)\\) and \\(T(1)\\), and the closed-loop pole.</p>`,
+        fields: [fld("T(0)", rAt(T, 0)), fld("T(1)", rAt(T, 1)), fld("pole", CX.roots(T[1])[0].re)],
+        sol: `<p><b>Inside out.</b> The inner loop (forward \\(G_2 = \\frac{${K2}}{s + ${a}}\\), feedback ${h2}) collapses to \\(\\frac{G_2}{1 + ${h2}G_2} = \\frac{${K2}}{s + ${a + K2 * h2}}\\). It is in series with \\(G_1 = ${K1}\\). The outer loop has feedback ${h1 || "1 (unity)"}:</p>$$T = \\frac{G_1G_2}{1 + G_2H_2 + G_1G_2H_1} = ${rTex(T)}.$$<p>\\(T(0) = ${num(rAt(T, 0))}\\), \\(T(1) = ${num(rAt(T, 1))}\\), pole \\(${num(CX.roots(T[1])[0].re)}\\). The general two-loop formula: denominator = 1 + (sum of loop gains), numerator = forward-path gain.</p>`,
+        verify: () => { const s = 0.6, g1 = K1, g2 = K2 / (s + a); return nearR(rAt(T, s), g1 * g2 / (1 + g2 * h2 + g1 * g2 * (h1 || 1)), 1e-9); } };
+    }
+    const integ = Math.random() < 0.5, K = R.int(1, 5), a = R.int(1, 4), b = R.int(1, 4);
+    const Cc = integ ? [[K], [1, 0]] : [[K], [1]], P = [[b], [1, a]];
+    const L = rSeries(Cc, P), Tr = rFb(L, [[1], [1]]), Td = rFb(P, Cc);
+    if (!stableP(Tr[1])) return null;
+    const dc = rAt(Td, 0);
+    return { q: `<p>Unity feedback with controller \\(C = ${integ ? `\\frac{${K}}{s}` : K}\\), plant \\(P = \\frac{${b}}{s + ${a}}\\) and a disturbance \\(D\\) entering at the plant input.</p>${BD.disturb(integ ? `${K}/s` : String(K), `${b}/(s+${a})`)}<p>Find \\(Y/R\\) and \\(Y/D\\). For a unit step reference with \\(D = 0\\), and for a unit step disturbance with \\(R = 0\\), enter \\(y(\\infty)\\).</p>`,
+      fields: [fld("y(∞) from R", rAt(Tr, 0)), fld("y(∞) from D", dc)],
+      sol: `<p>Superposition: one input at a time. \\(Y = P(D + C(R - Y))\\) ⇒</p>$$\\frac{Y}{R} = \\frac{CP}{1 + CP} = ${rTex(Tr)},\\qquad \\frac{Y}{D} = \\frac{P}{1 + CP} = ${rTex(Td)}.$$<p>Both share the denominator \\(1 + CP\\) (stable here), so the final value theorem gives \\(y(\\infty) = T(0)\\): ${num(rAt(Tr, 0))} from the reference and ${num(dc)} from the disturbance. ${integ ? "The integrator in the controller (a pole at 0) makes \\(Y/R\\) equal 1 at \\(s = 0\\) and \\(Y/D\\) equal 0: perfect tracking and complete rejection of a constant disturbance." : "With a pure gain the tracking error \\(1 - T(0)\\) and the disturbance effect are both nonzero; a larger gain shrinks them."}</p>`,
+      verify: () => { const s = 0.8, c = rAt(Cc, s), p = rAt(P, s); return nearR(rAt(Tr, s), c * p / (1 + c * p), 1e-9) && nearR(rAt(Td, s), p / (1 + c * p), 1e-9); } };
+  });
+
+  regX("bd-integrator", "Integrator block diagrams ↔ state space and G(s)", "state-space", 3, "State space", () => {
+    const a1 = R.int(1, 6), a0 = R.int(1, 8), b1 = R.int(-3, 3), b0 = R.nz(-4, 4), d = Math.random() < 0.3 ? R.nz(-2, 2) : 0;
+    const N = addP([b1, b0], [d, d * a1, d * a0]), Dn = [1, a1, a0], G = s => CX.polyval(N, C(s)).re / CX.polyval(Dn, C(s)).re;
+    return { q: `<p>Each \\(1/s\\) block is an integrator; its output is a state. Write the state equations for \\(x = [x_1, x_2]^T\\), find \\(A, B, C, D\\) and \\(G(s) = Y/U\\).</p>${BD.integ(-a1, -a0, b1, b0, d)}<p>Each gain includes its sign, and every junction input is added. Enter \\(A_{21}, A_{22}, C_1, C_2, D\\) and \\(G(1)\\).</p>`,
+      fields: [fld("A_21", -a0), fld("A_22", -a1), fld("C_1", b0), fld("C_2", b1), fld("D", d), fld("G(1)", G(1))],
+      sol: `<p>The input of an integrator is the derivative of its output. The second integrator maps \\(x_2 \\to x_1\\), so \\(\\dot x_1 = x_2\\). The first integrator's input is the summing junction: \\(\\dot x_2 = u - ${a1}x_2 - ${a0}x_1\\). The output adds the taps: \\(y = ${lin([[b0, "x_1"], [b1, "x_2"], [d, "u"]])}\\).</p>$$A = \\begin{bmatrix}0 &amp; 1\\\\ ${-a0} &amp; ${-a1}\\end{bmatrix},\\ B = \\begin{bmatrix}0\\\\1\\end{bmatrix},\\ C = \\begin{bmatrix}${b0} &amp; ${b1}\\end{bmatrix},\\ D = ${d},\\qquad G(s) = \\frac{${ptex([b1, b0])}}{${ptex(Dn)}}${d ? ` + ${d} = \\frac{${ptex(N)}}{${ptex(Dn)}}` : ""}.$$<p>This is the controllable canonical form: the feedback gains are minus the denominator coefficients and the output taps are the numerator. A direct path from \\(u\\) to \\(y\\) is the \\(D\\) term. \\(G(1) = ${num(G(1))}\\).</p>`,
+      verify: () => { const s = 1.4, M = [[s, -1], [a0, s + a1]], x = mv(inv2(M), [0, 1]); return nearR(b0 * x[0] + b1 * x[1] + d, G(s), 1e-9); } };
   });
 })(typeof window !== "undefined" ? window : globalThis);

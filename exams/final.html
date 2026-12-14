@@ -20,7 +20,7 @@
       <li><b>Calculator:</b> non-programmable, non-graphing scientific calculators only. Phones stay in your bag; taking one out means a zero.</li>
       <li>Write your name and PUID on the front cover (and on any extra pages). When time is called, stop writing and put the blank yellow sheet on top.</li>
     </ul>
-    <p style="margin:.4rem 0 0">So the steady-state and frequency-response parts of <a href="../lessons/bode.html">Lesson 10</a> (Sections 10.1–10.2 and 10.7–10.9) and the new <a href="../lessons/msd.html#steady">Section 9.7</a> are on the Final. Bode plots, resonance (Lesson 10, Sections 10.3–10.6 and 10.10), filters and Butterworth (Lesson 11), and the Z and Fourier transforms are not. They are left out of the practice exam below.</p></div>
+    <p style="margin:.4rem 0 0">The course confirms that <b>steady-state response and frequency response are both included</b>, so all of <a href="../lessons/bode.html">Lesson 10</a> is on the Final: steady state, Bode plots, damping ratio and resonance, \(G(i\omega)\) from state space and from data. So are <b>block diagrams</b> (<a href="../lessons/transfer-functions.html#block">Section 7.8</a>, plus integrator diagrams for state space). Filters and Butterworth (Lesson 11) and the Z and Fourier transforms are not, and are left out of the practice exam below.</p></div>
   <nav class="toc"><b>Contents</b><ol>
     <li><a href="final-practice.html">Posted practice finals and review problems, worked</a> (separate page)</li>
     <li><a href="#objectives">Every objective in Chapters 1–6, with lessons and drills</a></li>
@@ -32,14 +32,23 @@
   </ol></nav>
 
   <h2 id="objectives"><span class="sec">Part 1</span>Every objective, Chapters 1–6</h2>
-  <p>Every objective in the official <b>Learning Objectives and Exam Scope</b> (Chapters 1–6), word for word. All of it is on the Final, including Chapters 1–4 from the earlier exams. Each objective links to the lesson section that teaches it and to the problem generators that drill it. Tick an objective off once you can do its problems without notes. Your ticks are saved in this browser.</p>
+  <p>Every objective in the official <b>Learning Objectives and Exam Scope</b> (Chapters 1–6), word for word, plus two sections the course confirmed separately (block diagrams in Chapter 4; frequency response and Bode plots in Chapter 6), marked as such. All of it is on the Final, including Chapters 1–4 from the earlier exams. Each objective links to the lesson section that teaches it and to the problem generators that drill it. Tick an objective off once you can do its problems without notes. Your ticks are saved in this browser.</p>
   <div class="note"><b>Small details that are easy to miss</b>These objectives are easy to skip in lecture but are worth points: the harmonic form \(\gamma_k, \psi_k\); the truncation error \(\|f - p_n\|^2 = \sum_{|k|&gt;n}|a_k|^2\); periodic extension and the Dirichlet midpoint; Gibbs (about 9% overshoot that does not shrink); FFT cost \(\nu\log_2\nu\) vs \(\nu^2\); the domain (region of convergence) of a Laplace transform; the integral rule \(\int_0^tg \to G/s\); delta sifting; the time function for each pole type; the series definition of \(e^{At}\); the meaning of state; non-unique and minimal realizations; and the steady state for a constant input, \(G(0)u_0\). Each one has its own generator below.</div>
   <div id="scopeMap"></div>
-  <h3>Filtering theory: <i>not in the official scope</i> <a href="../lessons/filters.html" style="font-size:.8rem">(Lessons 10–11)</a></h3>
-  <p style="font-size:.9rem;color:var(--muted)">The official scope stops at Chapter 6, and the instructor excluded filtering and Butterworth. These objectives come from an earlier version of the scope document and are kept for reference only. (Frequency response and the steady state now appear under Chapter 6.3 above.)</p>
+  <h3>Also on the Final (confirmed by the course): frequency response and block diagrams</h3>
+  <p style="font-size:.9rem;color:var(--muted)">These are also in the objective map above (Chapter 4 block diagrams, Chapter 6 frequency response), so the practice final draws them.</p>
+  <ul class="checklist ck" data-ck="FR">
+    <li><b>Frequency response.</b> Calculate \(G(i\omega)\) from a transfer function: magnitude and phase, factor by factor. <a href="../lessons/bode.html" style="font-size:.8rem">(Lesson 10)</a></li>
+    <li>Calculate the steady-state response from the frequency response, for constants, sinusoids and sums of them. <a href="../lessons/bode.html#ss" style="font-size:.8rem">(Lesson 10)</a></li>
+    <li>Sketch magnitude (dB) and phase Bode plots from corner frequencies and slopes, and read \(G(0)\), corners, \(\omega_n\) and \(\zeta\) off a plot. <a href="../lessons/bode.html#bode" style="font-size:.8rem">(Lesson 10)</a></li>
+    <li>Find \(\omega_n\), \(\zeta\), the poles, the resonance frequency \(\omega_r\) and the peak gain of a second-order system. <a href="../lessons/bode.html#res" style="font-size:.8rem">(Lesson 10)</a></li>
+    <li><b>Block diagrams.</b> Combine blocks in series (multiply) and parallel (add); reduce a feedback loop to \(\frac{G}{1 \pm GH}\) with the right sign. <a href="../lessons/transfer-functions.html#block" style="font-size:.8rem">(Lesson 7)</a></li>
+    <li>Reduce nested loops from the inside out; move summing junctions and pickoff points; handle a second input (disturbance) by superposition. <a href="../lessons/transfer-functions.html#block" style="font-size:.8rem">(Lesson 7)</a></li>
+    <li>Read an integrator (\(1/s\)) diagram as state equations \((A, B, C, D)\) and draw one for a given realization. <a href="../lessons/transfer-functions.html#block" style="font-size:.8rem">(Lesson 7)</a></li>
+  </ul>
+  <h3>Filtering theory: <i>not on the Final</i> <a href="../lessons/filters.html" style="font-size:.8rem">(Lesson 11)</a></h3>
+  <p style="font-size:.9rem;color:var(--muted)">The instructor excluded the filtering chapter and Butterworth.</p>
   <ul class="checklist ck" data-ck="F7">
-    <li><b>Frequency response.</b> Calculate the frequency response from transfer function. <a href="../lessons/bode.html" style="font-size:.8rem">(Lesson 10)</a></li>
-    <li>Calculate the stead state response from frequency response. <a href="../lessons/bode.html#ss" style="font-size:.8rem">(Lesson 10)</a></li>
     <li><b>Filters.</b> Identify different types of filters. <a href="../lessons/filters.html#ideal" style="font-size:.8rem">(Lesson 11)</a></li>
     <li>Know the basics about Butterworth filter, such as magnitude response and pole locations. <a href="../lessons/filters.html#lp" style="font-size:.8rem">(Lesson 11)</a></li>
   </ul>
@@ -60,10 +69,6 @@
     <li>For \(M\ddot q + \Phi\dot q + Kq = bu\): \(G(i\omega) = (K - \omega^2M + i\omega\Phi)^{-1}b\), and \(q_{ss} = K^{-1}bu_0 + \gamma|G(i\omega)|\cos(\omega t + \varphi + \angle G)\), entry by entry.</li>
   </ul>
   <h3>Filtering skills: <i>not on the Final</i></h3>
-  <ul class="checklist ck" data-ck="B2">
-    <li>Sketch magnitude and phase Bode plots from corner frequencies and slopes; convert gains to dB.</li>
-    <li>Find \(\omega_n\), \(\zeta\), poles, the resonance frequency \(\omega_r\) and the peak gain of a second-order system.</li>
-  </ul>
   <ul class="checklist ck" data-ck="F">
     <li>Describe ideal low-, high-, band-pass and band-stop filters and why they are not realizable.</li>
     <li>Analyze the RC low-pass \(\frac{1}{1 + RCs}\): cutoff, gain and phase.</li>
@@ -98,12 +103,15 @@
     $$u = \gamma\cos(\omega t + \varphi)\Rightarrow y_{ss} = \gamma|G(i\omega)|\cos(\omega t + \varphi + \angle G(i\omega))$$
     $$|i\omega + a| = \sqrt{\omega^2 + a^2},\quad \angle(i\omega + a) = \arctan(\omega/a)\ (a&gt;0)$$
     $$\text{BIBO} \iff \textstyle\int_0^\infty|g| &lt; \infty,\quad G(0) = D - CA^{-1}B,\quad y_{ss} = \alpha\cos + \beta\sin \Rightarrow G(i\omega) = \frac{\alpha - i\beta}{U}$$</div>
-  <div><h4>Bode (not on the Final)</h4>
+  <div><h4>Bode plots (frequency response)</h4>
     $$\text{dB} = 20\log_{10}|G|,\quad \text{pole: } -20\text{ dB/dec},\ -\tfrac\pi2;\quad \text{zero: } +20,\ +\tfrac\pi2$$
     $$\text{slope at high } \omega = -20(\#p - \#z)\text{ dB/dec}$$</div>
-  <div><h4>Second order (not on the Final)</h4>
+  <div><h4>Second order and resonance</h4>
     $$\frac{\omega_n^2}{s^2 + 2\zeta\omega_ns + \omega_n^2},\quad \lambda = -\zeta\omega_n \pm i\omega_n\sqrt{1-\zeta^2}$$
     $$\omega_r = \omega_n\sqrt{1 - 2\zeta^2},\quad |G(i\omega_r)| = \frac{1}{2\zeta\sqrt{1-\zeta^2}},\quad |G(i\omega_n)| = \frac{1}{2\zeta}$$</div>
+  <div><h4>Block diagrams</h4>
+    $$\text{series: } G_1G_2,\quad \text{parallel: } G_1 \pm G_2,\quad \text{loop: } \frac{G}{1 \pm GH}\ (\text{− at junction} \Rightarrow +)$$
+    $$\frac{G_1G_2}{1 + G_2H_2 + G_1G_2H_1},\quad Y = \tfrac{CP}{1 + CP}R + \tfrac{P}{1 + CP}D,\quad \tfrac1s\text{ block: out } x,\ \text{in } \dot x$$</div>
   <div><h4>Butterworth (not on the Final)</h4>
     $$|G|^2 = \frac{1}{1 + (\omega/\omega_c)^{2n}},\quad \lambda_k = i\omega_ce^{i(\pi + 2\pi k)/2n}$$
     $$\text{HP: } \tfrac{s^n}{d(s)},\quad \text{BP: } G_1\!\left(\tfrac{s^2 + ab}{s(b-a)}\right),\ \text{BS: } G_1\!\left(\tfrac{s(b-a)}{s^2 + ab}\right),\ \text{RC: } \tfrac{1}{1 + RCs},\quad n \ge \tfrac{\log(10^{A/10} - 1)}{2\log(\omega_s/\omega_c)}$$</div>
@@ -131,7 +139,7 @@
 </div>
 <div class="tabs">
   <div class="tablist"><span class="tab-title">Problems</span>
-    <button>0 · State space</button><button>1 · Steady state (Bode parts extra)</button><button>2 · Resonance (extra)</button><button>3 · Butterworth (extra)</button><button>4 · Fourier transform (extra)</button><button>5 · Mass–spring–damper</button><button>6 · Z transform (extra)</button></div>
+    <button>0 · State space</button><button>1 · Steady state &amp; Bode</button><button>2 · Resonance</button><button>3 · Butterworth (extra)</button><button>4 · Fourier transform (extra)</button><button>5 · Mass–spring–damper</button><button>6 · Z transform (extra)</button></div>
   <div class="panel">
     <p>\(A = \begin{bmatrix}0 &amp; 1\\ -6 &amp; -5\end{bmatrix}\), \(B = \begin{bmatrix}0\\1\end{bmatrix}\), \(C = \begin{bmatrix}2 &amp; 1\end{bmatrix}\), \(D = 0\).</p>
     <p><b>(a)</b> Eigenvalues and stability. <b>(b)</b> \(G(s)\). <b>(c)</b> \(x(t)\) for \(u = 0\), \(x(0) = (1, 0)\). <b>(d)</b> \(G(0)\). <b>(e)</b> Is this realization minimal? Give a minimal one.</p>

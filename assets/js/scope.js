@@ -103,6 +103,11 @@
         ["Analyze mass-spring-damper mechanical systems and identify the transfer functions.", L("transfer-functions", "msd"), ["tf-msd", "tf-msd-id", "tf-suspension"]],
         ["Employ the Final Value Theorem to find the asymptotic value of function when time tends to infinity.", L("transfer-functions", "fvt"), ["tf-fvt", "tf-stability", "tf-intinput"]],
       ] },
+      { name: "Block Diagrams (confirmed by the course; not worded in the PDF)", extra: true, items: [
+        ["Reduce series, parallel and feedback connections to one transfer function, \\(G/(1 \\pm GH)\\).", L("transfer-functions", "block"), ["bd-basic"]],
+        ["Reduce nested loops and diagrams with a second (disturbance) input.", L("transfer-functions", "block"), ["bd-loops"]],
+        ["Read an integrator block diagram as a state-space model \\((A, B, C, D)\\) and transfer function.", L("transfer-functions", "block"), ["bd-integrator"]],
+      ] },
     ] },
     { ch: 5, title: "State Space", sections: [
       { name: "Exponential Function of Matrices", items: [
@@ -141,8 +146,13 @@
         ["Link the matrix definiteness and system stability.", L("msd", "thm"), ["msd-thm10", "msd-det", "msd-single"]],
       ] },
       { name: "Steady State Response", items: [
-        ["Calculate frequency response from transfer function.", L("msd", "steady"), ["fr-ssg", "fr-steady"]],
+        ["Calculate frequency response from transfer function.", L("msd", "steady"), ["fr-ssg", "fr-steady", "fr-bode", "fr-asym", "fr-second", "rv-bode-read"]],
         ["Calculate steady state response of output given sinusoidal inputs (including constants).", L("msd", "steady"), ["fr-steady", "rv-msd-sin", "msd-final"]],
+      ] },
+      { name: "Frequency Response and Bode Plots (confirmed by the course; not worded in the PDF)", extra: true, items: [
+        ["Sketch and read magnitude (dB) and phase Bode plots from corner frequencies and slopes.", L("bode", "bode"), ["fr-bode", "fr-asym", "rv-bode-read"]],
+        ["Find the natural frequency, damping ratio, resonance frequency and peak gain of a second-order system.", L("bode", "res"), ["fr-second", "rv-bode-read"]],
+        ["Decide BIBO stability and compute G(iω) from a state-space model or from measured steady-state data.", L("bode", "bibo"), ["fr-bibo", "fr-ssg", "fr-estimate"]],
       ] },
     ] },
   ];
