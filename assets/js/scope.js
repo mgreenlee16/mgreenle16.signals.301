@@ -153,6 +153,7 @@
         ["Sketch and read magnitude (dB) and phase Bode plots from corner frequencies and slopes.", L("bode", "bode"), ["fr-bode", "fr-asym", "rv-bode-read"]],
         ["Find the natural frequency, damping ratio, resonance frequency and peak gain of a second-order system.", L("bode", "res"), ["fr-second", "rv-bode-read"]],
         ["Decide BIBO stability and compute G(iω) from a state-space model or from measured steady-state data.", L("bode", "bibo"), ["fr-bibo", "fr-ssg", "fr-estimate"]],
+        ["From the filtering chapter: the RC low-pass frequency response (cutoff, gain, phase), |G(iω)| and phase of a given filter, and the steady state of a signal passed through it.", L("filters", "rc"), ["flt-rc", "flt-allpass", "fr-steady"]],
       ] },
     ] },
   ];

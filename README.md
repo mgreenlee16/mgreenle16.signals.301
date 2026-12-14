@@ -11,7 +11,7 @@ Live site (once GitHub Pages is enabled): `https://mgreenlee16.github.io/mgreenl
 | Exam 1 | `complex`, `inner-products`, `fourier-series`, `dft` | `exams/exam1.html` |
 | Exam 2 (Laplace chapter) | `laplace`, `inverse-laplace`, `transfer-functions` | `exams/exam2.html`, `exams/exam2-practice.html` (posted practice exams, worked) |
 | Final (Dec. 15, Ch 1–6) | `state-space` (Ch 5), `msd` (Ch 6), `bode` (steady-state and frequency response, Ch 6.3), block diagrams in `transfer-functions` §7.8 | `exams/final.html` (new material or cumulative), `exams/final-practice.html` (posted practice finals and review problems, worked) |
-| Extras (not on the Final) | `filters` (filtering, excluded by the instructor), `z-transform`, `fourier-transform` | generator topics have `exam: 4` and are left out of the Final practice exam |
+| Extras (not on the Final) | `filters` (filter types and Butterworth excluded; its RC low-pass and frequency-response parts are on the Final), `z-transform`, `fourier-transform` | generator topics have `exam: 4` and are left out of the Final practice exam |
 
 Each lesson has prose in the course notation, live interactive figures (34 in all), worked examples, and a problem generator. Altogether there are 111 generator topics, each producing endless exam-style problems with checked answers and worked solutions.
 

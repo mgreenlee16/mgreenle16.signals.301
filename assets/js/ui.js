@@ -47,7 +47,7 @@
     { slug: "bode", n: 10, exam: 3, title: "Sinusoid Response & Bode Plots",
       blurb: "Frequency response G(iω) and the steady-state response |G(iω)|cos(ωt + φ) to constants and sinusoids (Final, Ch 6.3), Bode plots, natural frequency, damping and resonance, BIBO stability, G(iω) from state space or measured data. All of it is on the Final.",
       tags: ["3 interactives", "worked examples", "problem generator"] },
-    { part: "Extras · not on the Final: filters and Butterworth (filtering theory), the Z transform and the Fourier transform", exam: 4 },
+    { part: "Extras · not on the Final: filter types and Butterworth (the RC low-pass and filter frequency response are on the Final), the Z transform and the Fourier transform", exam: 4 },
     { slug: "filters", n: 11, exam: 4, title: "Filters: Ideal, Butterworth & All-Pass",
       blurb: "Ideal low-, high-, band-pass and band-stop filters, the RC low-pass, Butterworth low-, high-, band-pass and band-stop filters and their poles, choosing the order, and all-pass Blaschke products.",
       tags: ["3 interactives", "worked examples", "problem generator"] },
